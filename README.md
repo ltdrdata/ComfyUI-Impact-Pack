@@ -74,8 +74,8 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
         hf download Comfy-Org/sam3.1 checkpoints/sam3.1_multiplex_fp16.safetensors --local-dir models
         ```
       * The model is under the [SAM License](https://huggingface.co/Comfy-Org/sam3.1/blob/main/LICENSE).
-      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it. `SAM2 Video Detector (SEGS)` and the SAM editor do not take it.
-      * SAM3 returns one mask for a prompt, without a score, so the `threshold` of a SAM detector does not apply to it. `device_mode` does not apply either: ComfyUI's model management places the model.
+      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it, and the SAM editor uses it when `sam_editor_model` or the SAM Detector settings name it. `SAM2 Video Detector (SEGS)` does not take it.
+      * SAM3 returns one mask for a prompt, without a score, so the `threshold` of a SAM detector and the Confidence of the SAM editor do not apply to it. `device_mode` does not apply either: ComfyUI's model management places the model.
   * `ONNXDetectorProvider` - Loads the ONNX model to provide BBOX_DETECTOR.
     * It takes a model in one of two formats, and stops with an error for a model in another format.
       * A detection model exported to ONNX by Ultralytics YOLO, such as YOLOv8, or YOLOv10, which filters its own boxes. The label of a SEG is the class name that the model holds.
@@ -444,11 +444,13 @@ pip install -r requirements-sam2.txt
 ## Config example
 * Once you run the Impact Pack for the first time, an `impact-pack.ini` file will be automatically generated in the Impact Pack directory. You can modify this configuration file to customize the default behavior.
   * `dependency_version` - don't touch this
-  * `sam_editor_cpu` - use cpu for `SAM editor` instead of gpu
-  * sam_editor_model: Specify the SAM model for the SAM editor.
+  * `sam_editor_cpu` - use cpu for `SAM editor` instead of gpu. A SAM3 model runs on ComfyUI's device all the same.
+  * sam_editor_model: Specify the SAM model for the SAM editor. It takes the SAM, SAM2 and SAM3 files that `SAMLoader (Impact)` takes, by the same file names. A SAM2 model needs the `sam2` package. If the model is not in the model folders, or its package or ComfyUI support is missing, the SAM Detector opens a download and install guide in place of the dialog. If the file cannot be loaded, Detect shows a notice and the server log names the error.
     * You can download various SAM models using ComfyUI-Manager.
-    * Path to SAM model: `ComfyUI/models/sams`
+    * Path to SAM model: `ComfyUI/models/sams`, and for a SAM3 model also `ComfyUI/models/checkpoints`
     * `SAMLoader (Impact)` and the SAM editor load `.pth`, `.pt` and `.safetensors` files of the original SAM models, such as the conversions at [kornia/sam](https://huggingface.co/kornia/sam). The file name selects the model: `vit_h`, `vit_l`, otherwise ViT-B. A [MobileSAM](https://github.com/ChaoningZhang/MobileSAM) file (`mobile_sam.pt`) is loaded as well, under any file name.
+  * Settings > Impact Pack > SAM Detector chooses the SAM kind, the model and the device in place of these two keys. Their default, `impact-pack.ini`, uses `sam_editor_model` and `sam_editor_cpu`. The model list holds only the files of the chosen kind that `SAMLoader (Impact)` lists, and a SAM2 file only under a name that `SAMLoader (Impact)` knows. The server loads no other file.
+  * The SAM editor holds its model apart from the models of a workflow, outside ComfyUI's model management, so it uses that much more memory. When it has to load a model while a workflow runs, it asks before it loads the model.
   * `gpu_gaussian_blur` - defaults to `False` (CPU), also when absent. Keep it disabled when VRAM is not ample for the models you intend to use. If there is sufficient memory to spare beyond those models, set it to `True` to run mask blur on ComfyUI's selected compute device. Blur's temporary memory requirements depend on mask dimensions, kernel size and the convolution backend ([#1260](https://github.com/ltdrdata/ComfyUI-Impact-Pack/issues/1260)). Restart ComfyUI after changing this setting.
 ```
 [default]

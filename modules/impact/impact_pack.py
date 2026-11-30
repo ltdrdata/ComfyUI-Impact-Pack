@@ -111,12 +111,25 @@ def is_sam3(model_name):
     return os.path.basename(model_name).lower().startswith('sam3')
 
 
+def sam_model_files():
+    models = [x for x in folder_paths.get_filename_list("sams") if 'hq' not in x and (x.endswith('.pt') or x.endswith('.pth') or x.endswith('.safetensors'))]
+    # ComfyUI's own SAM3 nodes load the same file from the checkpoints folder
+    models += [x for x in folder_paths.get_filename_list("checkpoints") if is_sam3(x) and x not in models]
+    return models
+
+
+def sam_vit_kind(model_name):
+    if 'vit_h' in model_name:
+        return 'vit_h'
+    elif 'vit_l' in model_name:
+        return 'vit_l'
+    return 'vit_b'
+
+
 class SAMLoader:
     @classmethod
     def INPUT_TYPES(cls):
-        models = [x for x in folder_paths.get_filename_list("sams") if 'hq' not in x and (x.endswith('.pt') or x.endswith('.pth') or x.endswith('.safetensors'))]
-        # ComfyUI's own SAM3 nodes load the same file from the checkpoints folder
-        models += [x for x in folder_paths.get_filename_list("checkpoints") if is_sam3(x) and x not in models]
+        models = sam_model_files()
 
         if 'ESAM_ModelLoader_Zho' in nodes.NODE_CLASS_MAPPINGS:
             models.append('ESAM')
@@ -174,14 +187,7 @@ class SAMLoader:
             modelname = folder_paths.get_full_path("sams", model_name)
         else:
             modelname = folder_paths.get_full_path("sams", model_name)
-
-            if 'vit_h' in model_name:
-                model_kind = 'vit_h'
-            elif 'vit_l' in model_name:
-                model_kind = 'vit_l'
-            else:
-                model_kind = 'vit_b'
-
+            model_kind = sam_vit_kind(model_name)
             sam = core.load_sam(model_kind, modelname)
 
         size = os.path.getsize(modelname)
