@@ -4,6 +4,95 @@ import { showsImage } from "./image-path.js";
 
 const { ComfyDialog, $el } = window.comfyAPI?.ui ?? await import("../../scripts/ui.js");
 
+const KIND_SETTING = "Impact.SAMDetector.Kind";
+const MODEL_SETTING = "Impact.SAMDetector.Model";
+const DEVICE_SETTING = "Impact.SAMDetector.Device";
+const SAM_KINDS = { sam: "SAM", sam2: "SAM2", sam3: "SAM3" };
+const FOLLOW_INI = { text: "impact-pack.ini", value: "ini" };
+// the model setting while no model is chosen: a combo item needs a value, and no model file has this name
+const NO_MODEL = "(none)";
+
+// the models that the server lets the SAM Detector load, by kind, and the model of impact-pack.ini
+let samModels = { models: { sam: [], sam2: [], sam3: [] }, ini: { model: "", cpu: false } };
+
+async function loadSamModels() {
+	const response = await api.fetchApi("/impact/sam/models");
+	if (response.ok) samModels = await response.json();
+}
+
+function samModelOptions(model) {
+	const kind = app.extensionManager.setting.get(KIND_SETTING);
+	if (kind === "ini") return [{ text: `${samModels.ini.model} (impact-pack.ini)`, value: model }];
+	const names = samModels.models[kind];
+	const options = names.map(name => ({ text: name, value: name }));
+	if (!names.includes(model)) {
+		const text = model !== NO_MODEL ? `${model} (not in the model folders)` : names.length ? "Choose a model" : `No ${SAM_KINDS[kind]} model in the model folders`;
+		options.unshift({ text, value: model });
+	}
+	return options;
+}
+
+let samGuideDialog = null;
+let samWarningDialog = null;
+let answerSamWarning = null;
+
+// whether to load a SAM model beside the workflow that the server runs now
+function confirmRunningWorkflow() {
+	samWarningDialog ??= new ComfyDialog("div", [
+		$el("button", { type: "button", textContent: "Load the model", onclick: () => answerSamWarning(true) }),
+		$el("button", { type: "button", textContent: "Don't load now", onclick: () => answerSamWarning(false) }),
+	]);
+	samWarningDialog.element.style.zIndex = 9000;
+	samWarningDialog.show($el("div", {
+		style: { maxWidth: "520px", color: "var(--foreground)" },
+		textContent: "A workflow is running. The SAM Detector has to load its SAM model, which uses memory beside the running workflow and may slow it down or make it fail. Load the SAM model now? If you don't, Detect asks again."
+	}));
+	return new Promise(resolve => {
+		answerSamWarning = accepted => {
+			samWarningDialog.close();
+			resolve(accepted);
+		};
+	});
+}
+
+function showSamModelGuide(guide, sent) {
+	const kind = SAM_KINDS[guide.kind];
+	const code = text => $el("pre", { textContent: text, style: { whiteSpace: "pre-wrap", userSelect: "text", margin: "4px 0 8px" } });
+	const reasons = {
+		model_not_found: sent.sam_model_name === "auto" ? `The ${kind} model ${samModels.ini.model}, which sam_editor_model of impact-pack.ini names, is not in the model folders.`
+			: sent.sam_model_name === NO_MODEL ? `No ${kind} model is chosen in Settings > Impact Pack > SAM Detector.`
+			: `The ${kind} model ${sent.sam_model_name} is not in the model folders.`,
+		no_model_of_kind: `There is no ${kind} model in the model folders.`,
+		sam2_package_missing: "SAM2 needs the sam2 package, which is not installed.",
+		sam3_unsupported: "This ComfyUI cannot run SAM3.",
+	};
+	const steps = [];
+	if (guide.links) {
+		steps.push([`Download the ${kind} model`, [
+			$el("ul", guide.links.map(([text, url]) => $el("li", [$el("a", { href: url, target: "_blank", rel: "noopener noreferrer", textContent: text })]))),
+			...(guide.names ? [$el("p", { textContent: "The SAM Detector takes a SAM2 model under one of these file names:" }), code(guide.names.join("\n"))] : []),
+			...(guide.command ? [$el("p", { textContent: "Or run this in the ComfyUI directory. The file goes to models/checkpoints:" }), code(guide.command)] : []),
+		]]);
+	}
+	const install = [];
+	if (guide.folders) install.push($el("p", { textContent: "Put the model file in one of these folders, which this ComfyUI reads:" }), code(guide.folders.join("\n")));
+	if (guide.install) install.push($el("p", { textContent: "Install the sam2 package with the Python of ComfyUI:" }), code(guide.install));
+	if (guide.message) install.push(code(guide.message));
+	if (guide.install || guide.message) install.push($el("p", { textContent: "Then restart ComfyUI, reload this page and open the SAM Detector again." }));
+	else if (sent.sam_kind) install.push($el("p", { textContent: "Then close this guide, choose the file as SAM model in Settings > Impact Pack > SAM Detector, and open the SAM Detector again. ComfyUI does not need a restart." }));
+	else install.push($el("p", { textContent: "Then open the SAM Detector again. ComfyUI does not need a restart." }));
+	steps.push([guide.message ? "Update ComfyUI" : "Install", install]);
+
+	samGuideDialog ??= new ComfyDialog("div", [$el("button", { type: "button", textContent: "Close", onclick: () => { samGuideDialog.close(); loadSamModels(); } })]);
+	samGuideDialog.element.style.zIndex = 9000;
+	samGuideDialog.show($el("div", { style: { maxWidth: "640px", textAlign: "left", color: "var(--foreground)" } }, [
+		$el("h3", { textContent: `Download and install guide: ${kind} for the SAM Detector` }),
+		...guide.missing.map(reason => $el("p", { textContent: reasons[reason] })),
+		...steps.flatMap(([title, content], i) => [$el("h4", { textContent: `${i + 1}. ${title}` }), ...content]),
+		$el("p", { textContent: "The SAM Detector uses the model chosen in Settings > Impact Pack > SAM Detector. While SAM kind and Device are impact-pack.ini, it uses sam_editor_model and sam_editor_cpu of impact-pack.ini." }),
+	]));
+}
+
 function addClipspaceSamButton() {
 	if (!ComfyApp.clipspace?.imgs?.length) return;
 	const content = document.getElementById("clipspace_preview")?.closest(".comfy-modal-content");
@@ -152,6 +241,8 @@ class ImpactSamEditorDialog extends ComfyDialog {
 
 	async detect_and_invalidate_mask_canvas(self) {
 		const mask_img = await self.detect(self);
+		if(!mask_img)
+			return;
 
 		const canvas = self.maskCtx.canvas;
 		const ctx = self.maskCtx;
@@ -253,8 +344,22 @@ class ImpactSamEditorDialog extends ComfyDialog {
 		pointsCanvas.style.position = "absolute";
 	}
 
-	show() {
+	async show() {
 		const self = this;
+		const index = ComfyApp.clipspace['selectedIndex'];
+		const shown = ComfyApp.clipspace.imgs[index].src;
+		const file = ComfyApp.clipspace.images?.[index];
+		const target_image_path = file?.filename && !new URL(shown).searchParams.get("filename")
+			? new URL(api.apiURL(`/view?${new URLSearchParams({ filename: file.filename, type: file.type ?? "", subfolder: file.subfolder ?? "" })}`), window.location.href).href
+			: shown;
+		const prepared = await this.load_sam(target_image_path);
+		if(prepared === "guide") {
+			// the guide opened in place of the editor: the node that opened it no longer waits for a mask
+			ComfyApp.onClipspaceEditorClosed();
+			return;
+		}
+		this.prepared = prepared === "ready";
+
 		this.mask_image = null;
 		self.prompt_points = [];
 
@@ -264,14 +369,6 @@ class ImpactSamEditorDialog extends ComfyDialog {
 		if(self.imgCtx) {
 			self.imgCtx.clearRect(0, 0, self.imageCanvas.width, self.imageCanvas.height);
 		}
-
-		const index = ComfyApp.clipspace['selectedIndex'];
-		const shown = ComfyApp.clipspace.imgs[index].src;
-		const file = ComfyApp.clipspace.images?.[index];
-		const target_image_path = file?.filename && !new URL(shown).searchParams.get("filename")
-			? new URL(api.apiURL(`/view?${new URLSearchParams({ filename: file.filename, type: file.type ?? "", subfolder: file.subfolder ?? "" })}`), window.location.href).href
-			: shown;
-		this.load_sam(target_image_path);
 
 		if(!this.is_layout_created) {
 			const imgCanvas = document.createElement('canvas');
@@ -474,15 +571,48 @@ class ImpactSamEditorDialog extends ComfyDialog {
 				type: fileType,
 				subfolder: subfolder
 			};
+		const kind = app.extensionManager.setting.get(KIND_SETTING);
+		if(kind !== "ini")
+			Object.assign(data, { sam_model_name: app.extensionManager.setting.get(MODEL_SETTING), sam_kind: kind });
+		const device = app.extensionManager.setting.get(DEVICE_SETTING);
+		if(device !== "ini")
+			data.sam_editor_cpu = device === "cpu";
 
-		api.fetchApi('/sam/prepare', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(data)
-		});
+		this.prepare_data = data;
+		return this.prepare();
+	}
+
+	// "ready", "guide" when the server answers with what to download and install for the model,
+	// or "declined" when the user put off loading beside a running workflow
+	async prepare(accepted = false) {
+		const data = accepted ? { ...this.prepare_data, accept_running_workflow: true } : this.prepare_data;
+		const [response] = await Promise.all([
+			api.fetchApi('/sam/prepare', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(data)
+			}),
+			loadSamModels()
+		]);
+
+		if(response.status === 409)
+			return await confirmRunningWorkflow() ? this.prepare(true) : "declined";
+
+		const guide = response.status === 400 ? await response.json().catch(() => null) : null;
+		if(!guide?.missing)
+			return "ready";
+		showSamModelGuide(guide, this.prepare_data);
+		return "guide";
 	}
 
 	async detect(self) {
+		if(!self.prepared) {
+			// the preparation was put off while a workflow ran: Detect asks again
+			self.prepared = await self.prepare() === "ready";
+			if(!self.prepared)
+				return null;
+		}
+
 		const positive_points = [];
 		const negative_points = [];
 
@@ -507,7 +637,17 @@ class ImpactSamEditorDialog extends ComfyDialog {
 			headers: { 'Content-Type': 'image/png' },
 			body: JSON.stringify(data)
 		});
-		
+
+		if(!response.ok) {
+			app.extensionManager.toast.add({
+				severity: "warn",
+				summary: "SAM Detector",
+				detail: "Detect returned no mask. Place a point on the image, or see the server log if the SAM model failed to load.",
+				life: 10000
+			});
+			return null;
+		}
+
 		const blob = await response.blob();
 		const url = URL.createObjectURL(blob);
 
@@ -617,7 +757,46 @@ class ImpactSamEditorDialog extends ComfyDialog {
 
 app.registerExtension({
 	name: "Comfy.Impact.SAMEditor",
+	settings: [
+		{
+			id: KIND_SETTING,
+			category: ["Impact Pack", "SAM Detector", "Kind"],
+			name: "SAM kind",
+			tooltip: "The kind of SAM model that the SAM Detector uses. impact-pack.ini uses the model that sam_editor_model names there.",
+			type: "combo",
+			options: [FOLLOW_INI, ...Object.entries(SAM_KINDS).map(([value, text]) => ({ text, value }))],
+			defaultValue: "ini",
+			onChange: async (kind, previous) => {
+				// the value given at registration is no change; a model of the kind before is replaced by one of this kind
+				if(previous === undefined || kind === "ini")
+					return;
+				await loadSamModels();
+				const names = samModels.models[kind];
+				if(!names.includes(app.extensionManager.setting.get(MODEL_SETTING)))
+					await app.extensionManager.setting.set(MODEL_SETTING, names[0] ?? NO_MODEL);
+			}
+		},
+		{
+			id: MODEL_SETTING,
+			category: ["Impact Pack", "SAM Detector", "Model"],
+			name: "SAM model",
+			tooltip: "A model of the chosen kind in the sams model folders, or for SAM3 also in the checkpoints folders. SAM2 takes only the file names that SAMLoader (Impact) knows.",
+			type: "combo",
+			options: samModelOptions,
+			defaultValue: NO_MODEL
+		},
+		{
+			id: DEVICE_SETTING,
+			category: ["Impact Pack", "SAM Detector", "Device"],
+			name: "Device",
+			tooltip: "Where a SAM or SAM2 model runs in the SAM Detector. A SAM3 model runs on ComfyUI's device. impact-pack.ini uses sam_editor_cpu there.",
+			type: "combo",
+			options: [FOLLOW_INI, { text: "ComfyUI's device", value: "comfy" }, { text: "CPU", value: "cpu" }],
+			defaultValue: "ini"
+		}
+	],
 	setup(app) {
+		loadSamModels();
 		const openClipspace = app.openClipspace;
 		let invalidate;
 		const invalidateClipspace = function (...args) {

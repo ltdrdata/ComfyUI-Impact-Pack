@@ -7,6 +7,8 @@ import traceback
 from io import BytesIO
 
 import comfy
+import comfy.model_base
+import comfy.sd
 import folder_paths
 import impact
 import impact.bridge_nodes as bridge_nodes
@@ -23,62 +25,162 @@ from PIL import Image
 from segment_anything import SamPredictor
 from server import PromptServer
 
-sam_predictor = None
-default_sam_model_name = os.path.join(impact_pack.model_path, "sams", "sam_vit_b_01ec64.pth")
+# the masks of the prompt points on the image of the last /sam/prepare.
+# The editor places its models itself and never goes through ComfyUI's model management: it runs beside a workflow,
+# whose models it must not load, unload or move.
+predict_masks = None
 
 sam_lock = threading.Condition()
 
 last_prepare_data = None
 
+# from the answer of /sam/prepare until its thread has loaded the model or failed: /sam/detect waits for it
+sam_loading = False
 
-def async_prepare_sam(model_name, filename):
+sam_kinds = ('sam', 'sam2', 'sam3')
+
+# where the README tells to download the models of each kind
+sam_model_sources = {
+    'sam': {"links": [["sam_vit_b_01ec64.pth", "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth"],
+                      ["The SAM models converted to .safetensors (kornia/sam)", "https://huggingface.co/kornia/sam"],
+                      ["MobileSAM (mobile_sam.pt)", "https://github.com/ChaoningZhang/MobileSAM"]]},
+    'sam2': {"links": [["The SAM2 models (facebookresearch/sam2)", "https://github.com/facebookresearch/sam2"]],
+             "names": list(impact_pack.sam2_config_table)},
+    'sam3': {"links": [["sam3.1_multiplex_fp16.safetensors (1.75 GB)", "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors"],
+                       ["SAM License", "https://huggingface.co/Comfy-Org/sam3.1/blob/main/LICENSE"]],
+             "command": "hf download Comfy-Org/sam3.1 checkpoints/sam3.1_multiplex_fp16.safetensors --local-dir models"},
+}
+
+
+def sam_kind_of(model_name):
+    if impact_pack.is_sam3(model_name):
+        return 'sam3'
+    if model_name in impact_pack.sam2_config_table:
+        return 'sam2'
+    return 'sam'
+
+
+def sam_editor_models():
+    """The only models that the SAM editor loads, as {kind: {name: path}}: the files that SAMLoader lists, of a kind that the pack can build."""
+    models = {kind: {} for kind in sam_kinds}
+    for name in impact_pack.sam_model_files():
+        kind = sam_kind_of(name)
+        # a SAM2 file that sam2_config_table does not name has no config to build it with
+        if kind == 'sam' and os.path.basename(name).lower().startswith('sam2'):
+            continue
+        path = folder_paths.get_full_path("sams", name)
+        if path is None and kind == 'sam3':
+            path = folder_paths.get_full_path("checkpoints", name)
+        if path is not None:
+            models[kind][name] = path
+    return models
+
+
+def sam_editor_model(kind, model_name):
+    """The path of the model to load and what keeps the editor from loading it.
+    The name is only looked up in sam_editor_models(), never made into a path, so no other file is loaded."""
+    models = sam_editor_models()[kind]
+    path = models.get(model_name)
+    missing = []
+    if path is None:
+        missing.append('model_not_found' if models else 'no_model_of_kind')
+    if kind == 'sam2' and not core.is_sam2_available:
+        missing.append('sam2_package_missing')
+    if kind == 'sam3' and not hasattr(comfy.model_base, 'SAM3'):
+        missing.append('sam3_unsupported')
+    return path, missing
+
+
+def async_prepare_sam(*args):
+    global sam_loading
     with sam_lock:
-        global sam_predictor
+        try:
+            prepare_sam(*args)
+        finally:
+            sam_loading = False
+            sam_lock.notify_all()
 
-        if 'vit_h' in model_name:
-            model_kind = 'vit_h'
-        elif 'vit_l' in model_name:
-            model_kind = 'vit_l'
-        else:
-            model_kind = 'vit_b'
 
-        sam_model = core.load_sam(model_kind, model_name)
-        sam_predictor = SamPredictor(sam_model)
+def prepare_sam(kind, model_name, model_path, cpu, filename):
+    with sam_lock:
+        global predict_masks
+        predict_masks = None
 
         image = nodes.LoadImage().load_image(filename)[0]
         image = np.clip(255. * image.cpu().numpy().squeeze(), 0, 255).astype(np.uint8)
 
-        if impact.config.get_config()['sam_editor_cpu']:
-            device = 'cpu'
-        else:
+        if kind == 'sam3':
+            # SAMLoader's checkpoint loader may hand the model to the model management at once; this loader never does
+            sam = core.SAM3Wrapper(comfy.sd.load_diffusion_model(model_path))
+            # SAM3 takes its input on ComfyUI's device and encodes the image with every prompt
+            model = sam.model.model
             device = comfy.model_management.get_torch_device()
 
-        sam_predictor.model.to(device=device)
-        sam_predictor.set_image(image, "RGB")
-        sam_predictor.model.cpu()
+            def predict(points, plabs, threshold):
+                return sam.predict(image, points, plabs, None, threshold)
+        else:
+            if kind == 'sam2':
+                predictor = core.SAM2ImagePredictor(core.build_sam2(impact_pack.sam2_config_table[model_name], model_path, device="cpu"))
+            else:
+                predictor = SamPredictor(core.load_sam(impact_pack.sam_vit_kind(model_name), model_path))
+
+            model = predictor.model
+            device = 'cpu' if cpu else comfy.model_management.get_torch_device()
+
+            model.to(device=device)
+            predictor.set_image(image)
+            model.cpu()
+
+            def predict(points, plabs, threshold):
+                return core.sam_predict(predictor, points, plabs, None, threshold)
+
+        def predict_on_device(points, plabs, threshold):
+            model.to(device=device)
+            try:
+                return predict(points, plabs, threshold)
+            finally:
+                model.cpu()
+
+        predict_masks = predict_on_device
+
+
+@PromptServer.instance.routes.get("/impact/sam/models")
+async def sam_models(request):
+    config = impact.config.get_config()
+    return web.json_response({"models": {kind: list(models) for kind, models in sam_editor_models().items()},
+                              "ini": {"model": config['sam_editor_model'], "cpu": config['sam_editor_cpu']}})
 
 
 @PromptServer.instance.routes.post("/sam/prepare")
 async def sam_prepare(request):
-    global sam_predictor
-    global last_prepare_data
+    global last_prepare_data, sam_loading
     data = await request.json()
+    accepted = data.pop('accept_running_workflow', False) is True
 
     with sam_lock:
-        if last_prepare_data is not None and last_prepare_data == data:
+        if predict_masks is not None and last_prepare_data == data:
             return web.Response(status=200)
 
-        model_name = 'sam_vit_b_01ec64.pth'
+        config = impact.config.get_config()
         if data['sam_model_name'] == 'auto':
-            model_name = impact.config.get_config()['sam_editor_model']
+            model_name = config['sam_editor_model']
+            kind = sam_kind_of(model_name)
+        else:
+            model_name, kind = data['sam_model_name'], data.get('sam_kind')
+            if kind not in sam_kinds or not isinstance(model_name, str):
+                return web.Response(status=400, text="Unknown SAM kind or model")
 
-        model_path = folder_paths.get_full_path("sams", model_name)
-
-        if model_path is None:
-            logging.error(f"[Impact Pack] The '{model_name}' model file cannot be found in any sams model path.")
-            return web.Response(status=400)
-
-        logging.info(f"[Impact Pack] Loading SAM model '{model_path}'")
+        model_path, missing = sam_editor_model(kind, model_name)
+        if missing:
+            logging.error(f"[Impact Pack] The SAM editor cannot use the selected {kind} model: {', '.join(missing)}")
+            guide = {"kind": kind, "missing": missing}
+            if model_path is None:
+                guide.update(sam_model_sources[kind], folders=folder_paths.get_folder_paths("sams") + (folder_paths.get_folder_paths("checkpoints") if kind == 'sam3' else []))
+            if 'sam2_package_missing' in missing:
+                guide["install"] = core.sam2_install_command
+            if 'sam3_unsupported' in missing:
+                guide["message"] = core.sam3_unavailable_message
+            return web.json_response(guide, status=400)
 
         filename = data["filename"]
         _, image_dir = folder_paths.annotated_filepath(filename)
@@ -94,8 +196,17 @@ async def sam_prepare(request):
         except ValueError:
             return web.Response(status=400)
 
+        # a running workflow needs its memory: the editor loads beside it only when the user accepts that
+        running, _ = PromptServer.instance.prompt_queue.get_current_queue_volatile()
+        if running and not accepted:
+            return web.json_response({"reason": "workflow_running"}, status=409)
+
+        logging.info(f"[Impact Pack] Loading SAM model '{model_path}'")
+        cpu = data.get('sam_editor_cpu', config['sam_editor_cpu']) is True
+
         last_prepare_data = data
-        thread = threading.Thread(target=async_prepare_sam, args=(model_path, filename,))
+        sam_loading = True
+        thread = threading.Thread(target=async_prepare_sam, args=(kind, model_name, model_path, cpu, filename,))
         thread.start()
 
         logging.info("[Impact Pack] SAM model loaded. ")
@@ -104,67 +215,49 @@ async def sam_prepare(request):
 
 @PromptServer.instance.routes.post("/sam/release")
 async def release_sam(request):
-    global sam_predictor
+    global predict_masks
 
     with sam_lock:
-        temp = sam_predictor
-        del temp
-        sam_predictor = None
+        predict_masks = None
 
     logging.info("[Impact Pack]: unloading SAM model")
+    return web.Response(status=200)
 
 
 @PromptServer.instance.routes.post("/sam/detect")
 async def sam_detect(request):
-    global sam_predictor
+    data = await request.json()
+
+    points = []
+    plabs = []
+
+    for p in data['positive_points']:
+        points.append(p)
+        plabs.append(1)
+
+    for p in data['negative_points']:
+        points.append(p)
+        plabs.append(0)
+
     with sam_lock:
-        if sam_predictor is not None:
-            if impact.config.get_config()['sam_editor_cpu']:
-                device = 'cpu'
-            else:
-                device = comfy.model_management.get_torch_device()
-
-            sam_predictor.model.to(device=device)
-            try:
-                data = await request.json()
-
-                positive_points = data['positive_points']
-                negative_points = data['negative_points']
-                threshold = data['threshold']
-
-                points = []
-                plabs = []
-
-                for p in positive_points:
-                    points.append(p)
-                    plabs.append(1)
-
-                for p in negative_points:
-                    points.append(p)
-                    plabs.append(0)
-
-                detected_masks = core.sam_predict(sam_predictor, points, plabs, None, threshold)
-                mask = utils.combine_masks2(detected_masks)
-
-                if mask is None:
-                    return web.Response(status=400)
-
-                image = mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])).movedim(1, -1).expand(-1, -1, -1, 3)
-                i = 255. * image.cpu().numpy()
-
-                img = Image.fromarray(np.clip(i[0], 0, 255).astype(np.uint8))
-
-                img_buffer = io.BytesIO()
-                img.save(img_buffer, format='png')
-
-                headers = {'Content-Type': 'image/png'}
-            finally:
-                sam_predictor.model.to(device="cpu")
-
-            return web.Response(body=img_buffer.getvalue(), headers=headers)
-
-        else:
+        sam_lock.wait_for(lambda: not sam_loading)
+        if predict_masks is None:
             return web.Response(status=400)
+
+        mask = utils.combine_masks2(predict_masks(points, plabs, data['threshold']))
+
+    if mask is None:
+        return web.Response(status=400)
+
+    image = mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])).movedim(1, -1).expand(-1, -1, -1, 3)
+    i = 255. * image.cpu().numpy()
+
+    img = Image.fromarray(np.clip(i[0], 0, 255).astype(np.uint8))
+
+    img_buffer = io.BytesIO()
+    img.save(img_buffer, format='png')
+
+    return web.Response(body=img_buffer.getvalue(), headers={'Content-Type': 'image/png'})
 
 
 @PromptServer.instance.routes.get("/impact/wildcards/refresh")
