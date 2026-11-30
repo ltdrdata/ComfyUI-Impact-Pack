@@ -376,10 +376,12 @@ class DetailerForEach:
 
             seg_seed = seed + i if seg_seed is None else seg_seed
 
+            cropped_controls = {}
             if not isinstance(positive, str):
                 cropped_positive = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in positive
@@ -390,7 +392,8 @@ class DetailerForEach:
             if not isinstance(negative, str):
                 cropped_negative = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in negative
@@ -591,10 +594,12 @@ class DetailerForEachAutoRetry:
 
             seg_seed = seed + i if seg_seed is None else seg_seed
 
+            cropped_controls = {}
             if not isinstance(positive, str):
                 cropped_positive = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in positive
@@ -605,7 +610,8 @@ class DetailerForEachAutoRetry:
             if not isinstance(negative, str):
                 cropped_negative = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in negative
