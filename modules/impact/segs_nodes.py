@@ -108,9 +108,11 @@ class SEGSDetailer:
                 else:
                     cropped_mask = None
 
+                cropped_controls = {}
                 cropped_positive = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in positive
@@ -118,7 +120,8 @@ class SEGSDetailer:
 
                 cropped_negative = [
                     [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else v
+                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
+                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
                         for k, v in details.items()
                     }]
                     for condition, details in negative

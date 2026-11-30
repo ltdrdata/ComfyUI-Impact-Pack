@@ -16,6 +16,7 @@ from PIL import ImageOps, Image
 import nodes
 from server import PromptServer
 import comfy
+import comfy.controlnet
 import impact.wildcards as wildcards
 import math
 import cv2
@@ -2438,6 +2439,28 @@ def crop_condition_mask(mask, image, crop_region):
     cond_scale = (mask.shape[1] / image.shape[1], mask.shape[2] / image.shape[2])
     mask_region = [round(v * cond_scale[i % 2]) for i, v in enumerate(crop_region)]
     return utils.crop_ndarray3(mask, mask_region)
+
+
+def crop_control_hint(hint, image, crop_region):
+    # floor and ceil keep at least one pixel, so the 1x1 default mask of an inpaint ControlNet stays as it is
+    sy, sx = hint.shape[-2] / image.shape[1], hint.shape[-1] / image.shape[2]
+    x1, y1, x2, y2 = crop_region
+    return hint[..., math.floor(y1 * sy):math.ceil(y2 * sy), math.floor(x1 * sx):math.ceil(x2 * sx)]
+
+
+def crop_condition_control(control, image, crop_region, cropped):
+    # positive and negative share ControlNet objects; keeping them shared lets the sampler batch cond and uncond
+    if control not in cropped:
+        c = control.copy()
+        # the hint of ComfyUI's ControlNet and T2I-Adapter is a picture of the sampled area; Advanced-ControlNet's
+        # Reference keeps a latent of another picture there, and its ControlNet++ and SparseCtrl a wrapper
+        if isinstance(control, (comfy.controlnet.ControlNet, comfy.controlnet.T2IAdapter)) and isinstance(control.cond_hint_original, torch.Tensor):
+            c.cond_hint_original = crop_control_hint(control.cond_hint_original, image, crop_region)
+            c.extra_concat_orig = [crop_control_hint(x, image, crop_region) for x in control.extra_concat_orig]
+        if control.previous_controlnet is not None:
+            c.set_previous_controlnet(crop_condition_control(control.previous_controlnet, image, crop_region, cropped))
+        cropped[control] = c
+    return cropped[control]
 
 
 class SafeToGPU:
