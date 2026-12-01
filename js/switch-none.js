@@ -60,7 +60,7 @@ function mark(node, text) {
     marks.push(made);
 }
 
-function nodeOf(executionId) {
+export function nodeOf(executionId) {
     let graph = app.rootGraph ?? app.graph;
     let node;
     for (const id of String(executionId).split(":")) {

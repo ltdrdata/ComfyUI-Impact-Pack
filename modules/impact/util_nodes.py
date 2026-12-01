@@ -85,6 +85,8 @@ class GeneralSwitch:
                 links = [name for name in kwargs if re.fullmatch(r"input[1-9][0-9]*", name)]
                 logging.info(f"[Impact Pack] Switch (Any) {node_id}: select is {selected_index} and {input_name} has no link. It returns None. Linked inputs: {', '.join(links) or 'none'}.")
             PromptServer.instance.send_sync("impact-switch-none", {"node_id": node_id, "select": selected_index}, PromptServer.instance.client_id)
+        workflow = kwargs['extra_pnginfo']['workflow'].get('id') if kwargs.get('extra_pnginfo') is not None else None
+        PromptServer.instance.send_sync("impact-switch-select", {"node_id": node_id, "select": selected_index, "workflow": workflow}, PromptServer.instance.client_id)
         return value, selected_label if linked else "", selected_index
 
 class LatentSwitch:
