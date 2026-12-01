@@ -2133,9 +2133,35 @@ class ControlNetWrapper:
             return model, []
 
 
+def keep_control_inside_mask(control, crop_mask):
+    get_control, control_merge = control.get_control, control.control_merge
+    latent_size = []
+
+    def placed(x):
+        if x.ndim >= 4:
+            m = torch.nn.functional.interpolate(crop_mask[None].to(x), size=x.shape[-2:], mode="bilinear")
+            return m.reshape(1, 1, *[1] * (x.ndim - 4), *x.shape[-2:])
+        # a transformer model gets one output for each patch of the latent, row by row
+        for patch in (2, 1, 4):
+            rows, columns = math.ceil(latent_size[0] / patch), math.ceil(latent_size[1] / patch)
+            if rows * columns == x.shape[1]:
+                return torch.nn.functional.interpolate(crop_mask[None].to(x), size=(rows, columns), mode="bilinear").reshape(1, -1, 1)
+        raise ValueError(f"[Impact Pack] attn_mask cannot be placed on the output of this ControlNet: {tuple(x.shape)} for a latent of {tuple(latent_size)}")
+
+    def get_control_of_latent(x_noisy, *args, **kwargs):
+        latent_size[:] = x_noisy.shape[-2:]
+        return get_control(x_noisy, *args, **kwargs)
+
+    def masked_merge(outputs, control_prev, output_dtype):
+        outputs = {key: [None if x is None else x * placed(x) for x in values] for key, values in outputs.items()}
+        return control_merge(outputs, control_prev, output_dtype)
+
+    control.get_control, control.control_merge = get_control_of_latent, masked_merge
+
+
 class ControlNetAdvancedWrapper:
     def __init__(self, control_net, strength, start_percent, end_percent, preprocessor, prev_control_net=None,
-                 original_size=None, crop_region=None, control_image=None, vae=None):
+                 original_size=None, crop_region=None, control_image=None, vae=None, attn_mask=None):
         self.control_net = control_net
         self.strength = strength
         self.preprocessor = preprocessor
@@ -2143,6 +2169,13 @@ class ControlNetAdvancedWrapper:
         self.start_percent = start_percent
         self.end_percent = end_percent
         self.vae = vae
+
+        if attn_mask is None:
+            self.attn_mask = None
+        else:
+            attn_mask = torch.nn.functional.interpolate(utils.make_3d_mask(attn_mask).unsqueeze(1).float(), size=tuple(original_size), mode="bilinear")
+            x1, y1, x2, y2 = crop_region
+            self.attn_mask = attn_mask[:, 0, y1:y2, x1:x2]
 
         if original_size is not None and crop_region is not None and control_image is not None:
             self.control_image = utils.tensor_resize(control_image, original_size[1], original_size[0])
@@ -2173,11 +2206,14 @@ class ControlNetAdvancedWrapper:
         cnet_image_list.extend(prev_cnet_images)
         cnet_image_list.append(cnet_image)
 
+        earlier = {id(c[1].get('control')) for c in positive + negative}
+
         if use_acn:
             if "ACN_AdvancedControlNetApply" in nodes.NODE_CLASS_MAPPINGS:
                 acn = nodes.NODE_CLASS_MAPPINGS['ACN_AdvancedControlNetApply']()
                 positive, negative, _ = acn.apply_controlnet(positive=positive, negative=negative, control_net=self.control_net, image=cnet_image,
-                                                             strength=self.strength, start_percent=self.start_percent, end_percent=self.end_percent)
+                                                             strength=self.strength, start_percent=self.start_percent, end_percent=self.end_percent,
+                                                             mask_optional=self.attn_mask)
             else:
                 utils.try_install_custom_node('https://github.com/Kosinkadink/ComfyUI-Advanced-ControlNet',
                                               "To use 'ControlNetAdvancedWrapper' for AnimateDiff, 'ComfyUI-Advanced-ControlNet' extension is required.")
@@ -2194,6 +2230,11 @@ class ControlNetAdvancedWrapper:
                     raise Exception("[Impact Pack] ERROR: The ComfyUI version is outdated. VAE cannot be used in ApplyControlNet.")
             else:
                 positive, negative = nodes.ControlNetApplyAdvanced().apply_controlnet(positive, negative, self.control_net, cnet_image, self.strength, self.start_percent, self.end_percent)
+
+            if self.attn_mask is not None:
+                for control in {id(c[1]['control']): c[1]['control'] for c in positive + negative if 'control' in c[1]}.values():
+                    if id(control) not in earlier:
+                        keep_control_inside_mask(control, self.attn_mask[:1])
 
         return positive, negative, cnet_image_list
 
