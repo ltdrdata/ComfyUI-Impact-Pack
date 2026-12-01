@@ -1,7 +1,9 @@
 from argparse import Namespace
+import io
 import json
 import os
 from pathlib import Path
+import time
 
 import pytest
 from PIL import Image
@@ -529,3 +531,146 @@ def test_segs_concat_after_loading(ui):
                            "buffer": json.dumps(saved).encode("utf-8")}, len(prompt))
     assert slots(browser) == before
     assert text_outputs(browser) == {"preview": ["2"]}
+
+
+NODES_2 = "Comfy.VueNodes.Enabled"
+
+
+def marked_inputs(browser, node_id):
+    if browser.app.evaluate(f"app => app.extensionManager.setting.get('{NODES_2}')"):
+        return browser.page.evaluate("""id => [...document.querySelectorAll(`[data-node-id="${id}"] .lg-slot--input:not(.lg-slot--dot-only)`)]
+            .map(row => [row, getComputedStyle(row, '::after')])
+            .filter(([row, bar]) => bar.content !== 'none' && getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)')
+            .map(([row, bar]) => [row.lastElementChild.textContent.trim(), Number(bar.opacity) < 1 ? 'weak' : 'solid'])""", node_id)
+    rows = browser.app.evaluate("""(app, id) => {
+        const node = app.graph.getNodeById(id);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = app.canvas.inner_text_font;
+        const inputs = node.inputs.map((input, index) => [input, index]).filter(([input]) => /^input\d+$/.test(input.name));
+        const label = input => input.label || input.localized_name || input.name;
+        const longest = Math.max(...inputs.map(([input]) => ctx.measureText(label(input)).width));
+        return inputs.map(([input, index]) => {
+            const [x, y] = node.getInputPos(index);
+            const output = node.outputs.findIndex((_, k) => Math.abs(node.getOutputPos(k)[1] - y) < 1);
+            const room = output < 0 ? Infinity : node.getOutputPos(output)[0] - 10 - ctx.measureText(label(node.outputs[output])).width - 11;
+            const column = Math.min(x + longest + 16, room);
+            return [label(input), ...app.canvasPosToClientPos([column + 1.5, y - 6]), ...app.canvasPosToClientPos([column + 3.5, y + 6]),
+                    ...app.canvasPosToClientPos([column - 4, y - 6]), ...app.canvasPosToClientPos([column - 1, y + 6])];
+        });
+    }""", node_id)
+    with Image.open(io.BytesIO(browser.page.screenshot())) as shot:
+        shot = shot.convert("RGB")
+    def middle(left, top, right, bottom):
+        values = sorted(min(shot.getpixel((x, y))) for x in range(round(left), round(right)) for y in range(round(top), round(bottom)))
+        return values[len(values) // 2]
+
+    marked = []
+    for label, *bar_area in rows:
+        bar, tint = middle(*bar_area[:4]), middle(*bar_area[4:])
+        row_is_tinted = 62 <= tint < 120
+        if row_is_tinted and bar >= 200:
+            marked.append([label, "solid"])
+        elif row_is_tinted and bar >= 120:
+            marked.append([label, "weak"])
+    return marked
+
+
+def expect_marked(browser, node_id, expected):
+    deadline = time.monotonic() + 5
+    while (marked := marked_inputs(browser, node_id)) != expected and time.monotonic() < deadline:
+        browser.page.wait_for_timeout(100)
+    assert marked == expected
+
+
+def clear_execution_cache(browser):
+    browser.app.evaluate("app => app.extensionManager.command.execute('Comfy.Memory.UnloadModelsAndExecutionCache')")
+    browser.page.wait_for_timeout(1500)
+
+
+def set_value(browser, nodes_2, node_type, widget, value):
+    if nodes_2:
+        node_id = browser.app.evaluate("(app, type) => String(app.graph._nodes.find(n => n.type === type).id)", node_type)
+        box = browser.page.locator(f'[data-node-id="{node_id}"] [data-widget-name="{widget}"] input')
+        box.fill(str(value))
+        box.press("Enter")
+    else:
+        browser.set_number(node_type, widget, value)
+
+
+@pytest.fixture(params=[False, True], ids=["canvas", "nodes_2"])
+def renderer(ui, request):
+    browser, _ = ui
+    before = browser.app.evaluate(f"app => app.extensionManager.setting.get('{NODES_2}')")
+    browser.app.evaluate(f"app => app.extensionManager.setting.set('{NODES_2}', {json.dumps(request.param)})")
+    yield browser, request.param
+    browser.app.evaluate(f"app => app.extensionManager.setting.set('{NODES_2}', {json.dumps(bool(before))})")
+
+
+def rename_input(browser, nodes_2, node_id, name, text):
+    x, y = browser.app.evaluate("""(app, [id, name]) => { const n = app.graph.getNodeById(id);
+        return app.canvasPosToClientPos(n.getInputPos(n.inputs.findIndex(i => i.name === name))); }""", [node_id, name])
+    if nodes_2:
+        browser.page.mouse.dblclick(x + 25, y)
+        box = browser.page.locator(f'[data-node-id="{node_id}"] .lg-slot--input input')
+    else:
+        browser.page.mouse.click(x, y, button="right")
+        browser.page.get_by_text("Rename Slot", exact=True).click()
+        box = browser.page.locator(".graphdialog input")
+    box.fill(text)
+    box.press("Enter")
+    browser.page.mouse.move(1500, 950)
+
+
+def test_switch_marks_selected_input(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    expect_marked(browser, "10", [["input2", "solid"]])
+    saved = browser.app.evaluate("app => app.graph.serialize()")
+    set_value(browser, nodes_2, "ImpactSwitch", "select", 3)
+    expect_marked(browser, "10", [["input3", "solid"]])
+    set_value(browser, nodes_2, "ImpactSwitch", "select", 2)
+    expect_marked(browser, "10", [["input2", "solid"]])
+    assert browser.app.evaluate("app => app.graph.serialize()") == saved
+    rename_input(browser, nodes_2, "10", "input1", "1️⃣ the longest label ✅")
+    expect_marked(browser, "10", [["input2", "solid"]])
+
+
+def test_switch_marks_input_taken_by_the_run_when_select_is_linked(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    browser.add_node("Int", "PrimitiveInt", 700, 850)
+    browser.connect("PrimitiveInt", "ImpactSwitch", 1)
+    set_value(browser, nodes_2, "PrimitiveInt", "value", 2)
+    expect_marked(browser, "10", [])
+    clear_execution_cache(browser)
+    saved = browser.app.evaluate("app => app.graph.serialize()")
+    assert text_outputs(browser) == {"20": ["second"]}
+    expect_marked(browser, "10", [["input2", "weak"]])
+    assert browser.app.evaluate("app => app.graph.serialize()") == saved
+    set_value(browser, nodes_2, "PrimitiveInt", "value", 3)
+    expect_marked(browser, "10", [["input2", "weak"]])
+    assert text_outputs(browser) == {"20": ["third"]}
+    expect_marked(browser, "10", [["input3", "weak"]])
+    entry = browser.run()
+    assert "10" in next(detail["nodes"] for kind, detail in entry["status"]["messages"] if kind == "execution_cached")
+    expect_marked(browser, "10", [["input3", "weak"]])
+    delete_node(browser, browser.app.evaluate("app => app.graph._nodes.find(n => n.type === 'PrimitiveInt').id"))
+    expect_marked(browser, "10", [["input2", "solid"]])
+
+
+def test_switch_marks_nothing_when_the_run_took_an_input_it_does_not_have(renderer):
+    browser, nodes_2 = renderer
+    console = []
+    browser.page.on("console", lambda message: console.append(message.text) if message.type == "error" else None)
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    browser.add_node("Int", "PrimitiveInt", 700, 850)
+    browser.connect("PrimitiveInt", "ImpactSwitch", 1)
+    set_value(browser, nodes_2, "PrimitiveInt", "value", 7)
+    clear_execution_cache(browser)
+    assert text_outputs(browser) == {"20": ["None"]}
+    browser.page.wait_for_timeout(500)
+    expect_marked(browser, "10", [])
+    assert not console, console
