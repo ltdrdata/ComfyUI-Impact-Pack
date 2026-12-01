@@ -375,6 +375,17 @@ app.registerExtension({
 		}
 	],
 
+	settings: [
+		{
+			id: "Impact.Switch.NameInputs",
+			category: ["Impact Pack", "Switch (Any)", "Name inputs"],
+			name: "Name inputs after the connected node",
+			tooltip: "A link to an input of Switch (Any) that has no label labels it '<number> - <title of the linked node>', which selected_label returns. A label typed by hand is never changed.",
+			type: "boolean",
+			defaultValue: false
+		}
+	],
+
 	loadedGraphNode(node, app) {
 		if (node.comfyClass == "MaskPainter") {
 			input_dirty[node.id + ""] = true;
@@ -698,9 +709,17 @@ app.registerExtension({
 				}
 
 				let widget_count = 0;
+				let name_inputs = false;
 				if(nodeData.name == 'ImpactSwitch' || nodeData.name == 'LatentSwitch' || nodeData.name == 'SEGSSwitch') {
 					widget_count += 1;
+					name_inputs = app.extensionManager.setting.get('Impact.Switch.NameInputs');
 				}
+
+				// A label is the setting's own while it is what the setting writes for the node linked to the input.
+				const auto_label = (input, origin) => origin?.title && `${input.name.slice(input_name.length)} - ${origin.title}`;
+
+				if(name_inputs && !connected && this.inputs[index].label == auto_label(this.inputs[index], this.graph.getNodeById(link_info.origin_id)))
+					this.inputs[index].label = undefined;
 
 				if (!connected && (this.inputs.length > widget_count+1)) {
 					if(
@@ -716,7 +735,11 @@ app.registerExtension({
 				for (let i = 0; i < this.inputs.length; i++) {
 					let input_i = this.inputs[i];
 					if(input_i.name != 'select'&& input_i.name != 'sel_mode') {
+						const origin = name_inputs && this.getInputNode(i);
+						const named = origin && (input_i.label == auto_label(input_i, origin) || connected && i == index && !input_i.label);
 						input_i.name = `${input_name}${slot_i}`
+						if(named)
+							input_i.label = auto_label(input_i, origin);
 						slot_i++;
 					}
 				}
