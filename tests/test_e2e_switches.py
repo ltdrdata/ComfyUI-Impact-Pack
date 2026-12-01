@@ -546,7 +546,7 @@ def marked_inputs(browser, node_id):
         const node = app.graph.getNodeById(id);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = app.canvas.inner_text_font;
-        const inputs = node.inputs.map((input, index) => [input, index]).filter(([input]) => /^input\d+$/.test(input.name));
+        const inputs = node.inputs.map((input, index) => [input, index]).filter(([input]) => /^input\\d+$/.test(input.name));
         const label = input => input.label || input.localized_name || input.name;
         const longest = Math.max(...inputs.map(([input]) => ctx.measureText(label(input)).width));
         return inputs.map(([input, index]) => {
