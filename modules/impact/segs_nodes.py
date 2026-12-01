@@ -2127,8 +2127,27 @@ class SEGSUpscaler:
 
             seg_seed = seed + i
 
+            cropped_controls = {}
+            cropped_positive = [
+                [condition, {
+                    k: core.crop_condition_mask(v, new_image, seg.crop_region) if k == "mask" else
+                       core.crop_condition_control(v, new_image, seg.crop_region, cropped_controls) if k == "control" else v
+                    for k, v in details.items()
+                }]
+                for condition, details in positive
+            ]
+
+            cropped_negative = [
+                [condition, {
+                    k: core.crop_condition_mask(v, new_image, seg.crop_region) if k == "mask" else
+                       core.crop_condition_control(v, new_image, seg.crop_region, cropped_controls) if k == "control" else v
+                    for k, v in details.items()
+                }]
+                for condition, details in negative
+            ]
+
             enhanced_image = segs_upscaler.img2img_segs(cropped_image, model, clip, vae, seg_seed, steps, cfg, sampler_name, scheduler,
-                                                        positive, negative, denoise,
+                                                        cropped_positive, cropped_negative, denoise,
                                                         noise_mask=cropped_mask, control_net_wrapper=seg.control_net_wrapper,
                                                         inpaint_model=inpaint_model, noise_mask_feather=noise_mask_feather, scheduler_func_opt=scheduler_func_opt)
             if enhanced_image is not None:

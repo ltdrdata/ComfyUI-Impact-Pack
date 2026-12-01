@@ -11,6 +11,7 @@ H, W = 96, 128
 FACE = (64, 8, 112, 56), (72, 16, 104, 48)  # crop region and bbox right of and above the middle of the picture
 CORNER = (80, 48, 128, 96), (88, 56, 120, 88)
 NODES = ["FaceDetailer", "MaskDetailerPipe", "DetailerForEachAutoRetry", "SEGSDetailer"]
+UPSCALERS = ["SEGSUpscaler", "SEGSUpscalerPipe"]
 
 
 class HintRecorder(torch.nn.Module):
@@ -30,9 +31,10 @@ class HintRecorder(torch.nn.Module):
 def comfy(runtime):
     import comfy.controlnet
     from comfy_extras.nodes_controlnet import ControlNetInpaintingAliMamaApply
-    from impact.segs_nodes import SEGSDetailer
+    from impact.segs_nodes import SEGSDetailer, SEGSUpscaler, SEGSUpscalerPipe
     return SimpleNamespace(controlnet=comfy.controlnet, apply=runtime.nodes.ControlNetApplyAdvanced(),
-                           apply_inpaint=ControlNetInpaintingAliMamaApply.execute, segs_detailer=SEGSDetailer())
+                           apply_inpaint=ControlNetInpaintingAliMamaApply.execute, segs_detailer=SEGSDetailer(),
+                           upscaler=SEGSUpscaler(), upscaler_pipe=SEGSUpscalerPipe())
 
 
 def picture(h, w):
@@ -110,6 +112,24 @@ def detail(runtime, state, comfy, node, positive, negative, region=FACE):
     return SimpleNamespace(positive=args[6], negative=args[7], latent=args[8]["samples"], pixels=state.vae.encode.call_args.args[0])
 
 
+def upscale(runtime, state, comfy, node, positive, negative, rescale_factor=2.):
+    crop, bbox = FACE
+    segs = ((H, W), [runtime.core.SEG(None, np.ones((crop[3] - crop[1], crop[2] - crop[0]), np.float32), 1., crop, bbox, "face")])
+    image, model, vae = picture(H, W), state.arguments["model"], state.vae
+    encode, encoded = vae.encode.side_effect, []
+    vae.encode.side_effect = lambda pixels, **kwargs: encoded.append(pixels.clone()) or encode(pixels, **kwargs)
+    settings = dict(rescale_factor=rescale_factor, resampling_method="bilinear", supersample="false", rounding_modulus=8,
+                    seed=1, steps=1, cfg=1., sampler_name="euler", scheduler="normal", denoise=.5, feather=0,
+                    inpaint_model=False, noise_mask_feather=0)
+    if node == "SEGSUpscaler":
+        comfy.upscaler.doit(image=image, segs=segs, model=model, clip=None, vae=vae, positive=positive, negative=negative, **settings)
+    else:
+        comfy.upscaler_pipe.doit(image=image, segs=segs, basic_pipe=(model, None, vae, positive, negative), **settings)
+    assert state.sampler.call_count == 1
+    args = state.sampler.call_args.args
+    return SimpleNamespace(positive=args[6], negative=args[7], latent=args[8]["samples"], pixels=encoded[0])
+
+
 @pytest.mark.parametrize("hint_sizes", [[(H, W)], [(H // 2, W // 2)], [(H, W), (H // 2, W // 2)]],
                          ids=["one", "smaller-hint", "chain-of-two"])
 @pytest.mark.parametrize("node", NODES)
@@ -121,6 +141,32 @@ def test_hint_lines_up_with_the_detailed_crop(runtime, state, comfy, node, hint_
     errors = [misalignment(hint, sampled.pixels) for hint in hints_seen(sampled.positive, sampled.latent)]
     assert len(errors) == len(hint_sizes) and max(errors) < 1, errors
     assert sampled.positive[0][1]["control"] is sampled.negative[0][1]["control"]
+
+
+@pytest.mark.parametrize("rescale_factor", [1., 1.5, 2.])
+@pytest.mark.parametrize("node", UPSCALERS)
+def test_hint_lines_up_with_the_upscaled_crop(runtime, state, comfy, node, rescale_factor):
+    positive, negative = controlled(comfy, [(H, W), (H // 2, W // 2)])
+
+    sampled = upscale(runtime, state, comfy, node, positive, negative, rescale_factor)
+
+    errors = [misalignment(hint, sampled.pixels) for hint in hints_seen(sampled.positive, sampled.latent)]
+    assert len(errors) == 2 and max(errors) < 1, errors
+    assert sampled.positive[0][1]["control"] is sampled.negative[0][1]["control"]
+
+
+@pytest.mark.parametrize("node", UPSCALERS)
+def test_conditioning_mask_lines_up_with_the_upscaled_crop(runtime, state, comfy, node):
+    cond = [[torch.zeros(1, 1, 8), {}]]
+    set_mask = runtime.nodes.ConditioningSetMask().append
+    x_of_each_pixel, y_of_each_pixel = picture(H, W)[..., 0], picture(H, W)[..., 1]
+    positive, = set_mask(cond, x_of_each_pixel, "default", 1.)
+    negative, = set_mask(cond, y_of_each_pixel, "default", 1.)
+
+    sampled = upscale(runtime, state, comfy, node, positive, negative)
+
+    xy_hint = torch.stack((sampled.positive[0][1]["mask"], sampled.negative[0][1]["mask"]), dim=1)
+    assert misalignment(xy_hint, sampled.pixels) < 1
 
 
 def test_caller_conditioning_keeps_the_whole_hint(runtime, state, comfy):
@@ -137,13 +183,13 @@ def test_caller_conditioning_keeps_the_whole_hint(runtime, state, comfy):
     assert max(errors) < 1, errors
 
 
-@pytest.mark.parametrize("node", NODES)
+@pytest.mark.parametrize("node", NODES + UPSCALERS)
 def test_conditioning_without_controlnet_is_given_as_it_is(runtime, state, comfy, node):
     pooled = torch.ones(1, 8)
     positive = [[torch.zeros(1, 1, 8), {"pooled_output": pooled, "guidance": 3.5}]]
     negative = [[torch.zeros(1, 1, 8), {}]]
 
-    sampled = detail(runtime, state, comfy, node, positive, negative)
+    sampled = (upscale if node in UPSCALERS else detail)(runtime, state, comfy, node, positive, negative)
 
     assert sampled.positive[0][1] == {"pooled_output": pooled, "guidance": 3.5}
     assert sampled.positive[0][1]["pooled_output"] is pooled
