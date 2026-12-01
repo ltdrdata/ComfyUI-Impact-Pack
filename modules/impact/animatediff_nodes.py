@@ -35,7 +35,7 @@ class SEGSDetailerForAnimateDiff:
                      },
                 "optional": {
                      "refiner_basic_pipe_opt": ("BASIC_PIPE",),
-                     "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 100, "step": 1}),
+                     "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 1024, "step": 1}),
                      "scheduler_func_opt": ("SCHEDULER_FUNC",),
                      }
                 }
@@ -151,14 +151,14 @@ class DetailerForEachPipeForAnimateDiff:
                       "sampler_name": (comfy.samplers.KSampler.SAMPLERS,),
                       "scheduler": (core.get_schedulers(),),
                       "denoise": ("FLOAT", {"default": 0.5, "min": 0.0001, "max": 1.0, "step": 0.01}),
-                      "feather": ("INT", {"default": 5, "min": 0, "max": 100, "step": 1}),
+                      "feather": ("INT", {"default": 5, "min": 0, "max": 1024, "step": 1}),
                       "basic_pipe": ("BASIC_PIPE", {"tooltip": "If the `ImpactDummyInput` is connected to the model in the basic_pipe, the inference stage is skipped."}),
                       "refiner_ratio": ("FLOAT", {"default": 0.2, "min": 0.0, "max": 1.0}),
                       },
                 "optional": {
                       "detailer_hook": ("DETAILER_HOOK",),
                       "refiner_basic_pipe_opt": ("BASIC_PIPE",),
-                      "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 100, "step": 1}),
+                      "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 1024, "step": 1}),
                       "scheduler_func_opt": ("SCHEDULER_FUNC",),
                       }
                 }

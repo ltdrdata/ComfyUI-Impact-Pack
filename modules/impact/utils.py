@@ -418,7 +418,20 @@ def _gaussian_kernel(kernel_size, sigma):
     return kernel / kernel.sum()
 
 
-def tensor_gaussian_blur_mask(mask, kernel_size, sigma=10.0):
+def _feather_reach(masks, reach):
+    peak = masks.amax(dim=(1, 2), keepdim=True)
+    for solid, body in zip((masks > 0.99 * peak).cpu().numpy().astype(np.uint8), (masks > 0.01 * peak).cpu().numpy()):
+        count, labels = cv2.connectedComponents(solid)
+        if count > 1:
+            depth = torch.from_numpy(cv2.distanceTransform(solid, cv2.DIST_C, 3))
+            deepest = torch.zeros(count).scatter_reduce(0, torch.from_numpy(labels).flatten().long(), depth.flatten(), 'amax')
+            rows, columns = np.flatnonzero(body.any(axis=1)), np.flatnonzero(body.any(axis=0))
+            margins = [rows[0], body.shape[0] - 1 - rows[-1], columns[0], body.shape[1] - 1 - columns[-1]]
+            reach = min([reach, deepest[1:].min().item() - 1] + [margin - 1 for margin in margins if margin > 0])
+    return max(30, int(reach))
+
+
+def tensor_gaussian_blur_mask(mask, kernel_size, sigma=None):
     if isinstance(mask, np.ndarray):
         mask = torch.from_numpy(mask)
 
@@ -442,12 +455,23 @@ def tensor_gaussian_blur_mask(mask, kernel_size, sigma=10.0):
         if kernel_size < 3:
             return mask
 
+    wide = sigma is None and kernel_size > 61 and mask.is_floating_point()
+    if wide:
+        reach = _feather_reach(mask[..., 0], kernel_size // 2)
+    elif sigma is None:
+        sigma = 10.0
+
     prev_device = mask.device
     device = comfy.model_management.get_torch_device() if config.get_config()['gpu_gaussian_blur'] else torch.device('cpu')
     mask = mask.to(device)
 
     mask = mask[:, None, ..., 0]
-    blurred_mask = torchvision.transforms.GaussianBlur(kernel_size=kernel_size, sigma=sigma)(mask)
+    if wide:
+        kernel = _gaussian_kernel(2 * reach + 1, reach / 2 - 5).to(device, mask.dtype)
+        blurred_mask = F.pad(mask, [reach] * 4, mode='reflect')
+        blurred_mask = F.conv2d(F.conv2d(blurred_mask, kernel.view(1, 1, 1, -1)), kernel.view(1, 1, -1, 1))
+    else:
+        blurred_mask = torchvision.transforms.GaussianBlur(kernel_size=kernel_size, sigma=sigma)(mask)
     blurred_mask = blurred_mask[:, 0, ..., None]
 
     blurred_mask = blurred_mask.to(prev_device)

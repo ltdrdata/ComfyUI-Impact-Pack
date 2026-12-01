@@ -56,7 +56,7 @@ class SEGSDetailer:
                 "optional": {
                      "refiner_basic_pipe_opt": ("BASIC_PIPE",),
                      "inpaint_model": ("BOOLEAN", {"default": False, "label_on": "enabled", "label_off": "disabled"}),
-                     "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 100, "step": 1}),
+                     "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 1024, "step": 1}),
                      "scheduler_func_opt": ("SCHEDULER_FUNC",),
                      }
                 }
@@ -182,7 +182,7 @@ class SEGSPaste(ImpactNode):
             inputs=[
                 io.Image.Input("image"),
                 io.Custom("SEGS").Input("segs"),
-                io.Int.Input("feather", default=5, min=0, max=100, step=1),
+                io.Int.Input("feather", default=5, min=0, max=1024, step=1),
                 io.Int.Input("alpha", default=255, min=0, max=255, step=1),
                 io.Image.Input("ref_image_opt", optional=True),
             ],
@@ -2086,9 +2086,9 @@ class SEGSUpscaler:
                     "positive": ("CONDITIONING",),
                     "negative": ("CONDITIONING",),
                     "denoise": ("FLOAT", {"default": 0.5, "min": 0.0001, "max": 1.0, "step": 0.01}),
-                    "feather": ("INT", {"default": 5, "min": 0, "max": 100, "step": 1}),
+                    "feather": ("INT", {"default": 5, "min": 0, "max": 1024, "step": 1}),
                     "inpaint_model": ("BOOLEAN", {"default": False, "label_on": "enabled", "label_off": "disabled"}),
-                    "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 100, "step": 1}),
+                    "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 1024, "step": 1}),
                     },
                 "optional": {
                     "upscale_model_opt": ("UPSCALE_MODEL",),
@@ -2185,9 +2185,9 @@ class SEGSUpscalerPipe:
                     "sampler_name": (comfy.samplers.KSampler.SAMPLERS,),
                     "scheduler": (core.get_schedulers(),),
                     "denoise": ("FLOAT", {"default": 0.5, "min": 0.0001, "max": 1.0, "step": 0.01}),
-                    "feather": ("INT", {"default": 5, "min": 0, "max": 100, "step": 1}),
+                    "feather": ("INT", {"default": 5, "min": 0, "max": 1024, "step": 1}),
                     "inpaint_model": ("BOOLEAN", {"default": False, "label_on": "enabled", "label_off": "disabled"}),
-                    "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 100, "step": 1}),
+                    "noise_mask_feather": ("INT", {"default": 20, "min": 0, "max": 1024, "step": 1}),
                     },
                 "optional": {
                     "upscale_model_opt": ("UPSCALE_MODEL",),
