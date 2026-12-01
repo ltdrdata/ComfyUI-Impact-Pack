@@ -1629,7 +1629,8 @@ class ControlNetApplyAdvancedSEGS:
                 "optional": {
                     "segs_preprocessor": ("SEGS_PREPROCESSOR",),
                     "control_image": ("IMAGE",),
-                    "vae": ("VAE",)
+                    "vae": ("VAE",),
+                    "attn_mask": ("MASK", {"tooltip": "A mask of the whole picture. The ControlNet acts only where it is set. Without it the ControlNet acts on the whole crop of each SEG."}),
                     }
                 }
 
@@ -1639,13 +1640,13 @@ class ControlNetApplyAdvancedSEGS:
     CATEGORY = "ImpactPack/Util"
 
     @staticmethod
-    def doit(segs, control_net, strength, start_percent, end_percent, segs_preprocessor=None, control_image=None, vae=None):
+    def doit(segs, control_net, strength, start_percent, end_percent, segs_preprocessor=None, control_image=None, vae=None, attn_mask=None):
         new_segs = []
 
         for seg in segs[1]:
             control_net_wrapper = core.ControlNetAdvancedWrapper(control_net, strength, start_percent, end_percent, segs_preprocessor,
                                                                  seg.control_net_wrapper, original_size=segs[0], crop_region=seg.crop_region,
-                                                                 control_image=control_image, vae=vae)
+                                                                 control_image=control_image, vae=vae, attn_mask=attn_mask)
             new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper)
             new_segs.append(new_seg)
 

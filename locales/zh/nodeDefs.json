@@ -4588,6 +4588,10 @@
             },
             "vae": {
                 "name": "vae"
+            },
+            "attn_mask": {
+                "name": "注意力遮罩",
+                "tooltip": "整张图像的遮罩。ControlNet 仅在遮罩区域内生效。未连接时，ControlNet 作用于每个 SEG 的整个裁剪区域。"
             }
         },
         "outputs": {
