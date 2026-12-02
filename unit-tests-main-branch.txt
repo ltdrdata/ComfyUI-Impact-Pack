@@ -1,0 +1,57 @@
+Each file of tests/test_*.py without test_e2e_*, run on its own, and the suite of tests/pytest.ini.
+Run without a GPU and without IMPACT_TUTORIALS_DIR, which is why some fail or stop at setup on both commits.
+
+total passed / failed / errors: Main [1829, 22, 24], branch [1838, 22, 24]
+
+tests/pytest.ini: Main: 278 passed | branch: 278 passed
+tests/test_animatediff_assembly.py: Main: 40 passed | branch: 40 passed
+tests/test_assemble_segs_list.py: Main: 60 passed | branch: 60 passed
+tests/test_bounding_boxes_to_segs.py: Main: 10 passed | branch: 10 passed
+tests/test_concat_conditionings.py: Main: 2 passed | branch: 3 passed   <- differs
+tests/test_control_bridge.py: Main: 25 passed | branch: 25 passed
+tests/test_controlnet_attn_mask.py: Main: 8 passed | branch: 8 passed
+tests/test_core_node_calls.py: Main: 20 passed | branch: 20 passed
+tests/test_coreml_hook_crop_region.py: Main: 29 passed | branch: 29 passed
+tests/test_crop_region_equal_margin.py: Main: 108 passed | branch: 108 passed
+tests/test_crop_region_multiple.py: Main: 36 passed | branch: 36 passed
+tests/test_crop_xy_and_round_corners_hooks.py: Main: 32 passed | branch: 32 passed
+tests/test_detailer_advanced_options.py: Main: 12 failed, 67 passed | branch: 12 failed, 67 passed
+tests/test_detailer_controlnet_crop.py: Main: 32 passed | branch: 32 passed
+tests/test_detailer_hooks.py: Main: 9 failed, 26 passed | branch: 9 failed, 26 passed
+tests/test_detailer_vae.py: Main: 25 passed | branch: 25 passed
+tests/test_detailer_working_size.py: Main: 8 passed | branch: 8 passed
+tests/test_hf_classifier_provider.py: Main: 2 passed | branch: 2 passed
+tests/test_image_list_batch.py: Main: 31 passed, 6 skipped | branch: 31 passed, 6 skipped
+tests/test_inversed_switch.py: Main: 2 passed | branch: 2 passed
+tests/test_latent_sender.py: Main: 291 passed | branch: 291 passed
+tests/test_latent_sender_preview.py: Main: 54 passed | branch: 54 passed
+tests/test_make_tile_segs.py: Main: 6 passed | branch: 6 passed
+tests/test_mask_blur.py: Main: 65 passed, 5 skipped | branch: 65 passed, 5 skipped
+tests/test_mask_rect_area_defaults.py: Main: 3 passed | branch: 3 passed
+tests/test_mask_to_segs.py: Main: 46 passed | branch: 46 passed
+tests/test_mask_units.py: Main: 3 passed | branch: 3 passed
+tests/test_mediapipe_facemesh_to_segs.py: Main: 3 passed | branch: 3 passed
+tests/test_node_inputs.py: Main: 27 passed | branch: 27 passed
+tests/test_onnx_detector_hook.py: Main: 5 passed | branch: 5 passed
+tests/test_onnx_model_formats.py: Main: 1 failed, 18 errors | branch: 1 failed, 18 errors
+tests/test_pixelwise_mask_shapes.py: Main: 17 passed | branch: 17 passed
+tests/test_preview_bridge_alpha.py: Main: 1 warning, 1 error | branch: 1 warning, 1 error
+tests/test_preview_bridge_result.py: Main: 1 warning, 1 error | branch: 1 warning, 1 error
+tests/test_remote_nodes.py: Main: 1 passed | branch: 1 passed
+tests/test_sam_api.py: Main: 4 errors | branch: 4 errors
+tests/test_sam_editor.py: Main: 25 passed, 2 skipped | branch: 25 passed, 2 skipped
+tests/test_sam_masks.py: Main: 69 passed | branch: 69 passed
+tests/test_sampler_clone.py: Main: 2 passed | branch: 2 passed
+tests/test_scheduler_adapter.py: Main: 1 passed | branch: 1 passed
+tests/test_segs_classify_labels.py: Main: 3 passed | branch: 3 passed
+tests/test_segs_to_bounding_boxes.py: Main: 4 passed | branch: 4 passed
+tests/test_segs_to_combined_mask.py: Main: 3 passed | branch: 3 passed
+tests/test_segs_upscaler_working_size.py: Main: 9 passed | branch: 9 passed
+tests/test_small_faults.py: Main: no such file | branch: 8 passed   <- differs
+tests/test_switch_none.py: Main: 6 passed | branch: 6 passed
+tests/test_tiled_sampler.py: Main: 33 passed | branch: 33 passed
+tests/test_two_samplers_full_sample_schedule.py: Main: 17 passed | branch: 17 passed
+tests/test_two_samplers_upscaler_mask.py: Main: 1 passed | branch: 1 passed
+tests/test_v3_node_runs.py: Main: 146 passed | branch: 146 passed
+tests/test_v3_nodes.py: Main: 145 passed | branch: 145 passed
+tests/test_wildcard_cache_artifacts.py: Main: 3 passed | branch: 3 passed

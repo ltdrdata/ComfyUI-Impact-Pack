@@ -1,0 +1,98 @@
+A-1 SEGSDetailer For Video with ImpactDummyInput as the model (3 frames, real face detector)
+    RED   (Main):   STOPS at SEGSDetailerForAnimateDiff with AttributeError: 'numpy.ndarray' object has no attribute 'cpu'
+    GREEN (branch): runs, saves 3 frames
+    differs
+
+A-2 SEGSPreview (CNET Image) after IPAdapterApply (SEGS) (SD1.5 Plus Face)
+    RED   (Main):   STOPS at SEGSPreviewCNet with AttributeError: 'IPAdapterWrapper' object has no attribute 'control_image'
+    GREEN (branch): runs, shows 1 preview picture of (64, 64)
+    differs
+
+A-3 ImpactWildcardEncode with <lora:...:LOADER=nunchaku>, ComfyUI-nunchaku not loaded
+    RED   (Main):   STOPS at ImpactWildcardEncode with KeyError: 'NunchakuFluxLoraLoader'
+    GREEN (branch): runs, the text that was encoded: ['a cat <lora:ElementalMagicAIv2-000008:0.8:LOADER=nunchaku>']
+    differs
+
+A-4 Concat Conditionings with two conditionings in conditioning2
+    RED   (Main):   server log: ['[WARNING] Warning: ConcatConditionings {k} contains more than 1 cond, only the first one will actually be applied to conditioning1.']
+    GREEN (branch): server log: ['[WARNING] Warning: ConcatConditionings conditioning2 contains more than 1 cond, only the first one will actually be applied to conditioning1.']
+    differs
+
+A-5 KSamplerAdvancedProvider tooltips
+    RED   (Main):   /object_info: inputs with a tooltip: []
+    GREEN (branch): /object_info: inputs with a tooltip: ['basic_pipe', 'cfg', 'sampler_name', 'sampler_opt', 'scheduler', 'scheduler_func_opt', 'sigma_factor']
+    differs
+
+A-6 RegionalSampler seed_2nd_mode increment
+    RED   (Main):   seed_2nd was 7, seed_2nd_mode 'increment': the server tells the page [{'node_id': 'sample', 'widget_name': 'seed_2nd', 'type': 'INT', 'value': 8}]. The tooltip says: d) increment: Not implemented yet. Same with fixed. e) decrement: Not implemented yet. Same with fixed. f) randomize: Not implemented yet. Same with fixed.
+    GREEN (branch): seed_2nd was 7, seed_2nd_mode 'increment': the server tells the page [{'node_id': 'sample', 'widget_name': 'seed_2nd', 'type': 'INT', 'value': 8}]. The tooltip says: d) increment: Same with fixed, and seed_2nd is increased by 1 for the next run. e) decrement: Same with fixed, and seed_2nd is decreased by 1 for the next run. f) randomize: Same with fixed, and seed_2nd is set to a random value for the next run.
+    differs
+
+A-7 SEGS used on a picture of another aspect ratio (SEGSPaste)
+    RED   (Main):   the face detected on the 256x320 picture is pasted on the same picture stretched to 512x320 and blurred: see the picture
+    GREEN (branch): the face detected on the 256x320 picture is pasted on the same picture stretched to 512x320 and blurred: see the picture
+    the same on both
+
+B-1 Simple Detector for Video, segs_pivot '1st frame mask', then the video Detailer without a model, frames: picture, inverted, blurred
+    RED   (Main):   masking_mode 'Pivot SEGS': STOPS at SEGSDetailerForAnimateDiff with RuntimeError: Boolean value of Tensor with more than one value is ambiguous | masking_mode 'Combine neighboring frames': STOPS at ImpactSimpleDetectorSEGS_for_AD with IndexError: list index out of range | masking_mode 'Don't combine': STOPS at ImpactSimpleDetectorSEGS_for_AD with IndexError: list index out of range
+    GREEN (branch): masking_mode 'Pivot SEGS': runs, saves 3 frames | masking_mode 'Combine neighboring frames': runs, saves 3 frames | masking_mode 'Don't combine': runs, saves 3 frames
+    differs
+
+B-1 the same with segs_pivot 'Combined mask', masking_mode 'Pivot SEGS'
+    RED   (Main):   STOPS at SEGSDetailerForAnimateDiff with AttributeError: 'numpy.ndarray' object has no attribute 'cpu'
+    GREEN (branch): runs, saves 3 frames
+    differs
+
+B-2 Simple Detector for Video, 'Combine neighboring frames' against 'Don't combine'
+    RED   (Main):   the face moves 32 px to the left in each of 3 frames. 'Don't combine': mask of the SEG in each frame, inside its crop region ['x 76..111, y 33..79, 1692 px', 'x 44..79, y 34..79, 1656 px', 'x 13..47, y 33..79, 1645 px'] | 'Combine neighboring frames': mask of the SEG in each frame, inside its crop region ['x 76..111, y 33..79, 1692 px', 'x 44..79, y 34..79, 1656 px', 'x 13..79, y 33..79, 3117 px']
+    GREEN (branch): the face moves 32 px to the left in each of 3 frames. 'Don't combine': mask of the SEG in each frame, inside its crop region ['x 76..111, y 33..79, 1692 px', 'x 44..79, y 34..79, 1656 px', 'x 13..47, y 33..79, 1645 px'] | 'Combine neighboring frames': mask of the SEG in each frame, inside its crop region ['x 44..111, y 33..79, 3164 px', 'x 13..111, y 33..79, 4625 px', 'x 13..79, y 33..79, 3117 px']
+    differs
+
+B-3 SAMDetector (combined) with Outter negative hints
+    RED   (Main):   SAM vit_b on the 256x320 picture, center-1. mask_hint_use_negative 'False': x 77..115, y 34..80, 1141 px | mask_hint_use_negative 'Outter': x 0..255, y 0..318, 11602 px
+    GREEN (branch): SAM vit_b on the 256x320 picture, center-1. mask_hint_use_negative 'False': x 77..115, y 34..80, 1141 px | mask_hint_use_negative 'Outter': x 0..255, y 0..318, 11602 px
+    the same on both
+
+B-4 RegionalSampler with overlap_factor 30
+    RED   (Main):   two regions, overlap_factor 30, 6 steps, seed 5. 512x768: runs, see the picture | 512x512: runs, see the picture
+    GREEN (branch): two regions, overlap_factor 30, 6 steps, seed 5. 512x768: runs, see the picture | 512x512: runs, see the picture
+    the same on both
+
+B-5 Dilate Mask with a batch of two masks
+    RED   (Main):   STOPS at ImpactDilateMask with ValueError: cannot select an axis to squeeze out which has size not equal to one
+    GREEN (branch): saves 2 masks: ['x 5..27, y 5..27, 529 px', 'x 37..59, y 29..51, 529 px']
+    differs
+
+B-6 Remote Int (on prompt) aimed at a boolean widget
+    RED   (Main):   ImpactBoolean was False, Remote Int sends 5 to its 'value': the node ran with {'value': True} and gave ['True']
+    GREEN (branch): ImpactBoolean was False, Remote Int sends 5 to its 'value': the node ran with {'value': True} and gave ['True']
+    the same on both
+
+B-7 ControlNet of SEGS after a Pixelwise node
+    RED   (Main):   straight from ControlNetApply (SEGS): preview (106, 135), mean brightness 23.4 | after Pixelwise(SEGS & MASK) with a full white mask: preview (64, 64), mean brightness 0.0
+    GREEN (branch): straight from ControlNetApply (SEGS): preview (106, 135), mean brightness 23.4 | after Pixelwise(SEGS & MASK) with a full white mask: preview (64, 64), mean brightness 0.0
+    the same on both
+
+B-8 Make Tile SEGS, the four irregular_mask_mode values
+    RED   (Main):   mask_irregularity 0.7, 640x512, bbox_size 256: (tiles, size of the first mask, checksum of all masks) {'All random fast': (6, (640, 512), 684548776), 'All random quality': (6, (640, 512), 684548776), 'Reuse fast': (9, (640, 512), 2267517387), 'Reuse quality': (6, (640, 512), 2821748619)}
+    GREEN (branch): mask_irregularity 0.7, 640x512, bbox_size 256: (tiles, size of the first mask, checksum of all masks) {'All random fast': (6, (640, 512), 684548776), 'All random quality': (6, (640, 512), 684548776), 'Reuse fast': (9, (640, 512), 2267517387), 'Reuse quality': (6, (640, 512), 2821748619)}
+    the same on both
+
+B-9 RegionalSampler with denoise 0
+    RED   (Main):   STOPS at RegionalSampler with ZeroDivisionError: float division by zero
+    GREEN (branch): STOPS at RegionalSampler with ZeroDivisionError: float division by zero
+    the same on both
+
+C unknown wildcard name
+    RED   (Main):   'a __nosuchwildcardname__ cat' comes out as ['a __*/nosuchwildcardname__ cat']
+    GREEN (branch): 'a __nosuchwildcardname__ cat' comes out as ['a __*/nosuchwildcardname__ cat']
+    the same on both
+
+C From SEG_ELT after Decompose (SEGS) of empty SEGS
+    RED   (Main):   STOPS at ImpactFrom_SEG_ELT with TypeError: From_SEG_ELT.execute() missing 1 required positional argument: 'seg_elt'
+    GREEN (branch): STOPS at ImpactFrom_SEG_ELT with TypeError: From_SEG_ELT.execute() missing 1 required positional argument: 'seg_elt'
+    the same on both
+
+a7-segs-on-a-stretched-picture.png: mean absolute difference between Main and the branch 2.817 of 255, 4.0% of the pixels differ by more than 8
+b4-regional-512x768.png: mean absolute difference between Main and the branch 2.059 of 255, 3.5% of the pixels differ by more than 8
+b4-regional-512x512.png: mean absolute difference between Main and the branch 0.000 of 255, 0.0% of the pixels differ by more than 8

@@ -1,0 +1,28 @@
+== the new tests on Main 063c6a37 (the two test files of the branch copied in)
+tests/test_small_faults.py::test_dilate_mask_dilates_every_mask_of_a_batch FAILED
+tests/test_small_faults.py::test_segs_follow_a_picture_scaled_by_another_factor_in_each_direction FAILED
+tests/test_small_faults.py::test_the_pivot_of_the_first_frame_is_the_segs_of_the_first_frame_without_its_picture FAILED
+tests/test_small_faults.py::test_combine_neighboring_frames_joins_the_frame_before_and_the_frame_after FAILED
+tests/test_small_faults.py::test_the_video_detailer_passes_the_frames_on_without_a_model FAILED
+tests/test_small_faults.py::test_segs_preview_of_controlnet_takes_segs_with_an_ipadapter FAILED
+tests/test_small_faults.py::test_the_overlap_of_a_region_grows_by_the_same_amount_in_each_direction FAILED
+tests/test_small_faults.py::test_a_lora_of_a_loader_that_is_not_installed_is_loaded_by_the_default_loader FAILED
+tests/test_concat_conditionings.py::test_one_conditioning_is_returned_as_it_is PASSED
+tests/test_concat_conditionings.py::test_more_conditionings_are_joined_along_the_tokens_onto_the_first PASSED
+tests/test_concat_conditionings.py::test_the_warning_names_the_input_that_holds_more_than_one_conditioning FAILED
+=================== 9 failed, 2 passed =
+
+== the new tests on the branch
+tests/test_small_faults.py::test_dilate_mask_dilates_every_mask_of_a_batch PASSED
+tests/test_small_faults.py::test_segs_follow_a_picture_scaled_by_another_factor_in_each_direction PASSED
+tests/test_small_faults.py::test_the_pivot_of_the_first_frame_is_the_segs_of_the_first_frame_without_its_picture PASSED
+tests/test_small_faults.py::test_combine_neighboring_frames_joins_the_frame_before_and_the_frame_after PASSED
+tests/test_small_faults.py::test_the_video_detailer_passes_the_frames_on_without_a_model PASSED
+tests/test_small_faults.py::test_segs_preview_of_controlnet_takes_segs_with_an_ipadapter PASSED
+tests/test_small_faults.py::test_the_overlap_of_a_region_grows_by_the_same_amount_in_each_direction PASSED
+tests/test_small_faults.py::test_a_lora_of_a_loader_that_is_not_installed_is_loaded_by_the_default_loader PASSED
+tests/test_concat_conditionings.py::test_one_conditioning_is_returned_as_it_is PASSED
+tests/test_concat_conditionings.py::test_more_conditionings_are_joined_along_the_tokens_onto_the_first PASSED
+tests/test_concat_conditionings.py::test_the_warning_names_the_input_that_holds_more_than_one_conditioning PASSED
+======================== 11 passed =
+
