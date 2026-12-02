@@ -788,7 +788,9 @@ class ImpactListBridge:
 
     FUNCTION = "doit"
 
-    DESCRIPTION = "When passing the list output through this node, it collects and organizes the data before forwarding it, which ensures that the previous stage's sub-workflow has been completed."
+    DESCRIPTION = "Deprecated. Passes the list on unchanged. ComfyUI runs each node for every item of a list before the next node starts, with or without this node."
+
+    DEPRECATED = True
 
     CATEGORY = "ImpactPack/Util"
     RETURN_TYPES = (any_typ, )

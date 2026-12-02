@@ -6055,7 +6055,7 @@
         }
     },
     "ImpactListBridge": {
-        "description": "列表输出经过此节点时，会先收集并整理数据再向后传递，从而确保前一阶段的子工作流已执行完毕。",
+        "description": "已弃用。原样传递列表。无论是否经过此节点，ComfyUI 都会在一个节点处理完列表的所有项目后才开始下一个节点。",
         "display_name": "列表桥接",
         "inputs": {
             "list_input": {
