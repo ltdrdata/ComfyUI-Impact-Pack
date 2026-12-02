@@ -2,7 +2,7 @@ import { api } from "../../scripts/api.js";
 import { app } from "../../scripts/app.js";
 import { nodeOf } from "./switch-none.js";
 
-const SWITCHES = ["ImpactSwitch", "LatentSwitch", "SEGSSwitch"];
+export const SWITCHES = ["ImpactSwitch", "LatentSwitch", "SEGSSwitch"];
 
 const takenByLastRun = new Map();
 
