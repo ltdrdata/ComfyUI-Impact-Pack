@@ -1239,10 +1239,8 @@ class DilateMask(ImpactNode):
 
     @classmethod
     def execute(cls, mask, dilation):
-        mask = utils.dilate_mask(mask.numpy(), dilation)
-        mask = torch.from_numpy(mask)
-        mask = utils.make_3d_mask(mask)
-        return io.NodeOutput(mask)
+        masks = [torch.from_numpy(utils.dilate_mask(m.numpy(), dilation)) for m in utils.make_3d_mask(mask)]
+        return io.NodeOutput(torch.stack(masks))
 
 
 class GaussianBlurMask(ImpactNode):

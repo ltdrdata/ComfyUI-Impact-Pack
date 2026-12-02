@@ -107,7 +107,7 @@ class SEGSDetailerForAnimateDiff:
                                                                                          refiner_negative=refiner_negative, control_net_wrapper=seg.control_net_wrapper,
                                                                                          noise_mask_feather=noise_mask_feather, scheduler_func=scheduler_func_opt)
             else:
-                enhanced_image_tensor = cropped_image_frames
+                enhanced_image_tensor = None
                 cnet_images = None
 
             if cnet_images is not None:

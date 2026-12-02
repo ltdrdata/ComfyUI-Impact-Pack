@@ -496,9 +496,9 @@ class SimpleDetectorForAnimateDiff:
             return torch.zeros((h, w), dtype=torch.float32, device="cpu")
 
         def get_neighboring_mask_at(i, masks_by_frame):
-            prv = masks_by_frame[i-1] if i > 1 else get_empty_mask()
+            prv = masks_by_frame[i-1] if i > 0 else get_empty_mask()
             cur = masks_by_frame[i]
-            nxt = masks_by_frame[i-1] if i > 1 else get_empty_mask()
+            nxt = masks_by_frame[i+1] if i < len(masks_by_frame) - 1 else get_empty_mask()
 
             prv = prv if prv is not None else get_empty_mask()
             cur = cur.clone() if cur is not None else get_empty_mask()
@@ -537,7 +537,8 @@ class SimpleDetectorForAnimateDiff:
 
         def get_pivot_segs():
             if segs_pivot == "1st frame mask":
-                return segs_by_frames[0][1]
+                shape, first_frame_segs = segs_by_frames[0]
+                return shape, [SEG(None, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper) for seg in first_frame_segs]
             else:
                 merged_mask = get_whole_merged_mask()
                 return segs_nodes.MaskToSEGS.doit(merged_mask, False, crop_factor, False, drop_size, contour_fill=True)[0]

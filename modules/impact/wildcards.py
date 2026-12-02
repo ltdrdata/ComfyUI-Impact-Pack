@@ -769,8 +769,10 @@ def process_with_loras(wildcard_opt, model, clip, clip_encoder=None, seed=None, 
                 if loader == 'nunchaku':
                     if 'NunchakuFluxLoraLoader' not in nodes.NODE_CLASS_MAPPINGS:
                         logging.warning("To use `LOADER=nunchaku`, 'ComfyUI-nunchaku' is required. The LOADER= attribute is being ignored.")
-                    cls = nodes.NODE_CLASS_MAPPINGS['NunchakuFluxLoraLoader']
-                    model = cls().load_lora(model, lora_name, model_weight)[0]
+                        model, clip = nodes.LoraLoader().load_lora(model, clip, lora_name, model_weight, clip_weight)
+                    else:
+                        cls = nodes.NODE_CLASS_MAPPINGS['NunchakuFluxLoraLoader']
+                        model = cls().load_lora(model, lora_name, model_weight)[0]
                 else:
                     logging.warning(f"LORA LOADER NOT FOUND: '{loader}'")
             else:

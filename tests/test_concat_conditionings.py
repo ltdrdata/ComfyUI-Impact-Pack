@@ -39,3 +39,9 @@ def test_more_conditionings_are_joined_along_the_tokens_onto_the_first(node):
     assert torch.equal(result[0][0], torch.cat((first[0][0], second[0][0], third[0][0]), 1))
     assert result[0][1] is not first[0][1] and torch.equal(result[0][1]["pooled_output"], first[0][1]["pooled_output"])
     assert [c[0][0].shape[1] for c in (first, second, third)] == [3, 2, 1]
+
+
+def test_the_warning_names_the_input_that_holds_more_than_one_conditioning(node, caplog):
+    node.doit(conditioning1=conditioning(1.0, 3), conditioning2=conditioning(2.0, 2) + conditioning(3.0, 1))
+
+    assert "ConcatConditionings conditioning2 contains more than 1 cond" in caplog.text
