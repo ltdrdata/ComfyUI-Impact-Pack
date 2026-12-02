@@ -16,7 +16,7 @@ async function load() {
     rootGraph: { id: 'open-tab' },
     registerExtension(extension) {
       extension.setup();
-      for (const name of ['ImpactSwitch', 'LatentSwitch', 'SEGSSwitch', 'ImpactMakeAnyList']) {
+      for (const name of ['ImpactSwitch', 'LatentSwitch', 'SEGSSwitch', 'ImpactInversedSwitch', 'ImpactMakeAnyList']) {
         types[name] = function () {};
         extension.beforeRegisterNodeDef(types[name], { name });
       }
@@ -41,12 +41,13 @@ async function load() {
 
   const slotY = index => 30 + 20 * index;
   let nextLink = 1;
-  function add(type, id, names, select, { linked = [], collapsed = false, labels = {} } = {}) {
+  function add(type, id, names, select, { linked = [], collapsed = false, labels = {}, outputs = ['IMAGE', 'selected_label', 'selected_index'] } = {}) {
+    const label = name => labels[name] ? { label: labels[name] } : {};
     const node = Object.assign(Object.create(types[type].prototype), {
       id, type, collapsed, pos: [100, 200], size: [300, 260],
-      inputs: names.map(name => ({ name, link: linked.includes(name) ? nextLink++ : null, ...(labels[name] ? { label: labels[name] } : {}) })),
+      inputs: names.map(name => ({ name, link: linked.includes(name) ? nextLink++ : null, ...label(name) })),
       widgets: [{ name: 'select', value: select }, { name: 'sel_mode', value: false }],
-      outputs: [{ name: 'IMAGE' }, { name: 'selected_label' }, { name: 'selected_index' }],
+      outputs: outputs.map(name => ({ name, links: linked.includes(name) ? [nextLink++] : null, ...label(name) })),
       getInputPos(index) { return [this.pos[0], this.pos[1] + slotY(index)]; },
       getOutputPos(index) { return [this.pos[0] + this.size[0], this.pos[1] + slotY(index)]; },
       setDirtyCanvas() {},
@@ -58,27 +59,30 @@ async function load() {
 
   function bars(node) {
     const drawn = [];
-    let rect;
+    let rect, origin = 0, direction = 1;
     const ctx = {
       globalAlpha: 1, save() {}, restore() {}, beginPath() {},
+      translate(x) { origin += direction * x; }, scale(x) { direction *= x; },
       measureText: text => ({ width: [...text].length * 7 }),
-      roundRect(...args) { rect = args; },
+      roundRect(x, y, width, height) { rect = [direction > 0 ? origin + x : origin - x - width, y, width, height]; },
       fill() { drawn.push([rect, this.globalAlpha]); },
     };
     node.onDrawForeground?.(ctx);
     const width = slot => [...(slot.label ?? slot.name)].length * 7;
-    const longest = Math.max(...node.inputs.filter(input => /^input\d+$/.test(input.name)).map(width));
+    const sends = node.type === 'ImpactInversedSwitch';
+    const [own, facing] = sends ? [node.outputs, node.inputs] : [node.inputs, node.outputs];
+    const longest = Math.max(...own.filter(slot => sends || /^input\d+$/.test(slot.name)).map(width));
     const marks = [];
     for (let i = 0; i < drawn.length; i += 2) {
       const [[tintRect, tint], [barRect, bar]] = [drawn[i], drawn[i + 1]];
-      const index = node.inputs.findIndex((_, slot) => slotY(slot) === barRect[1] + 9);
-      const input = node.inputs[index];
+      const index = own.findIndex((_, slot) => slotY(slot) === barRect[1] + 9);
       const look = bar === 1 && tint === 0.12 ? 'solid' : bar === 0.6 && tint === 0.08 ? 'weak' : `bar ${bar}, tint ${tint}`;
-      const output = node.outputs[index], outputLabel = output ? node.size[0] - 10 - width(output) : Infinity;
-      const column = Math.min(10 + longest + 6, outputLabel - 6 - 5);
+      const facingLabel = facing[index] ? node.size[0] - 10 - width(facing[index]) : Infinity;
+      const column = Math.min(10 + longest + 6, facingLabel - 6 - 5);
       const top = slotY(index) - 9;
-      assert.deepEqual([tintRect.slice(0, 4), barRect.slice(0, 4)], [[4, top, column + 1, 18], [column, top, 5, 18]]);
-      marks.push([index, input.label ?? input.name, look]);
+      const [tintX, barX] = sends ? [node.size[0] - column - 5, node.size[0] - column - 5] : [4, column];
+      assert.deepEqual([tintRect.slice(0, 4), barRect.slice(0, 4)], [[tintX, top, column + 1, 18], [barX, top, 5, 18]]);
+      marks.push([index, own[index].label ?? own[index].name, look]);
     }
     return marks;
   }
@@ -86,8 +90,12 @@ async function load() {
   function rows() {
     nextFrame();
     const css = head.children[0].textContent;
-    return Array.from(css.matchAll(/data-slot-key="([^"]+)"\]\) \{[^}]*color-mix\(in srgb, var\(--fg-color\) ([\d.]+)%[^}]*\}\n[^\n]*::after \{[^}]*opacity: ([\d.]+);/g),
-      ([, key, tint, bar]) => [key, bar === '1' && tint === '12' ? 'solid' : bar === '0.6' && tint === '8' ? 'weak' : `bar ${bar}, tint ${tint}`]);
+    return Array.from(css.matchAll(/\.lg-slot--(\w+):has\(\[data-slot-key="([^"]+)"\]\) \{[^}]*color-mix\(in srgb, var\(--fg-color\) ([\d.]+)%[^}]*\}\n[^\n]*::after \{[^}]*(left|right): calc\(100% - 2px\);[^}]*opacity: ([\d.]+);/g),
+      ([, row, key, tint, edge, bar]) => {
+        // An input row starts at the left edge of the node and its bar stands after it; an output row ends at the right edge and its bar stands before it.
+        assert.deepEqual([row, edge], key.includes('-out-') ? ['output', 'right'] : ['input', 'left']);
+        return [key, bar === '1' && tint === '12' ? 'solid' : bar === '0.6' && tint === '8' ? 'weak' : `bar ${bar}, tint ${tint}`];
+      });
   }
 
   const send = (name, detail) => listeners[name]({ detail });
@@ -272,6 +280,106 @@ test('the input the run took is linked to something else since: the bar of the r
 test('drawing the bar leaves the node as it was', async () => {
   const page = await load();
   const node = page.add('ImpactSwitch', 5, SLOTS, 2, { labels: { input2: 'mine' } });
+  const before = JSON.stringify(node);
+  page.bars(node);
+  page.rows();
+  assert.equal(JSON.stringify(node), before);
+});
+
+const INVERSED = ['input', 'select', 'sel_mode'];
+const OUTPUTS = ['output1', 'output2', 'output3', 'output4'];
+const inversed = (page, select, { linked = ['input', 'output1', 'output2', 'output3'], ...options } = {}) =>
+  page.add('ImpactInversedSwitch', 5, INVERSED, select, { outputs: OUTPUTS, linked, ...options });
+
+test('Inversed Switch: select names an output: its row is tinted and starts with a solid bar, on the canvas and in Nodes 2.0', async () => {
+  const page = await load();
+  const node = inversed(page, 2);
+  assert.deepEqual(page.bars(node), [[1, 'output2', 'solid']]);
+  assert.deepEqual(page.rows(), [['5-out-1', 'solid']]);
+  node.widgets[0].value = 4;
+  assert.deepEqual(page.bars(node), [[3, 'output4', 'solid']]);
+  assert.deepEqual(page.rows(), [['5-out-3', 'solid']]);
+});
+
+test('Inversed Switch: the bar stands 6 px before the longest output label, also a hand label with emoji, whichever output is selected', async () => {
+  const page = await load();
+  const node = inversed(page, 1, { labels: { output1: '1️⃣ ENABLE ✅ the long one', output3: '3️⃣ DISABLE ❌' } });
+  assert.deepEqual(page.bars(node), [[0, '1️⃣ ENABLE ✅ the long one', 'solid']]);
+  node.widgets[0].value = 2;
+  assert.deepEqual(page.bars(node), [[1, 'output2', 'solid']]);
+});
+
+test('Inversed Switch at its narrowest: on a row whose input label reaches into the column, the bar stops 6 px after that label', async () => {
+  const page = await load();
+  const node = inversed(page, 1, { labels: { input: 'longer input' } });
+  node.size[0] = 160;
+  assert.deepEqual(page.bars(node), [[0, 'output1', 'solid']]);
+  node.widgets[0].value = 2;
+  assert.deepEqual(page.bars(node), [[1, 'output2', 'solid']]);
+});
+
+test('Inversed Switch: select is beyond the outputs: no bar', async () => {
+  const page = await load();
+  const node = inversed(page, 5);
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  node.widgets[0].value = 3;
+  assert.deepEqual([page.bars(node), page.rows()], [[[2, 'output3', 'solid']], [['5-out-2', 'solid']]]);
+});
+
+test('Inversed Switch: collapsed shows no bar, zoomed out only the canvas shows none', async () => {
+  const page = await load();
+  const node = inversed(page, 2, { collapsed: true });
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  node.collapsed = false;
+  page.canvas.low_quality = true;
+  assert.deepEqual([page.bars(node), page.rows()], [[], [['5-out-1', 'solid']]]);
+});
+
+test('Inversed Switch: select has a link: no bar before a run, a weak bar on the output the run sent to after it', async () => {
+  const page = await load();
+  const node = inversed(page, 1, { linked: ['input', 'select', 'output1', 'output2', 'output3'] });
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  page.send('impact-switch-select', { workflow: 'open-tab', node_id: '5', select: 3 });
+  assert.deepEqual(page.bars(node), [[2, 'output3', 'weak']]);
+  assert.deepEqual(page.rows(), [['5-out-2', 'weak']]);
+});
+
+test('Inversed Switch: a run of another workflow tab, or one that sent to an output the node does not have, marks nothing', async () => {
+  const page = await load();
+  const node = inversed(page, 1, { linked: ['input', 'select', 'output1', 'output2', 'output3'] });
+  page.send('impact-switch-select', { workflow: 'other-tab', node_id: '5', select: 2 });
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  page.send('impact-switch-select', { workflow: 'open-tab', node_id: '5', select: 7 });
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  page.send('impact-switch-select', { workflow: 'open-tab', node_id: '5', select: 2 });
+  assert.deepEqual(page.bars(node), [[1, 'output2', 'weak']]);
+});
+
+test('Inversed Switch: the links of the output the run sent to change: the bar of the run goes', async () => {
+  for (const change of [
+    output => output[1].links.push(77),
+    output => { output[1].links = []; },
+    output => { output.splice(1, 1); output.forEach((slot, index) => { slot.name = `output${index + 1}`; }); },
+  ]) {
+    const page = await load();
+    const node = inversed(page, 1, { linked: ['input', 'select', 'output1', 'output2', 'output3'] });
+    page.send('impact-switch-select', { workflow: 'open-tab', node_id: '5', select: 2 });
+    assert.deepEqual(page.bars(node), [[1, 'output2', 'weak']]);
+    change(node.outputs);
+    assert.deepEqual([page.bars(node), page.rows()], [[], []], String(change));
+  }
+});
+
+test('Inversed Switch: the link on select changes, the bar of the run goes; it is removed, the solid bar of the widget comes back', async () => {
+  const page = await load();
+  const node = inversed(page, 1, { linked: ['input', 'select', 'output1', 'output2', 'output3'] });
+  page.send('impact-switch-select', { workflow: 'open-tab', node_id: '5', select: 3 });
+  assert.deepEqual(page.bars(node), [[2, 'output3', 'weak']]);
+  node.inputs[1].link = 99;
+  assert.deepEqual([page.bars(node), page.rows()], [[], []]);
+  node.inputs[1].link = null;
+  assert.deepEqual(page.bars(node), [[0, 'output1', 'solid']]);
+  assert.deepEqual(page.rows(), [['5-out-0', 'solid']]);
   const before = JSON.stringify(node);
   page.bars(node);
   page.rows();

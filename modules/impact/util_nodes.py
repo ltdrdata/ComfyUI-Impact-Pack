@@ -167,7 +167,7 @@ class GeneralInversedSwitch:
                     "sel_mode": ("BOOLEAN", {"default": False, "label_on": "select_on_prompt", "label_off": "select_on_execution", "forceInput": False,
                                              "tooltip": "In the case of 'select_on_execution', the selection is dynamically determined at the time of workflow execution. 'select_on_prompt' is an option that exists for older versions of ComfyUI, and it makes the decision before the workflow execution."}),
                     },
-                "hidden": {"dynprompt": "DYNPROMPT", "unique_id": "UNIQUE_ID"},
+                "hidden": {"dynprompt": "DYNPROMPT", "unique_id": "UNIQUE_ID", "extra_pnginfo": "EXTRA_PNGINFO"},
                 }
 
     RETURN_TYPES = ByPassTypeTuple((any_typ, ))
@@ -176,7 +176,7 @@ class GeneralInversedSwitch:
 
     CATEGORY = "ImpactPack/Util"
 
-    def doit(self, select, dynprompt, unique_id, input, **kwargs):
+    def doit(self, select, dynprompt, unique_id, input, extra_pnginfo=None, **kwargs):
         if core.is_execution_model_version_supported():
             from comfy_execution.graph import ExecutionBlocker
         else:
@@ -199,6 +199,8 @@ class GeneralInversedSwitch:
             else:
                 res.append(None)
 
+        workflow = (extra_pnginfo or {}).get("workflow", {}).get("id")
+        PromptServer.instance.send_sync("impact-switch-select", {"node_id": unique_id, "select": select, "workflow": workflow}, PromptServer.instance.client_id)
         return res
 
 
