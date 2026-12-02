@@ -674,3 +674,103 @@ def test_switch_marks_nothing_when_the_run_took_an_input_it_does_not_have(render
     browser.page.wait_for_timeout(500)
     expect_marked(browser, "10", [])
     assert not console, console
+
+
+PICK = '[data-testid="selection-toolbox"] button[aria-label="Impact: Select in the linked switches"]'
+MENU_ROWS = ".litecontextmenu .litemenu-entry"
+
+
+def click_title(browser, node_id):
+    browser.page.mouse.click(*browser.app.evaluate("""(app, id) => {
+        const header = document.querySelector(`[data-node-id="${id}"] .lg-node-header`)?.getBoundingClientRect();
+        if (header) return [header.left + 60, header.top + header.height / 2];
+        const node = app.graph.getNodeById(id);
+        return app.canvasPosToClientPos([node.pos[0] + 60, node.pos[1] - 15]);
+    }""", node_id))
+    expect(browser.page.locator('[data-testid="selection-toolbox"]')).to_be_visible()
+
+
+def selects(browser):
+    return browser.app.evaluate("""app => Object.fromEntries(app.graph._nodes.filter(n => n.type === 'ImpactSwitch')
+        .map(n => [n.id, n.widgets.find(w => w.name === 'select').value]))""")
+
+
+def menu_rows(browser):
+    return browser.page.locator(MENU_ROWS).evaluate_all("rows => rows.filter(row => row.textContent).map(row => [row.textContent, row.classList.contains('disabled')])")
+
+
+def link(browser, source_id, target_id, name):
+    points = browser.app.evaluate("""(app, [source, target, name]) => { const to = app.graph.getNodeById(target);
+        return [app.graph.getNodeById(source).getConnectionPos(false, 0), to.getConnectionPos(true, to.inputs.findIndex(i => i.name === name))]
+            .map(point => app.canvasPosToClientPos(point)); }""", [source_id, target_id, name])
+    browser.page.mouse.move(*points[0])
+    browser.page.mouse.down()
+    browser.page.mouse.move(*points[1], steps=12)
+    browser.page.mouse.up()
+    browser.page.wait_for_function("""({app, target, name}) => app.graph.getNodeById(target).inputs.find(i => i.name === name).link != null""",
+                                   arg={"app": browser.app, "target": target_id, "name": name})
+
+
+def test_switch_pick_button_of_the_toolbox_selects_the_node(renderer):
+    browser, nodes_2 = renderer
+    button = browser.page.locator(PICK)
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    click_title(browser, 10)
+    expect(button).to_have_count(0)
+    click_title(browser, 3)
+    expect(button).to_be_visible()
+    assert button.locator("i").evaluate("icon => getComputedStyle(icon).maskImage.startsWith('url') && icon.getBoundingClientRect().width") == 16
+    assert selects(browser) == {"10": 2}
+
+    button.click()
+    assert selects(browser) == {"10": 3}
+    expect(browser.page.locator(MENU_ROWS)).to_have_count(0)
+    expect_marked(browser, "10", [["input3", "solid"]])
+    if nodes_2:
+        expect(browser.page.locator('[data-node-id="10"] [data-widget-name="select"] input')).to_have_value("3")
+    browser.page.keyboard.press("Control+z")
+    browser.page.wait_for_function("app => app.graph.getNodeById(10).widgets.find(w => w.name === 'select').value === 2", arg=browser.app)
+    click_title(browser, 3)
+    button.click()
+    assert text_outputs(browser) == {"20": ["third"]}
+
+
+def test_switch_pick_button_of_the_toolbox_lists_every_linked_switch(renderer):
+    browser, _ = renderer
+    button, rows = browser.page.locator(PICK), browser.page.locator(MENU_ROWS)
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    browser.add_node("Switch (Any)", "ImpactSwitch", 700, 850)
+    other = browser.app.evaluate("app => app.graph._nodes.findLast(n => n.type === 'ImpactSwitch').id")
+    link(browser, 1, other, "input1")
+    link(browser, 3, other, "input2")
+
+    click_title(browser, 3)
+    button.click()
+    pressed, menu = button.bounding_box(), browser.page.locator(".litecontextmenu").bounding_box()
+    assert menu["x"] <= pressed["x"] + pressed["width"] / 2 <= menu["x"] + menu["width"]
+    assert menu["y"] <= pressed["y"] + pressed["height"] / 2 <= menu["y"] + menu["height"]
+    assert menu_rows(browser) == [["All", False], ["Switch (Any) #10: input3", False], [f"Switch (Any) #{other}: input2", False]]
+    assert selects(browser) == {"10": 2, str(other): 1}
+    rows.filter(has_text="All").click()
+    assert selects(browser) == {"10": 3, str(other): 2}
+    expect(rows).to_have_count(0)
+
+    click_title(browser, 1)
+    button.click()
+    rows.filter(has_text=f"#{other}").click()
+    assert selects(browser) == {"10": 3, str(other): 1}
+    button.click()
+    assert menu_rows(browser) == [["All", False], ["Switch (Any) #10: input1", False], [f"Switch (Any) #{other}: input1", True]]
+    expect(rows.filter(has_text=f"#{other}")).to_be_disabled()
+    browser.page.keyboard.press("Escape")
+
+    browser.add_node("Int", "PrimitiveInt", 1100, 850)
+    browser.connect("PrimitiveInt", "ImpactSwitch", 1)
+    click_title(browser, 2)
+    expect(button).to_have_count(0)
+    click_title(browser, 3)
+    button.click()
+    assert selects(browser) == {"10": 3, str(other): 2}
+    expect(rows).to_have_count(0)
