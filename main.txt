@@ -1,0 +1,6 @@
+upscale model none          | hook at nothing           | success | the hook acted 0 times | picture a24e95f559
+upscale model none          | hook at pk_hook_base_opt  | success | the hook acted 2 times | picture d79b706566 differs from the run without a hook
+upscale model none          | hook at pk_hook_mask_opt  | success | the hook acted 0 times | picture a24e95f559 EQUAL to the run without a hook
+upscale model 4x-UltraSharp | hook at nothing           | success | the hook acted 0 times | picture a8ace8667a
+upscale model 4x-UltraSharp | hook at pk_hook_base_opt  | success | the hook acted 0 times | picture a8ace8667a EQUAL to the run without a hook
+upscale model 4x-UltraSharp | hook at pk_hook_mask_opt  | success | the hook acted 2 times | picture 9494a3b2e2 differs from the run without a hook

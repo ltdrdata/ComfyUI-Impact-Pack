@@ -1,0 +1,67 @@
+<venv>/lib/python3.12/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+..F.F                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model[by a factor-upscale model] _
+
+enlarging_hooks = <function enlarging_hooks.<locals>.acted_while_enlarging at 0x74b2d013ee80>
+upscale_model = 'an upscale model'
+enlarge = <function <lambda> at 0x74b4362edda0>
+
+    @pytest.mark.parametrize("upscale_model", [None, "an upscale model"], ids=["no upscale model", "upscale model"])
+    @pytest.mark.parametrize("enlarge", [lambda upscaler, latent: upscaler.upscale((0, 3), latent, 1.5),
+                                         lambda upscaler, latent: upscaler.upscale_shape((0, 3), latent, 96, 96)], ids=["by a factor", "to a size"])
+    def test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model(enlarging_hooks, upscale_model, enlarge):
+>       assert enlarging_hooks(upscale_model, enlarge) == ["base"]
+E       AssertionError: assert ['mask'] == ['base']
+E         
+E         At index 0 diff: 'mask' != 'base'
+E         Use -v to get more diff
+
+tests/test_two_samplers_upscaler_mask.py:93: AssertionError
+_ test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model[to a size-upscale model] _
+
+enlarging_hooks = <function enlarging_hooks.<locals>.acted_while_enlarging at 0x74b2d013fa60>
+upscale_model = 'an upscale model'
+enlarge = <function <lambda> at 0x74b4362ee200>
+
+    @pytest.mark.parametrize("upscale_model", [None, "an upscale model"], ids=["no upscale model", "upscale model"])
+    @pytest.mark.parametrize("enlarge", [lambda upscaler, latent: upscaler.upscale((0, 3), latent, 1.5),
+                                         lambda upscaler, latent: upscaler.upscale_shape((0, 3), latent, 96, 96)], ids=["by a factor", "to a size"])
+    def test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model(enlarging_hooks, upscale_model, enlarge):
+>       assert enlarging_hooks(upscale_model, enlarge) == ["base"]
+E       AssertionError: assert ['mask'] == ['base']
+E         
+E         At index 0 diff: 'mask' != 'base'
+E         Use -v to get more diff
+
+tests/test_two_samplers_upscaler_mask.py:93: AssertionError
+=============================== warnings summary ===============================
+../../../..<venv>/lib/python3.12/site-packages/torch/cuda/__init__.py:65
+  <venv>/lib/python3.12/site-packages/torch/cuda/__init__.py:65: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+    import pynvml  # type: ignore[import]
+
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+  <venv>/lib/python3.12/site-packages/triton/runtime/autotuner.py:101: DeprecationWarning: warmup, rep, and use_cuda_graph parameters are deprecated. See https://github.com/triton-lang/triton/pull/4496 for details.
+    warnings.warn(("warmup, rep, and use_cuda_graph parameters are deprecated. See "
+
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+  <venv>/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+    warnings.warn(
+
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+test_two_samplers_upscaler_mask.py::test_the_mask_sampler_gets_the_region_of_the_mask_and_the_base_sampler_the_rest
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_two_samplers_upscaler_mask.py::test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model[by a factor-upscale model]
+FAILED tests/test_two_samplers_upscaler_mask.py::test_the_hook_of_the_base_sampler_acts_on_the_enlarged_latent_with_and_without_an_upscale_model[to a size-upscale model]
+2 failed, 3 passed, 8 warnings in 3.82s
