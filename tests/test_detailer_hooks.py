@@ -214,10 +214,9 @@ def test_preview_reports_pasted_image_and_preserves_pixels(runtime, state, monke
         hook = runtime.hooks.DetailerHookCombine(hook, runtime.hooks.DetailerHook())
     async def execute():
         result = runtime.pack.DetailerForEach.do_detail(**foreach_arguments(runtime, state, hook))
-        pending = asyncio.all_tasks() - {asyncio.current_task()}
-        await asyncio.gather(*pending)
-        return result
-    result = asyncio.run(execute())
+        return result, messages.call_count
+    result, sent_during_the_node = asyncio.run(execute())
+    assert sent_during_the_node == 1
     assert messages.call_count == 1
     name, data = messages.call_args.args
     assert name == "impact-preview" and data["node_id"] == "68"
