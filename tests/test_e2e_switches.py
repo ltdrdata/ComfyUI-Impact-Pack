@@ -342,11 +342,14 @@ def test_inversed_switch_disconnected_chain_on_prompt(ui):
         "preview": {"class_type": "PreviewImage", "inputs": {"images": ["second", 0]}},
         "control": {"class_type": "PreviewImage", "inputs": {"images": ["source", 0]}},
     }
-    browser.new_workflow()
-    browser.load_workflow({"name": "inversed-switch-chain.json", "mimeType": "application/json",
-                           "buffer": json.dumps(prompt).encode()}, len(prompt))
+    def load_with_select_saved_as(value):
+        prompt["select"]["inputs"]["value"] = value
+        browser.new_workflow()
+        browser.load_workflow({"name": "inversed-switch-chain.json", "mimeType": "application/json",
+                               "buffer": json.dumps(prompt).encode()}, len(prompt))
+
     for value in (1, 2, 1):
-        browser.set_number("ImpactInt", "value", value)
+        load_with_select_saved_as(value)
         entry = browser.run()
         outputs = set(browser.images(entry))
         assert outputs == ({"control", "preview"} if value == 1 else {"control"})
@@ -872,3 +875,152 @@ def test_switch_pick_button_of_the_toolbox_lists_an_inversed_switch_and_a_switch
     browser.page.keyboard.press("Control+z")
     browser.page.wait_for_function("app => app.graph.getNodeById(10).widgets.find(w => w.name === 'select').value === 1", arg=browser.app)
     assert selects(browser) == {"10": 1, str(switch): 1}
+
+
+INT_STATE = """(app, id) => { const widget = app.graph.getNodeById(id).widgets[0];
+    const unlinked = LiteGraph.registered_node_types.ImpactInt.nodeData.input.required.value[1];
+    return [widget.value, widget.options.min === unlinked.min && widget.options.max === unlinked.max ? 'unlinked' : [widget.options.min, widget.options.max]]; }"""
+
+
+def add_int(browser):
+    browser.add_node("ImpactInt", "ImpactInt", 700, 850)
+    return browser.app.evaluate("app => app.graph._nodes.find(n => n.type === 'ImpactInt').id")
+
+
+def type_int(browser, nodes_2, node_id, text):
+    if nodes_2:
+        box = browser.page.locator(f'[data-node-id="{node_id}"] [data-widget-name="value"] input')
+    else:
+        browser.page.mouse.dblclick(*browser.point("ImpactInt", widget="value"), delay=100)
+        box = browser.page.locator("input.value:visible")
+    box.fill(str(text))
+    box.press("Enter")
+
+
+def expect_int(browser, nodes_2, node_id, value, limits):
+    try:
+        browser.page.wait_for_function(f"({{app, id, expected}}) => JSON.stringify(({INT_STATE})(app, id)) === expected",
+                                       arg={"app": browser.app, "id": node_id, "expected": json.dumps([value, limits], separators=(",", ":"))})
+    except PlaywrightTimeoutError:
+        assert browser.app.evaluate(INT_STATE, node_id) == [value, limits]
+    if nodes_2:
+        expect(browser.page.locator(f'[data-node-id="{node_id}"] [data-widget-name="value"] input')).to_have_value(str(value))
+
+
+def test_int_linked_to_the_select_of_a_switch_takes_its_range(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    number = add_int(browser)
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 9, "unlinked")
+    type_int(browser, nodes_2, number, 0)
+    expect_int(browser, nodes_2, number, 0, "unlinked")
+
+    link(browser, number, 10, "select")
+    expect_int(browser, nodes_2, number, 1, [1, 3])
+    browser.page.mouse.click(1250, 650)
+    browser.page.keyboard.press("Control+z")
+    expect_int(browser, nodes_2, number, 0, "unlinked")
+    browser.page.keyboard.press("Control+y")
+    expect_int(browser, nodes_2, number, 1, [1, 3])
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+    assert text_outputs(browser) == {"20": ["third"]}
+    type_int(browser, nodes_2, number, 0)
+    expect_int(browser, nodes_2, number, 1, [1, 3])
+    link(browser, number, 1, "seed")
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+
+    delete_node(browser, 3)
+    expect_int(browser, nodes_2, number, 2, [1, 2])
+    while not browser.app.evaluate("app => !!app.graph.getNodeById(3)"):
+        browser.page.keyboard.press("Control+z")
+        browser.page.wait_for_timeout(500)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+    delete_node(browser, 10)
+    expect_int(browser, nodes_2, number, 3, "unlinked")
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 9, "unlinked")
+
+
+def test_int_linked_to_the_selects_of_several_switches_takes_the_smallest_range(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    number = add_int(browser)
+    browser.add_node("Switch (Any)", "ImpactSwitch", 1050, 150)
+    small = browser.app.evaluate("app => app.graph._nodes.findLast(n => n.type === 'ImpactSwitch').id")
+    link(browser, 1, small, "input1")
+    link(browser, number, 10, "select")
+    type_int(browser, nodes_2, number, 3)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+
+    link(browser, number, small, "select")
+    expect_int(browser, nodes_2, number, 1, [1, 1])
+    link(browser, 2, small, "input2")
+    expect_int(browser, nodes_2, number, 1, [1, 2])
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 2, [1, 2])
+
+    small = browser.app.evaluate("app => app.graph._nodes.findLast(n => n.type === 'ImpactSwitch').id")
+    delete_node(browser, small)
+    expect_int(browser, nodes_2, number, 2, [1, 3])
+    delete_node(browser, 10)
+    expect_int(browser, nodes_2, number, 2, "unlinked")
+
+
+def test_int_linked_to_another_input_of_a_switch_keeps_its_range(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    number = add_int(browser)
+    browser.add_node("Switch (Any)", "ImpactSwitch", 1050, 300)
+    switch = browser.app.evaluate("app => app.graph._nodes.find(n => n.type === 'ImpactSwitch').id")
+    link(browser, number, switch, "input1")
+    link(browser, number, switch, "input2")
+    expect_int(browser, nodes_2, number, 0, "unlinked")
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 9, "unlinked")
+    link(browser, number, switch, "select")
+    expect_int(browser, nodes_2, number, 2, [1, 2])
+
+
+def test_int_linked_to_the_select_of_an_inversed_switch_takes_its_range(renderer):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(INVERSED, 5)
+    number = add_int(browser)
+    link(browser, number, 10, "select")
+    expect_int(browser, nodes_2, number, 1, [1, 3])
+    type_int(browser, nodes_2, number, 9)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+    assert text_outputs(browser) == {"22": ["routed"]}
+    delete_node(browser, 22)
+    expect_int(browser, nodes_2, number, 2, [1, 2])
+
+
+def test_int_keeps_the_value_a_workflow_saved_and_takes_the_range_of_the_loaded_switch(renderer, tmp_path):
+    browser, nodes_2 = renderer
+    browser.new_workflow()
+    browser.load_workflow(Path(__file__).parent / "workflows" / "switch-inputs.json", 5)
+    number = add_int(browser)
+    link(browser, number, 10, "select")
+    expect_int(browser, nodes_2, number, 1, [1, 3])
+
+    saved = browser.app.evaluate("app => app.graph.serialize()")
+    widget = next(node for node in saved["nodes"] if node["type"] == "ImpactInt")
+    assert widget["widgets_values"] == [1]
+    # The frontend restores from one or the other, by its setting for named values.
+    widget["widgets_values"] = [5]
+    widget["widgets_values_named"] = {"value": 5}
+    path = tmp_path / "saved.json"
+    path.write_text(json.dumps(saved))
+    browser.new_workflow()
+    browser.load_workflow(path, 6)
+    browser.page.wait_for_timeout(500)
+    expect_int(browser, nodes_2, number, 5, [1, 3])
+    assert browser.run()["outputs"]["20"]["text"] == ["None"]
+    type_int(browser, nodes_2, number, 4)
+    expect_int(browser, nodes_2, number, 3, [1, 3])
+    assert text_outputs(browser) == {"20": ["third"]}
