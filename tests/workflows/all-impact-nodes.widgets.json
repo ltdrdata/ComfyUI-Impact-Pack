@@ -4164,6 +4164,11 @@
           "value": "Select a preset to fill in the resolutions"
         }
       ]
+    },
+    {
+      "id": "213",
+      "type": "ImpactIsNotEmptyMask",
+      "widgets": []
     }
   ]
 }

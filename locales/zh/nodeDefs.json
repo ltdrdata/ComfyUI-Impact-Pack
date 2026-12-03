@@ -6543,5 +6543,19 @@
                 "name": "SEGS"
             }
         }
+    },
+    "ImpactIsNotEmptyMask": {
+        "description": "遮罩中只要有一个像素不为 0 就输出 true，全黑的遮罩输出 false。遮罩批次中任意一张遮罩有这样的像素即为 true。",
+        "display_name": "遮罩不为空",
+        "inputs": {
+            "mask": {
+                "name": "遮罩"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "布尔值"
+            }
+        }
     }
 }

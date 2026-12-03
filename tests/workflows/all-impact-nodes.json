@@ -1,7 +1,7 @@
 {
   "id": "79741589-67f9-4713-89de-5c22075bb6a9",
   "revision": 0,
-  "last_node_id": 212,
+  "last_node_id": 213,
   "last_link_id": 0,
   "nodes": [
     {
@@ -10857,6 +10857,38 @@
         "resolutions": "1024x1024\n1152x896\n896x1152\n1216x832\n832x1216\n1344x768\n768x1344\n1536x640\n640x1536",
         "preset": "Select a preset to fill in the resolutions"
       }
+    },
+    {
+      "id": 213,
+      "type": "ImpactIsNotEmptyMask",
+      "pos": [
+        10881.67243991428,
+        8725.555555555555
+      ],
+      "size": [
+        158.27109375,
+        26
+      ],
+      "flags": {},
+      "order": 211,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImpactIsNotEmptyMask"
+      }
     }
   ],
   "links": [],
@@ -10866,8 +10898,8 @@
     "ds": {
       "scale": 1,
       "offset": [
-        -11310.808005099829,
-        -8475.555555555555
+        -10510.807986789281,
+        -8535.555555555555
       ]
     },
     "frontendVersion": "1.59.15"

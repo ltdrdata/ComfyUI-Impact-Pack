@@ -64,7 +64,7 @@ from .modules.impact.logics import (
     ImpactCompare, ImpactConditionalBranch, ImpactConditionalBranchSelMode, ImpactIfNone, ImpactConvertDataType, ImpactLogicalOperators, ImpactInt,
     ImpactFloat, ImpactBoolean, ImpactValueSender, ImpactValueReceiver, ImpactImageInfo, ImpactLatentInfo, ImpactMinMax, ImpactNeg,
     ImpactConditionalStopIteration, ImpactExecutionOrderController, ImpactListBridge, ImpactQueueTrigger, ImpactQueueTriggerCountdown,
-    ImpactSetWidgetValue, ImpactNodeSetMuteState, ImpactControlBridge, ImpactNotEmptySEGS, ImpactSleep, ImpactRemoteBoolean, ImpactRemoteInt,
+    ImpactSetWidgetValue, ImpactNodeSetMuteState, ImpactControlBridge, ImpactNotEmptySEGS, ImpactNotEmptyMask, ImpactSleep, ImpactRemoteBoolean, ImpactRemoteInt,
 )
 from .modules.impact.util_nodes import (
     MasksToMaskList, MaskListToMaskBatch, ImageListToImageBatch, ImageMaskSwitch, GeneralSwitch, GeneralInversedSwitch, ReencodeLatent,
@@ -341,6 +341,7 @@ NODE_CLASS_MAPPINGS = {
     "ImpactNodeSetMuteState": ImpactNodeSetMuteState,
     "ImpactControlBridge": ImpactControlBridge,
     "ImpactIsNotEmptySEGS": ImpactNotEmptySEGS,
+    "ImpactIsNotEmptyMask": ImpactNotEmptyMask,
     "ImpactSleep": ImpactSleep,
     "ImpactRemoteBoolean": ImpactRemoteBoolean,
     "ImpactRemoteInt": ImpactRemoteInt,
@@ -478,6 +479,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "StringListToString": "String List to String",
     "WildcardPromptFromString": "Wildcard Prompt from String",
     "ImpactIsNotEmptySEGS": "SEGS isn't Empty",
+    "ImpactIsNotEmptyMask": "MASK isn't Empty",
     "SetDefaultImageForSEGS": "Set Default Image for SEGS",
     "RemoveImageFromSEGS": "Remove Image from SEGS",
     "ImpactSEGSApplyCropRegionHook": "Apply Crop Region Hook (SEGS)",

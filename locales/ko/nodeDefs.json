@@ -2222,5 +2222,15 @@
             }
         },
         "outputs": {}
+    },
+    "ImpactIsNotEmptyMask": {
+        "description": "마스크에 0이 아닌 픽셀이 하나라도 있으면 true, 검은 마스크면 false를 출력합니다. 마스크 배치는 그 안의 마스크 하나에라도 그런 픽셀이 있으면 true입니다.",
+        "display_name": "마스크가 비어 있지 않음",
+        "inputs": {
+            "mask": {
+                "name": "마스크"
+            }
+        },
+        "outputs": {}
     }
 }
