@@ -1832,7 +1832,7 @@ class TwoSamplersForMaskUpscaler:
                                                                        upscale_factor, vae,
                                                                        use_tile=self.use_tiled_vae,
                                                                        save_temp_prefix=save_temp_prefix,
-                                                                       hook=self.hook_mask, tile_size=self.tile_size)
+                                                                       hook=self.hook_base, tile_size=self.tile_size)
 
         return self.do_samples(step_info, base_sampler, mask_sampler, sample_schedule, mask, upscaled_latent)
 
@@ -1862,7 +1862,7 @@ class TwoSamplersForMaskUpscaler:
                                                                              w, h, vae,
                                                                              use_tile=self.use_tiled_vae,
                                                                              save_temp_prefix=save_temp_prefix,
-                                                                             hook=self.hook_mask,
+                                                                             hook=self.hook_base,
                                                                              tile_size=self.tile_size)
 
         return self.do_samples(step_info, base_sampler, mask_sampler, sample_schedule, mask, upscaled_latent)
