@@ -92,10 +92,10 @@ def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypat
     calls = []
     def inject(samples, strength, noise, mask):
         calls.append((strength, mask.clone(), samples["samples"].clone()))
-        return ({"samples": samples["samples"] + .01},)
-    noise = Mock(return_value=({"samples": torch.zeros(1, 4, 8, 8)},))
-    monkeypatch.setitem(runtime.nodes.NODE_CLASS_MAPPINGS, "BNK_NoisyLatentImage", lambda: SimpleNamespace(create_noisy_latents=noise))
-    monkeypatch.setitem(runtime.nodes.NODE_CLASS_MAPPINGS, "BNK_InjectNoise", lambda: SimpleNamespace(inject_noise=inject))
+        return {"samples": samples["samples"] + .01}
+    noise = Mock(return_value={"samples": torch.zeros(1, 4, 8, 8)})
+    monkeypatch.setattr(runtime.hooks.noise_nodes, "create_noisy_latents", noise)
+    monkeypatch.setattr(runtime.hooks.noise_nodes, "inject_noise", inject)
     def unsample(model, cfg, sampler, steps, end, scheduler, normalize, positive, negative, samples):
         calls.append((end, samples["noise_mask"].clone(), samples["samples"].clone()))
         return ({"samples": samples["samples"] + .01},)
@@ -202,6 +202,28 @@ def test_skipped_segments_keep_image_and_skip_sampling(runtime, state, kind):
     state.sampler.assert_not_called()
     state.vae.encode.assert_not_called()
     assert hook.post_paste.call_count == (1 if kind == "dummy" else 0)
+
+
+def seeded_noise(seed, strength):
+    torch.manual_seed(seed)
+    return torch.randn(1, 4, 8, 8) * strength
+
+
+def test_upscale_noise_injection_needs_no_other_nodepack(runtime):
+    hook = runtime.pack.NoiseInjectionHookProvider().doit("simple", "CPU", 5, 2.0, 1.0)[0]
+    hook.set_steps((1, 4))
+    result = hook.post_encode({"samples": torch.ones(1, 4, 8, 8)})
+    torch.testing.assert_close(result["samples"], 1 + seeded_noise(5 + 2, 1.75))
+
+
+def test_detailer_noise_injection_needs_no_other_nodepack_and_stays_inside_the_mask(runtime):
+    hook = runtime.pack.NoiseInjectionDetailerHookProvider().doit("from_start", "CPU", 5, 2.0, 1.0)[0]
+    hook.set_steps((0, 2))
+    mask = torch.zeros(1, 8, 8)
+    mask[:, :, :4] = 1
+    result = hook.cycle_latent({"samples": torch.ones(1, 4, 8, 8), "noise_mask": mask})
+    torch.testing.assert_close(result["samples"], 1 + seeded_noise(5, 2.0) * mask[:, None])
+    torch.testing.assert_close(result["noise_mask"], mask)
 
 
 @pytest.mark.parametrize("combined", [False, True])

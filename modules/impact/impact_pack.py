@@ -991,12 +991,9 @@ class NoiseInjectionDetailerHookProvider:
     CATEGORY = "ImpactPack/Detailer"
 
     def doit(self, schedule_for_cycle, source, seed, start_strength, end_strength):
-        try:
-            hook = hooks.InjectNoiseHookForDetailer(source, seed, start_strength, end_strength,
-                                                    from_start=('from_start' in schedule_for_cycle))
-            return (hook, )
-        except Exception as e:
-            logging.error(f"[Impact Pack] NoiseInjectionDetailerHookProvider: 'ComfyUI Noise' custom node isn't installed. You must install 'BlenderNeko/ComfyUI Noise' extension to use this node.\t{e}")
+        hook = hooks.InjectNoiseHookForDetailer(source, seed, start_strength, end_strength,
+                                                from_start=('from_start' in schedule_for_cycle))
+        return (hook, )
 
 
 class VariationNoiseDetailerHookProvider:
@@ -1043,15 +1040,11 @@ class UnsamplerDetailerHookProvider:
 
     def doit(self, model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
              scheduler, normalize, positive, negative, schedule_for_cycle):
-        try:
-            hook = hooks.UnsamplerDetailerHook(model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
-                                               scheduler, normalize, positive, negative,
-                                               from_start=('from_start' in schedule_for_cycle))
+        hook = hooks.UnsamplerDetailerHook(model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
+                                           scheduler, normalize, positive, negative,
+                                           from_start=('from_start' in schedule_for_cycle))
 
-            return (hook, )
-        except Exception as e:
-            logging.error(f"[Impact Pack] UnsamplerDetailerHookProvider: 'ComfyUI Noise' custom node isn't installed. You must install 'BlenderNeko/ComfyUI Noise' extension to use this node.\t{e}")
-            pass
+        return (hook, )
 
 
 class DenoiseSchedulerDetailerHookProvider(ImpactNode):
@@ -1263,15 +1256,12 @@ class UnsamplerHookProvider:
 
     def doit(self, model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
              scheduler, normalize, positive, negative, schedule_for_iteration):
-        try:
-            hook = None
-            if schedule_for_iteration == "simple":
-                hook = hooks.UnsamplerHook(model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
-                                           scheduler, normalize, positive, negative)
+        hook = None
+        if schedule_for_iteration == "simple":
+            hook = hooks.UnsamplerHook(model, steps, start_end_at_step, end_end_at_step, cfg, sampler_name,
+                                       scheduler, normalize, positive, negative)
 
-            return (hook, )
-        except Exception as e:
-            logging.error(f"[Impact Pack] UnsamplerHookProvider: 'ComfyUI Noise' custom node isn't installed. You must install 'BlenderNeko/ComfyUI Noise' extension to use this node.\t{e}")
+        return (hook, )
 
 
 class NoiseInjectionHookProvider:
@@ -1294,14 +1284,11 @@ class NoiseInjectionHookProvider:
     CATEGORY = "ImpactPack/Upscale"
 
     def doit(self, schedule_for_iteration, source, seed, start_strength, end_strength):
-        try:
-            hook = None
-            if schedule_for_iteration == "simple":
-                hook = hooks.InjectNoiseHook(source, seed, start_strength, end_strength)
+        hook = None
+        if schedule_for_iteration == "simple":
+            hook = hooks.InjectNoiseHook(source, seed, start_strength, end_strength)
 
-            return (hook, )
-        except Exception as e:
-            logging.error(f"[Impact Pack] NoiseInjectionHookProvider: 'ComfyUI Noise' custom node isn't installed. You must install 'BlenderNeko/ComfyUI Noise' extension to use this node.\t{e}")
+        return (hook, )
 
 
 class DenoiseScheduleHookProvider(ImpactNode):
