@@ -1,0 +1,215 @@
+<venv>/lib/python3.12/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+....FFFF...............FF............                                    [100%]
+=================================== FAILURES ===================================
+_ test_tutorial_cycle_hooks_preserve_masks_and_order[noise-from_start-indices0-strengths0-ends0] _
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+state = namespace(arguments={'image': tensor([[[[0.2500, 0.2500, 0.2500],
+          [0.2500, 0.2500, 0.2500],
+          [0.250... spacial_compression_encode=<function state.<locals>.<lambda> at 0x7bb51cb4e7a0>), sampler=<Mock id='136017803108208'>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb51cd65fd0>
+schedule = 'from_start', indices = [0, 1, 2]
+strengths = [9, 6.333333333333333, 3.6666666666666665], ends = [16, 17, 18]
+backend = 'noise'
+
+    @pytest.mark.parametrize("schedule,indices,strengths,ends", [
+        ("from_start", [0, 1, 2], [9, 19 / 3, 11 / 3], [16, 17, 18]),
+        ("skip_start", [1, 2], [9, 5], [16, 18]),
+    ])
+    @pytest.mark.parametrize("backend", ["noise", "unsampler"])
+    def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypatch, schedule, indices, strengths, ends, backend):
+        calls = []
+        def inject(samples, strength, noise, mask):
+            calls.append((strength, mask.clone(), samples["samples"].clone()))
+            return {"samples": samples["samples"] + .01}
+        noise = Mock(return_value={"samples": torch.zeros(1, 4, 8, 8)})
+>       monkeypatch.setattr(runtime.hooks.noise_nodes, "create_noisy_latents", noise)
+E       AttributeError: <module 'thirdparty.noise_nodes' from '<work>/red-main/tests/../modules/thirdparty/noise_nodes.py'> has no attribute 'create_noisy_latents'
+
+tests/test_detailer_hooks.py:97: AttributeError
+_ test_tutorial_cycle_hooks_preserve_masks_and_order[noise-skip_start-indices1-strengths1-ends1] _
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+state = namespace(arguments={'image': tensor([[[[0.2500, 0.2500, 0.2500],
+          [0.2500, 0.2500, 0.2500],
+          [0.250... spacial_compression_encode=<function state.<locals>.<lambda> at 0x7bb51cb4ff60>), sampler=<Mock id='136017803733008'>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb51cdff230>
+schedule = 'skip_start', indices = [1, 2], strengths = [9, 5], ends = [16, 18]
+backend = 'noise'
+
+    @pytest.mark.parametrize("schedule,indices,strengths,ends", [
+        ("from_start", [0, 1, 2], [9, 19 / 3, 11 / 3], [16, 17, 18]),
+        ("skip_start", [1, 2], [9, 5], [16, 18]),
+    ])
+    @pytest.mark.parametrize("backend", ["noise", "unsampler"])
+    def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypatch, schedule, indices, strengths, ends, backend):
+        calls = []
+        def inject(samples, strength, noise, mask):
+            calls.append((strength, mask.clone(), samples["samples"].clone()))
+            return {"samples": samples["samples"] + .01}
+        noise = Mock(return_value={"samples": torch.zeros(1, 4, 8, 8)})
+>       monkeypatch.setattr(runtime.hooks.noise_nodes, "create_noisy_latents", noise)
+E       AttributeError: <module 'thirdparty.noise_nodes' from '<work>/red-main/tests/../modules/thirdparty/noise_nodes.py'> has no attribute 'create_noisy_latents'
+
+tests/test_detailer_hooks.py:97: AttributeError
+_ test_tutorial_cycle_hooks_preserve_masks_and_order[unsampler-from_start-indices0-strengths0-ends0] _
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+state = namespace(arguments={'image': tensor([[[[0.2500, 0.2500, 0.2500],
+          [0.2500, 0.2500, 0.2500],
+          [0.250... spacial_compression_encode=<function state.<locals>.<lambda> at 0x7bb51cb804a0>), sampler=<Mock id='136017803730032'>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb51cdfdbb0>
+schedule = 'from_start', indices = [0, 1, 2]
+strengths = [9, 6.333333333333333, 3.6666666666666665], ends = [16, 17, 18]
+backend = 'unsampler'
+
+    @pytest.mark.parametrize("schedule,indices,strengths,ends", [
+        ("from_start", [0, 1, 2], [9, 19 / 3, 11 / 3], [16, 17, 18]),
+        ("skip_start", [1, 2], [9, 5], [16, 18]),
+    ])
+    @pytest.mark.parametrize("backend", ["noise", "unsampler"])
+    def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypatch, schedule, indices, strengths, ends, backend):
+        calls = []
+        def inject(samples, strength, noise, mask):
+            calls.append((strength, mask.clone(), samples["samples"].clone()))
+            return {"samples": samples["samples"] + .01}
+        noise = Mock(return_value={"samples": torch.zeros(1, 4, 8, 8)})
+>       monkeypatch.setattr(runtime.hooks.noise_nodes, "create_noisy_latents", noise)
+E       AttributeError: <module 'thirdparty.noise_nodes' from '<work>/red-main/tests/../modules/thirdparty/noise_nodes.py'> has no attribute 'create_noisy_latents'
+
+tests/test_detailer_hooks.py:97: AttributeError
+_ test_tutorial_cycle_hooks_preserve_masks_and_order[unsampler-skip_start-indices1-strengths1-ends1] _
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+state = namespace(arguments={'image': tensor([[[[0.2500, 0.2500, 0.2500],
+          [0.2500, 0.2500, 0.2500],
+          [0.250... spacial_compression_encode=<function state.<locals>.<lambda> at 0x7bb51cb80b80>), sampler=<Mock id='136017803724032'>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb51cdfc350>
+schedule = 'skip_start', indices = [1, 2], strengths = [9, 5], ends = [16, 18]
+backend = 'unsampler'
+
+    @pytest.mark.parametrize("schedule,indices,strengths,ends", [
+        ("from_start", [0, 1, 2], [9, 19 / 3, 11 / 3], [16, 17, 18]),
+        ("skip_start", [1, 2], [9, 5], [16, 18]),
+    ])
+    @pytest.mark.parametrize("backend", ["noise", "unsampler"])
+    def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypatch, schedule, indices, strengths, ends, backend):
+        calls = []
+        def inject(samples, strength, noise, mask):
+            calls.append((strength, mask.clone(), samples["samples"].clone()))
+            return {"samples": samples["samples"] + .01}
+        noise = Mock(return_value={"samples": torch.zeros(1, 4, 8, 8)})
+>       monkeypatch.setattr(runtime.hooks.noise_nodes, "create_noisy_latents", noise)
+E       AttributeError: <module 'thirdparty.noise_nodes' from '<work>/red-main/tests/../modules/thirdparty/noise_nodes.py'> has no attribute 'create_noisy_latents'
+
+tests/test_detailer_hooks.py:97: AttributeError
+_____________ test_upscale_noise_injection_needs_no_other_nodepack _____________
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+
+    def test_upscale_noise_injection_needs_no_other_nodepack(runtime):
+        hook = runtime.pack.NoiseInjectionHookProvider().doit("simple", "CPU", 5, 2.0, 1.0)[0]
+        hook.set_steps((1, 4))
+>       result = hook.post_encode({"samples": torch.ones(1, 4, 8, 8)})
+
+tests/test_detailer_hooks.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <impact.hooks.InjectNoiseHook object at 0x7bb51cc04560>
+samples = {'samples': tensor([[[[1., 1., 1., 1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1., 1., 1., 1.],
+          [1., 1.,...., 1., 1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1., 1., 1., 1.]]]])}
+
+    def post_encode(self, samples):
+        cur_step = self.cur_step
+    
+        size = samples['samples'].shape
+        seed = cur_step + self.seed + cur_step
+    
+        if "BNK_NoisyLatentImage" in nodes.NODE_CLASS_MAPPINGS and "BNK_InjectNoise" in nodes.NODE_CLASS_MAPPINGS:
+            NoisyLatentImage = nodes.NODE_CLASS_MAPPINGS["BNK_NoisyLatentImage"]
+            InjectNoise = nodes.NODE_CLASS_MAPPINGS["BNK_InjectNoise"]
+        else:
+            utils.try_install_custom_node('https://github.com/BlenderNeko/ComfyUI_Noise',
+                                          "To use 'NoiseInjectionHookProvider', 'ComfyUI Noise' extension is required.")
+>           raise Exception("'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.")
+E           Exception: 'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.
+
+modules/impact/hooks.py:412: Exception
+_ test_detailer_noise_injection_needs_no_other_nodepack_and_stays_inside_the_mask _
+
+runtime = namespace(pack=<module 'impact.impact_pack' from '<work>/red-main/tests/....ook_nodes.py'>, server=<class 'server.PromptServer'>, nodes=<module 'nodes' from '<ComfyUI>/nodes.py'>)
+
+    def test_detailer_noise_injection_needs_no_other_nodepack_and_stays_inside_the_mask(runtime):
+        hook = runtime.pack.NoiseInjectionDetailerHookProvider().doit("from_start", "CPU", 5, 2.0, 1.0)[0]
+        hook.set_steps((0, 2))
+        mask = torch.zeros(1, 8, 8)
+        mask[:, :, :4] = 1
+>       result = hook.cycle_latent({"samples": torch.ones(1, 4, 8, 8), "noise_mask": mask})
+
+tests/test_detailer_hooks.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+modules/impact/hooks.py:510: in cycle_latent
+    return self.inject_noise(latent)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <impact.hooks.InjectNoiseHookForDetailer object at 0x7bb51cdfe960>
+samples = {'noise_mask': tensor([[[1., 1., 1., 1., 0., 0., 0., 0.],
+         [1., 1., 1., 1., 0., 0., 0., 0.],
+         [1., 1.,...., 1., 1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1., 1., 1., 1.],
+          [1., 1., 1., 1., 1., 1., 1., 1.]]]])}
+
+    def inject_noise(self, samples):
+        cur_step = self.cur_step if self.from_start else self.cur_step - 1
+        total_step = self.total_step if self.from_start else self.total_step - 1
+    
+        size = samples['samples'].shape
+        seed = cur_step + self.seed + cur_step
+    
+        if "BNK_NoisyLatentImage" in nodes.NODE_CLASS_MAPPINGS and "BNK_InjectNoise" in nodes.NODE_CLASS_MAPPINGS:
+            NoisyLatentImage = nodes.NODE_CLASS_MAPPINGS["BNK_NoisyLatentImage"]
+            InjectNoise = nodes.NODE_CLASS_MAPPINGS["BNK_InjectNoise"]
+        else:
+            utils.try_install_custom_node('https://github.com/BlenderNeko/ComfyUI_Noise',
+                                          "To use 'NoiseInjectionDetailerHookProvider', 'ComfyUI Noise' extension is required.")
+>           raise Exception("'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.")
+E           Exception: 'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.
+
+modules/impact/hooks.py:490: Exception
+=============================== warnings summary ===============================
+../../../../../..<venv>/lib/python3.12/site-packages/torch/cuda/__init__.py:65
+  <venv>/lib/python3.12/site-packages/torch/cuda/__init__.py:65: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+    import pynvml  # type: ignore[import]
+
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+  <venv>/lib/python3.12/site-packages/triton/runtime/autotuner.py:101: DeprecationWarning: warmup, rep, and use_cuda_graph parameters are deprecated. See https://github.com/triton-lang/triton/pull/4496 for details.
+    warnings.warn(("warmup, rep, and use_cuda_graph parameters are deprecated. See "
+
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+  <venv>/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+    warnings.warn(
+
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+test_detailer_hooks.py::test_tutorial_denoise_schedule_reaches_sampler[False-1]
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_detailer_hooks.py::test_tutorial_cycle_hooks_preserve_masks_and_order[noise-from_start-indices0-strengths0-ends0]
+FAILED tests/test_detailer_hooks.py::test_tutorial_cycle_hooks_preserve_masks_and_order[noise-skip_start-indices1-strengths1-ends1]
+FAILED tests/test_detailer_hooks.py::test_tutorial_cycle_hooks_preserve_masks_and_order[unsampler-from_start-indices0-strengths0-ends0]
+FAILED tests/test_detailer_hooks.py::test_tutorial_cycle_hooks_preserve_masks_and_order[unsampler-skip_start-indices1-strengths1-ends1]
+FAILED tests/test_detailer_hooks.py::test_upscale_noise_injection_needs_no_other_nodepack
+FAILED tests/test_detailer_hooks.py::test_detailer_noise_injection_needs_no_other_nodepack_and_stays_inside_the_mask
+6 failed, 31 passed, 8 warnings in 4.14s

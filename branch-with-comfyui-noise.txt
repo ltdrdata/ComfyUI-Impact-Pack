@@ -1,0 +1,23 @@
+## branch, with ComfyUI Noise: ComfyUI Noise installed (BNK_Unsampler is served)
+Iterative Upscale, no hook: success | picture a125185918
+UnsamplerHookProvider: success | picture 42e068f63a, differs from the run without the hook
+    log: [INFO] [Impact Pack] UnsamplerHook: end_at_step = 2
+    log: [INFO] [Impact Pack] UnsamplerHook: end_at_step = 3
+NoiseInjectionHookProvider: success | picture a55d2b9ea7, differs from the run without the hook
+    log: [INFO] [Impact Pack] InjectNoiseHook: strength = 2.0
+    log: [INFO] [Impact Pack] InjectNoiseHook: strength = 1.5
+FaceDetailer cycle 2, no hook: success | picture f3d38a0d32
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
+UnsamplerDetailerHookProvider: success | picture 4b6d48c5a0, differs from the run without the hook
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
+NoiseInjectionDetailerHookProvider: success | picture 4762552092, differs from the run without the hook
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
+    log: [INFO] [Impact Pack] vae encoded in 0.1s
+    log: [INFO] [Impact Pack] vae decoded in 0.1s
