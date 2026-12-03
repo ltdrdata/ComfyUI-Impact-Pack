@@ -1884,7 +1884,7 @@ class MakeTileSEGS(ImpactNode):
         return io.Schema(
             node_id="ImpactMakeTileSEGS",
             display_name="Make Tile SEGS",
-            category="ImpactPack/__for_testing",
+            category="ImpactPack/Util",
             inputs=[
                 io.Image.Input("images"),
                 io.Int.Input("bbox_size", default=512, min=64, max=4096, step=8),
