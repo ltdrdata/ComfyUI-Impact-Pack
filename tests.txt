@@ -1,0 +1,17 @@
+Checks on commit 60a3d64c (base Main 8e17af95)
+
+Unit tests, every tests/test_*.py that is not a Chrome suite, one pytest session per file: 1956 passed, 0 failed. Main: 1849 passed, 0 failed.
+  The difference is the 103 tests of tests/test_sampling_size_hook.py and 4 more cases of tests/test_v3_nodes.py for the new node.
+  Four files need a running server and error the same way on both: test_animatediff_assembly.py, test_preview_bridge_alpha.py, test_preview_bridge_result.py, test_sam_api.py.
+Frontend tests, node 24 --experimental-vm-modules --test tests/*.test.mjs: 158 passed, 0 failed (3 new in tests/sampling_size.test.mjs).
+ruff check: 13 findings, the same 13 as Main.
+tests/test_e2e_widget_catalog.py in Chrome: 14 passed on Main before the change, 14 passed on the commit.
+Catalog recorder: "Existing catalog matches the trusted baseline in both restoration modes", "Created 211/211: SamplingSizeDetailerHookProvider".
+
+In Chrome, on the node added by node search:
+  widgets: resolutions (the SDXL list), preset ("Select a preset to fill in the resolutions")
+  after choosing SD1.5 in preset: resolutions is 512x512, 512x640, 640x512, 512x768, 768x512 and preset shows its label again
+  after Export and loading the file: the same values
+  inputs sent to the server: resolutions only
+
+example.png, example.json: FaceDetailer with the hook, SD1.5 chosen in preset, Run in Chrome. The server logged crop region (802, 1003) -> (512, 640).

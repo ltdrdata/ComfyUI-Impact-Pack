@@ -1,0 +1,43 @@
+Sampled sizes of FaceDetailer with and without SamplingSizeDetailerHookProvider
+
+Commit 60a3d64c on Main 8e17af95, ComfyUI 0.46.0, frontend 1.59.15, Impact Subpack, GPU.
+v1-5-pruned-emaonly-fp16, bbox/face_yolov8m.pt, guide_size 512 for bbox, max_size 1024, bbox_crop_factor 3.0, bbox_dilation 10, 20 steps, denoise 0.5, force_inpaint on.
+The crop region and the sampled size are the ones the server logged for the run (Detailer: segment upscale for ... | crop region ... -> ...).
+one-WxH: resolutions is that one resolution. list-sdxl: the default list (the SDXL preset). list-sd15: 512x512, 512x768, 768x512.
+mask cut: sides of the crop region that the mask reaches.
+Pictures: a: 1536 x 2688, one face; b: 1024 x 1400, one small face; c: 800 x 1200, the face in the top left corner; d: 370 x 1200, a strip hardly wider than the face.
+
+run                                 crop region      sampled     mask cut  seconds
+a-none                               766 x 1003   776 x 1024           no      3.0
+a-one-512x512                       1003 x 1003    512 x 512           no      1.5
+a-one-1024x1024                     1003 x 1003  1024 x 1024           no      4.3
+a-one-768x512                       1504 x 1003    768 x 512           no      1.8
+a-list-sdxl                          780 x 1003   896 x 1152           no      4.0
+a-list-sd15                          766 x 1149    512 x 768           no      1.8
+b-none                                395 x 421   960 x 1024           no      3.8
+b-one-512x512                         421 x 421    512 x 512           no      1.3
+b-one-1024x1024                       421 x 421  1024 x 1024           no      3.8
+b-one-768x512                         632 x 421    768 x 512           no      1.5
+b-list-sdxl                           421 x 421  1024 x 1024           no      3.9
+b-list-sd15                           421 x 421    512 x 512           no      1.3
+c-none                               759 x 1005   768 x 1024           no      2.8
+c-one-512x512                         800 x 800    512 x 512           no      1.3
+c-one-1024x1024                       800 x 800  1024 x 1024           no      3.8
+c-one-768x512                         800 x 533    768 x 512           no      1.5
+c-list-sdxl                          782 x 1005   896 x 1152           no      3.8
+c-list-sd15                          759 x 1138    512 x 768           no      1.5
+d-none                                370 x 997   376 x 1024           no      1.5
+d-one-512x512                         370 x 370    512 x 512           no      1.0
+d-one-1024x1024                       370 x 370  1024 x 1024           no      3.9
+d-one-768x512                         370 x 333    768 x 512  top, bottom      1.3
+d-list-sdxl                           370 x 888   640 x 1536           no      3.5
+d-list-sd15                           370 x 555    512 x 768           no      1.3
+a-list-sdxl-no-force-inpaint         780 x 1003   896 x 1152           no      4.2
+a-segs-hook-on-both                  780 x 1003   896 x 1152            -      3.8
+a-segs-hook-on-detailer-only         766 x 1003   896 x 1152            -      3.8
+a-segs-hook-on-detector-only         780 x 1003   792 x 1024            -      3.2
+
+a-list-sdxl-no-force-inpaint: the same with force_inpaint off.
+a-segs-*: BBOX Detector (SEGS) into Detailer (SEGS), with the default list. On both nodes the crop region gets the ratio and the size is the listed one.
+On the Detailer only, the crop region keeps its ratio (766 x 1003) and is sampled at the nearest listed size. On the detector only, the crop region gets the ratio and guide_size sets the size.
+d-one-768x512: the image is narrower than 3:2 allows, the height stops at the bbox (333), and the 10 px of dilation above and below the bbox are cut.
