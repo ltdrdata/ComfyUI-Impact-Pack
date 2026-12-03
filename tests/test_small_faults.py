@@ -134,3 +134,19 @@ def test_a_lora_of_a_loader_that_is_not_installed_is_loaded_by_the_default_loade
     loaded.assert_called_once_with("model", "clip", "style.safetensors", 0.8, 0.8)
     assert (model, clip, conditioning) == ("model with lora", "clip with lora", "conditioning")
     assert "LOADER= attribute is being ignored" in caplog.text
+
+
+@pytest.mark.parametrize("values,a,b", [("", 1.0, 1.0), ("A=0.5;", 0.5, 1.0), ("B=0.2;", 1.0, 0.2), ("A=0.5;B=0.2;", 0.5, 0.2)])
+def test_a_block_weight_tag_gives_1_for_the_a_and_b_it_does_not_name(impact, values, a, b):
+    wildcards = impact.wildcards
+    impact.patch.setattr(wildcards.folder_paths, "get_filename_list", lambda folder: ["style.safetensors"])
+    impact.patch.setattr(wildcards.folder_paths, "get_full_path", lambda folder, name: f"/loras/{name}")
+    loaded = Mock(return_value=("model with lora", "clip with lora", "populated vector"))
+    impact.patch.setitem(wildcards.nodes.NODE_CLASS_MAPPINGS, "LoraLoaderBlockWeight //Inspire", lambda: SimpleNamespace(doit=loaded))
+    encoder = SimpleNamespace(encode=Mock(return_value=("conditioning",)))
+    vector = "1,A,a,B,b,0,0,0,0,0,0,0"
+
+    model, clip, _ = wildcards.process_with_loras(f"a cat <lora:style:0.8:0.6:LBW={vector};{values}>", "model", "clip", clip_encoder=encoder)
+
+    loaded.assert_called_once_with("model", "clip", "style.safetensors", 0.8, 0.6, False, 0, a, b, "", vector)
+    assert (model, clip) == ("model with lora", "clip with lora")
