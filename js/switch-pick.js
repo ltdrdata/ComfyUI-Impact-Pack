@@ -1,5 +1,5 @@
 import { app } from "../../scripts/app.js";
-import { SWITCHES } from "./switch-selected.js";
+import { SENDS, SWITCHES, TAKES } from "./switch-selected.js";
 
 const PICK = "impact-select-in-switches";
 const ICON = "impact-switch-pick-icon";
@@ -13,14 +13,17 @@ let lastPress = null;
 const selectOf = sw => sw.widgets.find(widget => widget.name === "select");
 const isSelected = ({ sw, number }) => selectOf(sw).value === number;
 
-function switchInputsOf(node) {
-    return (node.outputs ?? []).flatMap(output => (output.links ?? []).flatMap(id => {
-        const link = node.graph.getLink(id);
-        const sw = node.graph.getNodeById(link?.target_id);
-        const number = SWITCHES.includes(sw?.type) && /^input(\d+)$/.exec(sw.inputs[link.target_slot].name)?.[1];
+function switchSlotsOf(node) {
+    const ends = [
+        ...(node.inputs ?? []).map(input => node.graph.getLink(input.link)).map(link => [link?.origin_id, link?.origin_slot, SENDS]),
+        ...(node.outputs ?? []).flatMap(output => output.links ?? []).map(id => node.graph.getLink(id)).map(link => [link?.target_id, link?.target_slot, TAKES]),
+    ];
+    return ends.flatMap(([id, slot, side]) => {
+        const sw = node.graph.getNodeById(id);
+        const number = SWITCHES[sw?.type] === side && side.number(sw, slot);
         if (!number || sw.inputs.some(input => input.name === "select" && input.link != null)) return [];
-        return [{ sw, number: Number(number) }];
-    }));
+        return [{ sw, number, name: sw[side.slots][slot].name }];
+    });
 }
 
 function pick(links) {
@@ -35,13 +38,13 @@ function pick(links) {
 }
 
 function pickForSelectedNodes() {
-    const nodes = Object.values(app.canvas.selected_nodes).filter(node => switchInputsOf(node).length);
-    const links = nodes.flatMap(switchInputsOf);
+    const nodes = Object.values(app.canvas.selected_nodes).filter(node => switchSlotsOf(node).length);
+    const links = nodes.flatMap(switchSlotsOf);
     if (links.length < 2) return pick(links);
 
     const sharesTitle = sw => links.some(link => link.sw !== sw && link.sw.title === sw.title);
     const rows = links.map(link => ({
-        content: `${link.sw.title}${sharesTitle(link.sw) ? ` #${link.sw.id}` : ""}: input${link.number}`,
+        content: `${link.sw.title}${sharesTitle(link.sw) ? ` #${link.sw.id}` : ""}: ${link.name}`,
         disabled: isSelected(link),
         links: [link],
     }));
@@ -56,5 +59,5 @@ app.registerExtension({
         document.addEventListener("pointerdown", event => { lastPress = event; }, true);
     },
     commands: [{ id: PICK, label: "Impact: Select in the linked switches", icon: ICON, function: pickForSelectedNodes }],
-    getSelectionToolboxCommands: item => switchInputsOf(item).length ? [PICK] : [],
+    getSelectionToolboxCommands: item => switchSlotsOf(item).length ? [PICK] : [],
 });

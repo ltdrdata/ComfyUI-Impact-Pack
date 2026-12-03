@@ -4,7 +4,17 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../js/switch-pick.js', import.meta.url), 'utf8');
+const sides = readFileSync(new URL('../js/switch-selected.js', import.meta.url), 'utf8');
 const COMMAND = 'impact-select-in-switches';
+
+async function evaluate(code, context, imports) {
+  const module = new vm.SourceTextModule(code, { context });
+  await module.link(specifier => new vm.SyntheticModule(Object.keys(imports[specifier]), function () {
+    for (const [key, value] of Object.entries(imports[specifier])) this.setExport(key, value);
+  }, { context }));
+  await module.evaluate();
+  return module.namespace;
+}
 
 async function load() {
   const changes = [];
@@ -19,15 +29,14 @@ async function load() {
     LiteGraph: { ContextMenu: class { constructor(rows, options) { menus.push({ rows, options }); } } },
     document: { createElement: tag => ({ tag }), head: { append: element => page.head.push(element) }, addEventListener(name, listener) { page[name] = listener; } },
   });
-  const imports = {
+  await evaluate(source, context, {
     '../../scripts/app.js': { app: { canvas, registerExtension: registered => { extension = registered; registered.setup(); } } },
-    './switch-selected.js': { SWITCHES: ['ImpactSwitch', 'LatentSwitch', 'SEGSSwitch'] },
-  };
-  const module = new vm.SourceTextModule(source, { context });
-  await module.link(specifier => new vm.SyntheticModule(Object.keys(imports[specifier]), function () {
-    for (const [key, value] of Object.entries(imports[specifier])) this.setExport(key, value);
-  }, { context }));
-  await module.evaluate();
+    './switch-selected.js': await evaluate(sides, vm.createContext({ document: { createElement: () => ({}), head: { append() {} } } }), {
+      '../../scripts/app.js': { app: { registerExtension() {} } },
+      '../../scripts/api.js': { api: { addEventListener() {} } },
+      './switch-none.js': { nodeOf() {} },
+    }),
+  });
 
   let nextLink = 1;
   const add = node => graph.nodes[node.id] = Object.assign(node, { graph, pos: [node.id * 10, node.id * 20] });
@@ -38,11 +47,19 @@ async function load() {
     graph.links[input.link = nextLink] = { target_id: target.id, target_slot: target.inputs.indexOf(input) };
     return nextLink++;
   }) }] });
+  const inversedSwitch = (id, title, select, { selectLink = null } = {}) => add({ id, title, type: 'ImpactInversedSwitch', widgets: [{ name: 'select', value: select }],
+    inputs: [{ name: 'input' }, { name: 'select', link: selectLink }, { name: 'sel_mode' }], outputs: ['output1', 'output2', 'output3', 'output4'].map(name => ({ name, links: [] })) });
+  const feed = (node, ...origins) => Object.assign(node, { inputs: origins.map(([sw, name]) => {
+    const slot = sw.outputs.findIndex(output => output.name === name);
+    graph.links[nextLink] = { origin_id: sw.id, origin_slot: slot };
+    sw.outputs[slot].links.push(nextLink);
+    return { name: `from ${name}`, link: nextLink++ };
+  }) });
   const [command] = extension.commands;
   const inToolbox = item => Array.from(extension.getSelectionToolboxCommands(item));
   const runFor = (...nodes) => { canvas.selected_nodes = Object.fromEntries(nodes.map(node => [node.id, node])); command.function(); };
   const lastMenu = () => { const { rows, options } = menus.at(-1); return { rows: Array.from(rows, row => row && [row.content, row.disabled]), options, choose: index => options.callback(rows[index]) }; };
-  return { page, graph, changes, menus, command, add, switchNode, sourceNode, inToolbox, runFor, lastMenu };
+  return { page, graph, changes, menus, command, add, switchNode, sourceNode, inversedSwitch, feed, inToolbox, runFor, lastMenu };
 }
 
 test('a node linked to one switch has the command in the toolbox, and the command selects it there', async () => {
@@ -123,4 +140,58 @@ test('several selected nodes get the rows of all of them', async () => {
   assert.deepEqual(lastMenu().rows, [['All', false], null, ['Model: input1', true], ['Model: input2', false], ['VAE: input2', false]]);
   lastMenu().choose(4);
   assert.deepEqual([model.widgets[0].value, vae.widgets[0].value], [1, 2]);
+});
+
+test('a node fed by an output of an Inversed Switch has the command in the toolbox, and the command sends the input there', async () => {
+  const { changes, menus, inversedSwitch, sourceNode, feed, inToolbox, runFor } = await load();
+  const sw = inversedSwitch(10, 'Inversed Switch (Any)', 1);
+  feed(sourceNode(1), [sw, 'output1']);
+  const second = feed(sourceNode(2), [sw, 'output2']);
+  assert.deepEqual(inToolbox(second), [COMMAND]);
+  runFor(second);
+  assert.equal(sw.widgets[0].value, 2);
+  assert.deepEqual(changes, ['before', '2']);
+  assert.equal(menus.length, 0);
+});
+
+test('a node between an Inversed Switch and a Switch gets a menu with a row for each, and All selects it in both in one step', async () => {
+  const { changes, switchNode, inversedSwitch, sourceNode, feed, inToolbox, runFor, lastMenu } = await load();
+  const inverse = inversedSwitch(10, 'Inversed Switch (Any)', 1);
+  const sw = switchNode(11, 'Switch (Any)', 1);
+  feed(sourceNode(1), [inverse, 'output1']);
+  const between = feed(sourceNode(2, [sw, 'input3']), [inverse, 'output2']);
+  assert.deepEqual(inToolbox(between), [COMMAND]);
+  runFor(between);
+  assert.deepEqual(lastMenu().rows, [['All', false], null, ['Inversed Switch (Any): output2', false], ['Switch (Any): input3', false]]);
+  lastMenu().choose(0);
+  assert.deepEqual([inverse.widgets[0].value, sw.widgets[0].value], [2, 3]);
+  assert.deepEqual(changes, ['before', '2,3']);
+  runFor(between);
+  assert.deepEqual(lastMenu().rows.filter(Boolean).map(row => row[1]), [true, true, true]);
+});
+
+test('an Inversed Switch whose select is linked is no target', async () => {
+  const { switchNode, inversedSwitch, sourceNode, feed, inToolbox, runFor } = await load();
+  const inverse = inversedSwitch(10, 'Inversed Switch (Any)', 1, { selectLink: 99 });
+  const sw = switchNode(11, 'Switch (Any)', 1);
+  const fed = feed(sourceNode(1), [inverse, 'output2']);
+  const between = feed(sourceNode(2, [sw, 'input3']), [inverse, 'output3']);
+  assert.deepEqual(inToolbox(fed), []);
+  runFor(between);
+  assert.deepEqual([inverse.widgets[0].value, sw.widgets[0].value], [1, 3]);
+  inverse.inputs[1].link = null;
+  assert.deepEqual(inToolbox(fed), [COMMAND]);
+  runFor(fed);
+  assert.equal(inverse.widgets[0].value, 2);
+});
+
+test('a switch is a target only on the side it selects on: not for a node its output feeds, nor for the node that feeds an Inversed Switch', async () => {
+  const { switchNode, inversedSwitch, sourceNode, feed, inToolbox, runFor } = await load();
+  const sw = Object.assign(switchNode(10, 'Switch (Any)', 2), { outputs: [{ name: 'selected_value', links: [] }] });
+  const inverse = inversedSwitch(11, 'Inversed Switch (Any)', 2);
+  const fedBySwitch = feed(sourceNode(1), [sw, 'selected_value']);
+  const feedsInverse = sourceNode(2, [inverse, 'input']);
+  assert.deepEqual([inToolbox(fedBySwitch), inToolbox(feedsInverse)], [[], []]);
+  runFor(fedBySwitch, feedsInverse);
+  assert.deepEqual([sw.widgets[0].value, inverse.widgets[0].value], [2, 2]);
 });
