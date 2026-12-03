@@ -65,6 +65,25 @@ class ImpactNotEmptySEGS(ImpactNode):
         return io.NodeOutput(segs[1] != [])
 
 
+class ImpactNotEmptyMask(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="ImpactIsNotEmptyMask",
+            display_name="MASK isn't Empty",
+            category="ImpactPack/Logic",
+            description="True when any pixel of the mask is not 0, false for a black mask. A mask batch is true when any of its masks has such a pixel.",
+            inputs=[
+                io.Mask.Input("mask"),
+            ],
+            outputs=[io.Boolean.Output()],
+        )
+
+    @classmethod
+    def execute(cls, mask):
+        return io.NodeOutput(bool(mask.any()))
+
+
 class ImpactConditionalBranch:
     @classmethod
     def INPUT_TYPES(cls):

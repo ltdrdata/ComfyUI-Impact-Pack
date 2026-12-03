@@ -337,6 +337,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * These nodes are experimental nodes designed to implement the logic for loops and dynamic switching.
   * `ImpactCompare`, `ImpactConditionalBranch`, `ImpactConditionalBranchSelMode`, `ImpactInt`, `ImpactBoolean`, `ImpactValueSender`, `ImpactValueReceiver`, `ImpactImageInfo`, `ImpactMinMax`, `ImpactNeg`, `ImpactConditionalStopIteration`
   * `ImpactIsNotEmptySEGS` - This node returns `true` only if the input SEGS is not empty. 
+  * `ImpactIsNotEmptyMask` (`MASK isn't Empty`) - Returns `true` when any pixel of the mask is not 0, and `false` for a black mask. A mask batch gives `true` when any of its masks has such a pixel. To count faint values as black, put `ToBinaryMask` before it.
   * `ImpactIfNone` - Returns `true` if any_input is not None, and returns `false` if it is None.
   * `Queue Trigger` - When this node is executed, it adds a new queue to assist with repetitive tasks. It will only execute if the signal's status changes.
   * `Queue Trigger (Countdown)` - Like the Queue Trigger, it adds a queue, but only while `count` is less than `total` - 1, and it increments `count` by one each time it runs. At `total` - 1, `count` goes back to 0.
