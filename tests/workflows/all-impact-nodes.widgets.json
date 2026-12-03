@@ -1,5 +1,5 @@
 {
-  "frontend_version": "1.59.10",
+  "frontend_version": "1.59.15",
   "created_via": "Chrome node search and native workflow Export",
   "nodes": [
     {
@@ -4150,6 +4150,20 @@
       "id": "211",
       "type": "ImpactSEGSApplyCropRegionHook",
       "widgets": []
+    },
+    {
+      "id": "212",
+      "type": "SamplingSizeDetailerHookProvider",
+      "widgets": [
+        {
+          "name": "resolutions",
+          "value": "1024x1024\n1152x896\n896x1152\n1216x832\n832x1216\n1344x768\n768x1344\n1536x640\n640x1536"
+        },
+        {
+          "name": "preset",
+          "value": "Select a preset to fill in the resolutions"
+        }
+      ]
     }
   ]
 }

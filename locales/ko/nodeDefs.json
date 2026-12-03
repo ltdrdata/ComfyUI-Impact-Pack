@@ -2198,6 +2198,17 @@
         },
         "outputs": {}
     },
+    "SamplingSizeDetailerHookProvider": {
+        "description": "디테일러가 각 crop 영역을 목록의 해상도 중 종횡비가 가장 가까운 것으로 샘플링하게 하는 후크를 제공합니다. guide_size와 max_size는 더 이상 크기를 정하지 않습니다. force_inpaint가 꺼져 있으면 어떤 세그먼트를 건너뛸지는 여전히 그 둘이 정합니다. crop 영역의 짧은 쪽이 그 해상도의 비율까지 넓어집니다. 이미지에 막히면 다른 쪽이 줄어들되 bbox보다 작아지지는 않습니다.\nFaceDetailer에는 한 번만 연결하면 됩니다. SEGS에는 디텍터와 디테일러 양쪽에 연결하거나, crop 영역 후크 적용 (SEGS)으로 SEGS에 crop 영역을 주세요.",
+        "display_name": "샘플링 크기 디테일러 후크 제공자",
+        "inputs": {
+            "resolutions": {
+                "name": "해상도",
+                "tooltip": "WIDTHxHEIGHT 형식의 해상도입니다. 줄바꿈, 공백, 쉼표로 구분합니다. 하나만 적으면 모든 crop 영역을 그 해상도로 샘플링합니다. 아래의 preset 위젯이 해상도 묶음을 채워 줍니다."
+            }
+        },
+        "outputs": {}
+    },
     "ImpactSEGSApplyCropRegionHook": {
         "description": "디테일러 후크가 만드는 crop 영역을 각 SEG에 줍니다. 그 후크를 받은 디텍터와 같습니다.\nMake Tile SEGS나 MASK to SEGS처럼 디테일러 후크를 받지 않는 노드의 SEGS에 사용합니다.\nControl Net Apply (SEGS)보다 앞에 두세요. 그 노드는 그때 SEG가 가진 crop 영역으로 control 이미지를 자릅니다.",
         "display_name": "crop 영역 후크 적용 (SEGS)",

@@ -8,6 +8,7 @@ from . import config
 from PIL import Image
 import comfy
 import time
+import math
 import logging
 
 
@@ -574,6 +575,33 @@ def region_to_multiple(limit, startp, endp, multiple):
 def crop_region_to_multiple(w, h, crop_region, multiple):
     x1, x2 = region_to_multiple(w, crop_region[0], crop_region[2], multiple)
     y1, y2 = region_to_multiple(h, crop_region[1], crop_region[3], multiple)
+    return [x1, y1, x2, y2]
+
+
+def region_to_size(limit, startp, endp, size):
+    return normalize_region(limit, startp - (size - (endp - startp)) // 2, size)
+
+
+def grow_side_to_ratio(limit, side, other_limit, other, other_bbox, ratio):
+    wanted = round((other[1] - other[0]) * ratio)
+    side = region_to_size(limit, *side, wanted)
+    stopped_by_image = side[1] - side[0] < wanted
+    if stopped_by_image:
+        at_least_bbox = max(round((side[1] - side[0]) / ratio), other_bbox[1] - other_bbox[0])
+        other = region_to_size(other_limit, *other_bbox, at_least_bbox)
+    return side, other
+
+
+def crop_region_to_ratio(w, h, bbox, crop_region, ratio):
+    x1, y1, x2, y2 = crop_region
+    bbox_x = math.floor(bbox[0]), math.ceil(bbox[2])
+    bbox_y = math.floor(bbox[1]), math.ceil(bbox[3])
+
+    if x2 - x1 < (y2 - y1) * ratio:
+        (x1, x2), (y1, y2) = grow_side_to_ratio(w, (x1, x2), h, (y1, y2), bbox_y, ratio)
+    elif y2 - y1 < (x2 - x1) / ratio:
+        (y1, y2), (x1, x2) = grow_side_to_ratio(h, (y1, y2), w, (x1, x2), bbox_x, 1 / ratio)
+
     return [x1, y1, x2, y2]
 
 

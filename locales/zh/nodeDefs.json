@@ -6511,6 +6511,21 @@
             }
         }
     },
+    "SamplingSizeDetailerHookProvider": {
+        "description": "提供一个 Detailer hook，使 Detailer 以列表中宽高比最接近的分辨率对每个裁剪区域进行采样。guide_size 和 max_size 不再决定尺寸。未启用 force_inpaint 时，它们仍决定跳过哪些分段。裁剪区域较短的一边扩展到该分辨率的比例。被图像边界限制时，另一边缩小，但不会小于 bbox。\nFaceDetailer 只需连接一次。对于 SEGS，请同时连接到检测器和 Detailer，或使用应用裁剪区域 hook (SEGS) 为 SEGS 赋予裁剪区域。",
+        "display_name": "采样尺寸 Detailer hook提供器",
+        "inputs": {
+            "resolutions": {
+                "name": "分辨率",
+                "tooltip": "WIDTHxHEIGHT 格式的分辨率，以换行、空格或逗号分隔。只填一个时，所有裁剪区域都以该分辨率采样。下方的 preset 控件会填入一组分辨率。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "Detailer hook"
+            }
+        }
+    },
     "ImpactSEGSApplyCropRegionHook": {
         "description": "为每个 SEG 赋予 Detailer hook 生成的裁剪区域，与接收该 hook 的检测器相同。\n用于 Make Tile SEGS、MASK to SEGS 等不接收 Detailer hook 的节点输出的 SEGS。\n请放在 Control Net Apply (SEGS) 之前，该节点按 SEG 当时的裁剪区域裁剪控制图像。",
         "display_name": "应用裁剪区域 hook (SEGS)",

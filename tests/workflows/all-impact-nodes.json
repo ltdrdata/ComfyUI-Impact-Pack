@@ -1,7 +1,7 @@
 {
   "id": "79741589-67f9-4713-89de-5c22075bb6a9",
   "revision": 0,
-  "last_node_id": 211,
+  "last_node_id": 212,
   "last_link_id": 0,
   "nodes": [
     {
@@ -5152,7 +5152,7 @@
       ],
       "size": [
         270,
-        186
+        206
       ],
       "flags": {},
       "order": 84,
@@ -5184,6 +5184,12 @@
           "name": "vae",
           "shape": 7,
           "type": "VAE",
+          "link": null
+        },
+        {
+          "name": "attn_mask",
+          "shape": 7,
+          "type": "MASK",
           "link": null
         }
       ],
@@ -10817,6 +10823,40 @@
       "properties": {
         "Node name for S&R": "ImpactSEGSApplyCropRegionHook"
       }
+    },
+    {
+      "id": 212,
+      "type": "SamplingSizeDetailerHookProvider",
+      "pos": [
+        11560.808005099829,
+        8665.555555555555
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 210,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "DETAILER_HOOK",
+          "type": "DETAILER_HOOK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplingSizeDetailerHookProvider"
+      },
+      "widgets_values": [
+        "1024x1024\n1152x896\n896x1152\n1216x832\n832x1216\n1344x768\n768x1344\n1536x640\n640x1536",
+        "Select a preset to fill in the resolutions"
+      ],
+      "widgets_values_named": {
+        "resolutions": "1024x1024\n1152x896\n896x1152\n1216x832\n832x1216\n1344x768\n768x1344\n1536x640\n640x1536",
+        "preset": "Select a preset to fill in the resolutions"
+      }
     }
   ],
   "links": [],
@@ -10826,11 +10866,11 @@
     "ds": {
       "scale": 1,
       "offset": [
-        -11237.576364474826,
-        -6915.555555555555
+        -11310.808005099829,
+        -8475.555555555555
       ]
     },
-    "frontendVersion": "1.59.10"
+    "frontendVersion": "1.59.15"
   },
   "version": 0.4
 }

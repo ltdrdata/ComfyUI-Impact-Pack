@@ -1156,6 +1156,42 @@ class CropRegionMultipleDetailerHookProvider(ImpactNode):
         return io.NodeOutput(hooks.CropRegionMultipleHook(multiple))
 
 
+class SamplingSizeDetailerHookProvider(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="SamplingSizeDetailerHookProvider",
+            display_name="SamplingSizeDetailerHookProvider",
+            category="ImpactPack/Detailer",
+            description="Provides a hook that makes the Detailer sample each crop region at the listed resolution whose aspect ratio is closest to it, "
+                        "so guide_size and max_size no longer set the size. Without force_inpaint they still decide which segments are skipped. "
+                        "The short side of each crop region grows to the ratio of that resolution. Where the image stops it, the other side shrinks, "
+                        "but not below the bbox.\n"
+                        "FaceDetailer needs the hook once. For SEGS, connect it to both the detector and the Detailer, "
+                        "or give the SEGS its crop regions with Apply Crop Region Hook (SEGS).",
+            inputs=[
+                io.String.Input("resolutions", multiline=True,
+                                default="1024x1024\n1152x896\n896x1152\n1216x832\n832x1216\n1344x768\n768x1344\n1536x640\n640x1536",
+                                tooltip="Resolutions as WIDTHxHEIGHT, separated by new lines, spaces or commas. With one resolution, every crop region is sampled at it. The preset widget below fills in a set of them."),
+            ],
+            outputs=[io.Custom("DETAILER_HOOK").Output()],
+        )
+
+    @classmethod
+    def execute(cls, resolutions):
+        sizes = []
+        for entry in resolutions.replace(",", " ").split():
+            match = re.fullmatch(r"(\d+)[xX](\d+)", entry)
+            if match is None or int(match[1]) == 0 or int(match[2]) == 0:
+                raise ValueError(f"[Impact Pack] SamplingSizeDetailerHookProvider: '{entry}' is not a resolution as WIDTHxHEIGHT.")
+            sizes.append((int(match[1]), int(match[2])))
+
+        if not sizes:
+            raise ValueError("[Impact Pack] SamplingSizeDetailerHookProvider: no resolution is given.")
+
+        return io.NodeOutput(hooks.SamplingSizeHook(sizes))
+
+
 class CustomSamplerDetailerHookProvider(ImpactNode):
     @classmethod
     def define_schema(cls):
