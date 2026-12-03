@@ -209,7 +209,6 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `CfgScheduleHookProvider` - Provides a hook for IterativeUpscale that gradually changes the cfg to target_cfg as the iterative-step progresses.
   * `StepsScheduleHookProvider` - Provides a hook for IterativeUpscale that gradually changes the sampling-steps to target_steps as the iterative-step progresses.
   * `NoiseInjectionHookProvider` - During each iteration of IterativeUpscale, noise is injected into the latent space while varying the strength according to a schedule.
-    * You need to install the [BlenderNeko/ComfyUI_Noise](https://github.com/BlenderNeko/ComfyUI_Noise) node extension.
     * The seed serves as the initial value required for generating noise, and it increments by 2 with each iteration as the process unfolds.
     * The source determines the types of CPU noise and GPU noise to be configured.
     * Currently, there is only a simple schedule available, where the strength of the noise varies from start_strength to end_strength during the progression of each iteration.
@@ -563,7 +562,7 @@ biegert/ComfyUI-CLIPSeg, continued as time-river/[ComfyUI-CLIPSeg](https://githu
 
 BlenderNeko/[ComfyUI-TiledKSampler](https://github.com/BlenderNeko/ComfyUI_TiledKSampler) - The tile sampler allows high-resolution sampling even in places with low GPU VRAM. Its sampler is included in `modules/thirdparty`.
 
-BlenderNeok/[ComfyUI_Noise](https://github.com/BlenderNeko/ComfyUI_Noise) - The noise injection feature relies on this function and slerp code for noise variation
+BlenderNeko/[ComfyUI_Noise](https://github.com/BlenderNeko/ComfyUI_Noise) - The noise injection, the Unsampler and the slerp code for noise variation are taken from this extension. They are included, so the extension is not needed.
 
 WASasquatch/[was-node-suite-comfyui](https://github.com/WASasquatch/was-node-suite-comfyui) - A powerful custom node extensions of ComfyUI.
 

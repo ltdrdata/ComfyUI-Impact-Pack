@@ -402,22 +402,14 @@ class InjectNoiseHook(PixelKSampleHook):
         size = samples['samples'].shape
         seed = cur_step + self.seed + cur_step
 
-        if "BNK_NoisyLatentImage" in nodes.NODE_CLASS_MAPPINGS and "BNK_InjectNoise" in nodes.NODE_CLASS_MAPPINGS:
-            NoisyLatentImage = nodes.NODE_CLASS_MAPPINGS["BNK_NoisyLatentImage"]
-            InjectNoise = nodes.NODE_CLASS_MAPPINGS["BNK_InjectNoise"]
-        else:
-            utils.try_install_custom_node('https://github.com/BlenderNeko/ComfyUI_Noise',
-                                          "To use 'NoiseInjectionHookProvider', 'ComfyUI Noise' extension is required.")
-            raise Exception("'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.")
-
-        noise = NoisyLatentImage().create_noisy_latents(self.source, seed, size[3] * 8, size[2] * 8, size[0])[0]
+        noise = noise_nodes.create_noisy_latents(self.source, seed, size[3] * 8, size[2] * 8, size[0])
 
         mask = None
         if 'noise_mask' in samples:
             mask = samples['noise_mask']
 
         strength = self.start_strength + (self.end_strength - self.start_strength) * cur_step / self.total_step
-        samples = InjectNoise().inject_noise(samples, strength, noise, mask)[0]
+        samples = noise_nodes.inject_noise(samples, strength, noise, mask)
         logging.info(f"[Impact Pack] InjectNoiseHook: strength = {strength}")
 
         if mask is not None:
@@ -480,22 +472,14 @@ class InjectNoiseHookForDetailer(DetailerHook):
         size = samples['samples'].shape
         seed = cur_step + self.seed + cur_step
 
-        if "BNK_NoisyLatentImage" in nodes.NODE_CLASS_MAPPINGS and "BNK_InjectNoise" in nodes.NODE_CLASS_MAPPINGS:
-            NoisyLatentImage = nodes.NODE_CLASS_MAPPINGS["BNK_NoisyLatentImage"]
-            InjectNoise = nodes.NODE_CLASS_MAPPINGS["BNK_InjectNoise"]
-        else:
-            utils.try_install_custom_node('https://github.com/BlenderNeko/ComfyUI_Noise',
-                                          "To use 'NoiseInjectionDetailerHookProvider', 'ComfyUI Noise' extension is required.")
-            raise Exception("'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.")
-
-        noise = NoisyLatentImage().create_noisy_latents(self.source, seed, size[3] * 8, size[2] * 8, size[0])[0]
+        noise = noise_nodes.create_noisy_latents(self.source, seed, size[3] * 8, size[2] * 8, size[0])
 
         mask = None
         if 'noise_mask' in samples:
             mask = samples['noise_mask']
 
         strength = self.start_strength + (self.end_strength - self.start_strength) * cur_step / total_step
-        samples = InjectNoise().inject_noise(samples, strength, noise, mask)[0]
+        samples = noise_nodes.inject_noise(samples, strength, noise, mask)
 
         if mask is not None:
             samples['noise_mask'] = mask

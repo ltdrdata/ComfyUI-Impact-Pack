@@ -1,9 +1,43 @@
 # Due to the current lack of maintenance for the `ComfyUI_Noise` extension,
 # I have copied the code from the applied PR.
 # https://github.com/BlenderNeko/ComfyUI_Noise/pull/13/files
+# create_noisy_latents and inject_noise are NoisyLatentImage and InjectNoise of the same extension (0c9ec19).
 
 import comfy
 import torch
+import logging
+
+
+def prepare_mask(mask, shape):
+    mask = torch.nn.functional.interpolate(mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])), size=(shape[2], shape[3]), mode="bilinear")
+    mask = mask.expand((-1, shape[1], -1, -1))
+    if mask.shape[0] < shape[0]:
+        mask = mask.repeat((shape[0] - 1) // mask.shape[0] + 1, 1, 1, 1)[:shape[0]]
+    return mask
+
+
+def create_noisy_latents(source, seed, width, height, batch_size):
+    torch.manual_seed(seed)
+    if source == "CPU":
+        device = "cpu"
+    else:
+        device = comfy.model_management.get_torch_device()
+    noise = torch.randn((batch_size, 4, height // 8, width // 8), dtype=torch.float32, device=device).cpu()
+    return {"samples": noise}
+
+
+def inject_noise(latents, strength, noise, mask=None):
+    s = latents.copy()
+    if latents["samples"].shape != noise["samples"].shape:
+        logging.warning("[Impact Pack] The noise and the latent differ in shape. No noise is injected.")
+        return s
+    noised = s["samples"].clone() + noise["samples"].clone() * strength
+    if mask is not None:
+        mask = prepare_mask(mask, noised.shape)
+        noised = mask * noised + (1 - mask) * latents["samples"]
+    s["samples"] = noised
+    return s
+
 
 class Unsampler:
     @classmethod
