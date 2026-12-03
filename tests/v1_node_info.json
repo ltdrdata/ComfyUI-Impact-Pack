@@ -1479,7 +1479,7 @@
   "name": "ImpactMakeTileSEGS",
   "display_name": "Make Tile SEGS",
   "description": "",
-  "category": "ImpactPack/__for_testing",
+  "category": "ImpactPack/Util",
   "output_node": false,
   "has_intermediate_output": false,
   "search_aliases": []
