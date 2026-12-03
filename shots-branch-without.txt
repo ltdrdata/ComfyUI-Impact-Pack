@@ -1,0 +1,2 @@
+branch-without-upscale.png: success | picture a55d2b9ea7
+branch-without-detailer.png: success | picture 4762552092

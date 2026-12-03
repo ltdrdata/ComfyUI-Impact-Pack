@@ -1,0 +1,2 @@
+main-without-upscale.png: error | IterativeLatentUpscale: 'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.
+main-without-detailer.png: error | FaceDetailer: 'BNK_NoisyLatentImage', 'BNK_InjectNoise' nodes are not installed.
