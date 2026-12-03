@@ -1,0 +1,26 @@
+   5.11 s  tile sampled
+   7.29 s  tile sampled
+   9.45 s  tile sampled
+  11.62 s  tile sampled
+  13.79 s  tile sampled
+  15.96 s  tile sampled
+  18.14 s  tile sampled
+  20.30 s  tile sampled
+  22.48 s  tile sampled
+  24.65 s  tile sampled
+  26.83 s  tile sampled
+  29.01 s  tile sampled
+  29.30 s  run ended
+  29.40 s  preview
+  29.48 s  preview
+  29.56 s  preview
+  29.65 s  preview
+  29.73 s  preview
+  29.81 s  preview
+  29.89 s  preview
+  29.98 s  preview
+  30.06 s  preview
+  30.14 s  preview
+  30.23 s  preview
+  30.31 s  preview
+tiles sampled: 12; previews while the run was going: 0; previews after it ended: 12
