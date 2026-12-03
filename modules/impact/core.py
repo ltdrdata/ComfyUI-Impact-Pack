@@ -102,7 +102,7 @@ def erosion_mask(mask, grow_mask_by):
 
     device = comfy.model_management.get_torch_device()
     mask = mask.clone().to(device)
-    mask2 = torch.nn.functional.interpolate(mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])), size=(w, h), mode="bilinear").to(device)
+    mask2 = torch.nn.functional.interpolate(mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])), size=(h, w), mode="bilinear").to(device)
     if grow_mask_by == 0:
         mask_erosion = mask2
     else:
@@ -111,7 +111,7 @@ def erosion_mask(mask, grow_mask_by):
 
         mask_erosion = torch.clamp(torch.nn.functional.conv2d(mask2.round(), kernel_tensor, padding=padding), 0, 1)
 
-    return mask_erosion[:, :, :w, :h].round().cpu()
+    return mask_erosion[:, :, :h, :w].round().cpu()
 
 
 # CREDIT: https://github.com/BlenderNeko/ComfyUI_Noise/blob/afb14757216257b12268c91845eac248727a55e2/nodes.py#L68
@@ -1100,8 +1100,8 @@ def segs_scale_match(segs, target_shape):
         x1, y1, x2, y2 = seg.crop_region
         bx1, by1, bx2, by2 = seg.bbox
 
-        crop_region = int(x1*rw), int(y1*rw), int(x2*rh), int(y2*rh)
-        bbox = int(bx1*rw), int(by1*rw), int(bx2*rh), int(by2*rh)
+        crop_region = int(x1*rw), int(y1*rh), int(x2*rw), int(y2*rh)
+        bbox = int(bx1*rw), int(by1*rh), int(bx2*rw), int(by2*rh)
         new_w = crop_region[2] - crop_region[0]
         new_h = crop_region[3] - crop_region[1]
 
@@ -2044,6 +2044,7 @@ class IPAdapterWrapper:
         self.weight_v2 = weight_v2
         self.image = reference_image
         self.neg_image = neg_image
+        self.control_image = None
         self.combine_embeds = combine_embeds
 
     def doit_ipadapter(self, model):

@@ -2529,7 +2529,7 @@
             },
             "seed_2nd_mode": {
                 "name": "第二种子模式",
-                "tooltip": "seed_2nd 的应用方式。 1) ignore: 不使用 seed_2nd。在仅基础采样阶段，seed 用作噪声种子；在区域采样阶段，不添加额外噪声，直接进行降噪。 2) 其他: 在仅基础采样阶段，seed 用作噪声种子；该阶段收尾至没有剩余噪声后，使用 seed_2nd 添加新噪声，再执行区域采样阶段。 a) fixed: 将 seed_2nd 原样用作附加噪声种子。 b) seed+seed_2nd: 将 seed+seed_2nd 的值用作附加噪声种子。 c) seed-seed_2nd: 将 seed-seed_2nd 的值用作附加噪声种子。 d) increment: 尚未实现。与 fixed 相同。 e) decrement: 尚未实现。与 fixed 相同。 f) randomize: 尚未实现。与 fixed 相同。"
+                "tooltip": "seed_2nd 的应用方式。 1) ignore: 不使用 seed_2nd。在仅基础采样阶段，seed 用作噪声种子；在区域采样阶段，不添加额外噪声，直接进行降噪。 2) 其他: 在仅基础采样阶段，seed 用作噪声种子；该阶段收尾至没有剩余噪声后，使用 seed_2nd 添加新噪声，再执行区域采样阶段。 a) fixed: 将 seed_2nd 原样用作附加噪声种子。 b) seed+seed_2nd: 将 seed+seed_2nd 的值用作附加噪声种子。 c) seed-seed_2nd: 将 seed-seed_2nd 的值用作附加噪声种子。 d) increment: 与 fixed 相同，并且下次运行时 seed_2nd 加 1。 e) decrement: 与 fixed 相同，并且下次运行时 seed_2nd 减 1。 f) randomize: 与 fixed 相同，并且下次运行时 seed_2nd 被设为随机值。"
             },
             "steps": {
                 "name": "步数",
