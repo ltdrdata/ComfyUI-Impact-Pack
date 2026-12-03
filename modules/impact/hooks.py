@@ -7,7 +7,6 @@ from impact import utils
 from . import segs_nodes
 from thirdparty import noise_nodes
 from server import PromptServer
-import asyncio
 import folder_paths
 import os
 from comfy_extras import nodes_custom_sampler
@@ -639,7 +638,7 @@ class PreviewDetailerHook(DetailerHook):
         self.node_id = node_id
         self.quality = quality
 
-    async def send(self, image):
+    def send(self, image):
         if len(image) > 0:
             image = image[0].unsqueeze(0)
         img = utils.tensor2pil(image)
@@ -661,8 +660,7 @@ class PreviewDetailerHook(DetailerHook):
         PromptServer.instance.send_sync("impact-preview", {'node_id': self.node_id, 'item': item})
 
     def post_paste(self, image):
-        loop = asyncio.get_running_loop()
-        loop.create_task(self.send(image))
+        self.send(image)
         return image
 
 
