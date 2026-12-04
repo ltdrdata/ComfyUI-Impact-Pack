@@ -673,8 +673,8 @@ def extract_lora_values(string):
         a = None
         b = None
         lbw = None
-        lbw_a = None
-        lbw_b = None
+        lbw_a = 1.0
+        lbw_b = 1.0
         loader = None
 
         if len(item) > 0:
