@@ -1,5 +1,8 @@
 {
     "impact-select-in-switches": {
         "label": "Impact: Select in the linked switches"
+    },
+    "impact-preview-in-window": {
+        "label": "Impact: Preview in a window"
     }
 }

@@ -10,6 +10,10 @@ import comfy
 import torch
 import math
 import comfy.model_management as mm
+from comfy_api import feature_flags
+from comfy_execution.progress import get_progress_state
+from comfy_execution.utils import get_executing_context
+from server import BinaryEventTypes, PromptServer
 
 
 try:
@@ -100,6 +104,32 @@ def ksampler(sampler_name, total_sigmas, extra_options={}, inpaint_options={}):
     return samplers.KSAMPLER(sampler_function, extra_options, inpaint_options)
 
 
+PREVIEW_WINDOW = "impact_preview_window"
+DISPLAY_ID_OF_NO_NODE = "impact_preview_window"
+
+
+def prepare_preview_callback(model, steps, x0_output):
+    context = get_executing_context()
+    server = PromptServer.instance
+    in_window = context is not None and get_progress_state().dynprompt.get_node(context.node_id).get("_meta", {}).get(PREVIEW_WINDOW)
+    if not in_window or not feature_flags.supports_feature(server.sockets_metadata, server.client_id, "supports_preview_metadata"):
+        return latent_preview.prepare_callback(model, steps, x0_output)
+
+    previewer = latent_preview.get_previewer(model.load_device, model.model.latent_format)
+    pbar = comfy.utils.ProgressBar(steps)
+    metadata = {"node_id": context.node_id, "prompt_id": context.prompt_id, "display_node_id": DISPLAY_ID_OF_NO_NODE, "parent_node_id": None, "real_node_id": context.node_id}
+
+    def callback(step, x0, x, total_steps):
+        x0_output["x0"] = x0
+        pbar.update_absolute(step + 1, total_steps)
+        if previewer:
+            if x0.is_nested:
+                x0 = x0.tensors[0]
+            server.send_sync(BinaryEventTypes.PREVIEW_IMAGE_WITH_METADATA, (previewer.decode_latent_to_preview_image("JPEG", x0), metadata), server.client_id)
+
+    return callback
+
+
 def sample_with_custom_noise(model, add_noise, noise_seed, cfg, positive, negative, sampler, sigmas, latent_image, noise=None, callback=None):
     latent = latent_image
     latent_image = latent["samples"]
@@ -121,7 +151,7 @@ def sample_with_custom_noise(model, add_noise, noise_seed, cfg, positive, negati
         noise_mask = latent["noise_mask"]
 
     x0_output = {}
-    preview_callback = latent_preview.prepare_callback(model, sigmas.shape[-1] - 1, x0_output)
+    preview_callback = prepare_preview_callback(model, sigmas.shape[-1] - 1, x0_output)
 
     if callback is not None:
         def touched_callback(step, x0, x, total_steps):

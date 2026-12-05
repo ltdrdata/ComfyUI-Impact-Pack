@@ -14,6 +14,7 @@ import impact
 import impact.bridge_nodes as bridge_nodes
 import impact.core as core
 import impact.impact_pack as impact_pack
+import impact.impact_sampling as impact_sampling
 import impact.utils as utils
 import nodes
 import numpy as np
@@ -699,6 +700,19 @@ def onprompt_populate_wildcards(json_data):
                                     populated_text=updated_widget_values[key], mode="reproduce")
 
 
+def onprompt_for_preview_window(json_data):
+    match json_data:
+        case {"extra_data": {"extra_pnginfo": {"workflow": {"nodes": nodes} as workflow}}}:
+            subgraphs = {subgraph["id"]: subgraph["nodes"] for subgraph in workflow.get("definitions", {}).get("subgraphs", [])}
+            for prompt_id, prompt_node in json_data["prompt"].items():
+                inside = nodes
+                for node_id in prompt_id.split(":"):
+                    node = next((node for node in inside if str(node["id"]) == node_id), {})
+                    inside = subgraphs.get(node.get("type"), [])
+                if node.get("properties", {}).get(impact_sampling.PREVIEW_WINDOW):
+                    prompt_node.setdefault("_meta", {})[impact_sampling.PREVIEW_WINDOW] = True
+
+
 def onprompt_for_remote(json_data):
     prompt = json_data['prompt']
 
@@ -740,6 +754,7 @@ def onprompt(json_data):
         onprompt_for_switch(json_data)
         onprompt_for_pickers(json_data)
         onprompt_populate_wildcards(json_data)
+        onprompt_for_preview_window(json_data)
         gc_preview_bridge_cache(json_data)
         workflow_imagereceiver_update(json_data)
         regional_sampler_seed_update(json_data)
