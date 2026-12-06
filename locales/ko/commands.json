@@ -1,5 +1,8 @@
 {
     "impact-select-in-switches": {
         "label": "Impact: 연결된 스위치에서 이 노드 선택"
+    },
+    "impact-preview-in-window": {
+        "label": "Impact: 미리보기를 창으로"
     }
 }

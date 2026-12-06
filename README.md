@@ -392,6 +392,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
 
 
 ## Feature
+* `Preview in a window` - A Detailer node shows its sampling preview in a window of its own instead of on the node, so the node keeps its size while it runs. Select the node and press `Impact: Preview in a window` in the selection toolbox; press it again, or close the window, to get the preview back on the node. The window can be moved and resized, its place is saved with the workflow, and the window and its node are selected together.
 * `Interactive SAM Detector (Clipspace)` - When you right-click on a node that has 'MASK' and 'IMAGE' outputs, a context menu will open. From this menu, you can either open a dialog to create a SAM Mask using 'Open in SAM Detector', or copy the content (likely mask data) using 'Copy (Clipspace)' and generate a mask using 'Impact SAM Detector' from the clipspace menu, and then paste it using 'Paste (Clipspace)'.
 * Providing a feature to detect errors that occur when mixing models and clips from checkpoints such as `SDXL Base`, `SDXL Refiner`, `SD1.x`, `SD2.x` during sample execution, and reporting appropriate errors.
 
