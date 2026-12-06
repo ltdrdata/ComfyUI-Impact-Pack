@@ -191,6 +191,17 @@ the recovery step of an SDE sampler use it.
 A core node converted to the V3 schema runs in `execute`, and the method it had before
 may be gone. Run it after updating ComfyUI.
 
+## Schedule hooks of the tiled upscaler
+
+```bash
+IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_tiled_upscaler_schedule_hooks.py -v
+```
+
+Iterative Upscale of three iterations with `PixelTiledKSampleUpscaler` and with `PixelKSampleUpscaler`: the steps, cfg and
+denoise that the sampler gets in each iteration follow the denoise, cfg and steps schedule hooks, also two of them
+combined. Without a hook the tiled upscaler samples every iteration with the values as set. The upscale is replaced by a
+stand-in that keeps the size, and the sampling by recorders.
+
 ## Sampler clones
 
 ```bash

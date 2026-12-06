@@ -2279,6 +2279,10 @@ class PixelTiledKSampleUpscaler:
         scale_method, model, vae, seed, steps, cfg, sampler_name, scheduler, positive, negative, denoise = self.params
         tile_width, tile_height, tiling_strategy = self.tile_params
 
+        if self.hook is not None:
+            model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent, denoise = \
+                self.hook.pre_ksample(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent, denoise)
+
         if self.tile_cnet is not None:
             image_batch, image_w, image_h, _ = images.shape
             if image_batch > 1:
