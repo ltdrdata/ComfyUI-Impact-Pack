@@ -74,7 +74,7 @@ def upscaler(image, upscale_model, rescale_factor, resampling_method, supersampl
     pil_img = utils.tensor2pil(image)
     original_width, original_height = pil_img.size
     scaled_image = utils.pil2tensor(apply_resize_image(utils.tensor2pil(up_image), original_width, original_height, rounding_modulus, 'rescale',
-                                                 supersample, rescale_factor, 1024, resampling_method))
+                                                 supersample, rescale_factor, resample=resampling_method))
     return scaled_image
 
 # <---

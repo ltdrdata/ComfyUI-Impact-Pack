@@ -159,3 +159,14 @@ test('the node runs again and the server does not warn: no mark, and none from t
   page.frame();
   assert.deepEqual(page.marks(), []);
 });
+
+for (const legacy of ['LatentSwitch', 'SEGSSwitch']) {
+  test(`${legacy}, the same node under its legacy id, is marked as Switch (Any) is`, async () => {
+    const output = prompt(['4', 0], ['3', 0]);
+    output[5].class_type = legacy;
+    const page = await load(output);
+    page.send('impact-switch-none', { node_id: '5', select: 3 });
+    await page.fail('8', { clip: [null], text: ['blurry'] });
+    assert.deepEqual(page.marks(), NO_LINK);
+  });
+}

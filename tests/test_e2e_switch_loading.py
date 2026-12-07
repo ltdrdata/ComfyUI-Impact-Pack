@@ -48,43 +48,88 @@ def test_unconnected_switch_widgets_survive_native_round_trip(ui, restore_by_nam
     assert_same_values(saved, original)
 
 
-@pytest.mark.parametrize("fixture,selection,expected_text", [
-    ("switch-unused-inputs-linked.json", 2, ["second"]),
-    ("switch-unused-inputs-selected-tail.json", 5, ["None"]),
-    ("switch-unused-inputs-selected-middle.json", 2, ["None"]),
-], ids=["linked", "selected_empty_tail", "selected_empty_middle"])
+def saved_switch(fixture, select, inputs=16, node_type="ImpactSwitch", link_input4=False, unlink=False):
+    """A fixture's switch saved with another select, fewer inputs, another type, node 2 linked to input4 or no link."""
+    workflow = json.loads((WORKFLOWS / fixture).read_text())
+    switch = next(node for node in workflow["nodes"] if node["type"] == "ImpactSwitch")
+    switch["type"] = switch["properties"]["Node name for S&R"] = node_type
+    switch["inputs"] = switch["inputs"][:inputs]
+    switch["widgets_values"] = [select, False]
+    switch["widgets_values_named"] = {"select": select, "sel_mode": False}
+    sources = {node["id"]: node for node in workflow["nodes"] if node["id"] in (1, 2, 3)}
+    if link_input4:
+        workflow["links"].append([5, 2, 0, switch["id"], 3, "STRING"])
+        workflow["last_link_id"] = 5
+        sources[2]["outputs"][0]["links"] = [5]
+        switch["inputs"][3]["link"] = 5
+    if unlink:
+        workflow["links"] = [link for link in workflow["links"] if link[3] != switch["id"]]
+        for source in sources.values():
+            source["outputs"][0]["links"] = []
+        for slot in switch["inputs"]:
+            slot["link"] = None
+    return workflow
+
+
+LINKED_THREE = [["input1", 1], ["input2", 2], ["input3", 3], ["input4", None]]
+FIRST_AND_THIRD = [["input1", 1], ["input2", 3], ["input3", None]]
+LINKED = "switch-unused-inputs-linked.json"
+TAIL = "switch-unused-inputs-selected-tail.json"
+MIDDLE = "switch-unused-inputs-selected-middle.json"
+# The saved switch, and what the loaded one shows: select, its limit, its inputs with their links, and what the run returns.
+LOADS = {
+    "linked": (saved_switch(LINKED, 2), 2, 3, LINKED_THREE, ["second"]),
+    "selected_empty_after_links_16_inputs": (saved_switch(LINKED, 4), 3, 3, LINKED_THREE, ["third"]),
+    "selected_empty_tail_16_inputs": (saved_switch(TAIL, 5), 3, 3, LINKED_THREE, ["third"]),
+    "selected_past_end_99_16_inputs": (saved_switch(LINKED, 99), 3, 3, LINKED_THREE, ["third"]),
+    "selected_empty_last_4_inputs": (saved_switch(LINKED, 4, inputs=4), 3, 3, LINKED_THREE, ["third"]),
+    "selected_past_end_5_4_inputs": (saved_switch(LINKED, 5, inputs=4), 3, 3, LINKED_THREE, ["third"]),
+    "selected_past_end_99_4_inputs": (saved_switch(LINKED, 99, inputs=4), 3, 3, LINKED_THREE, ["third"]),
+    "selected_link_after_empty": (saved_switch(MIDDLE, 3, link_input4=True), 2, 3,
+                                  [["input1", 1], ["input2", 3], ["input3", 5], ["input4", None]], ["third"]),
+    "selected_empty_middle": (saved_switch(MIDDLE, 2), 1, 2, FIRST_AND_THIRD, ["first"]),
+    "latent_switch_selected_empty_tail": (saved_switch(TAIL, 5, node_type="LatentSwitch"), 3, 3, LINKED_THREE, ["third"]),
+    "segs_switch_selected_past_end": (saved_switch(MIDDLE, 99, node_type="SEGSSwitch"), 2, 2, FIRST_AND_THIRD, ["third"]),
+    "unconnected": (saved_switch(TAIL, 3, unlink=True), 3, 999999, [["input1", None]], ["None"]),
+}
+
+
+def switch_state(browser, node_id):
+    show_node(browser, str(node_id))
+    state = widget_state(browser, str(node_id))
+    state.update(browser.app.evaluate("""(app, id) => {
+        const node = app.graph.getNodeById(id);
+        return {max: node.widgets[0].options.max, inputs: node.inputs
+            .filter(slot => slot.name != 'select' && slot.name != 'sel_mode').map(slot => [slot.name, slot.link ?? null])};
+    }""", node_id))
+    return state
+
+
+@pytest.mark.parametrize("case", LOADS)
 @pytest.mark.parametrize("restore_by_name", [False, True], ids=["positional", "named"])
-def test_unused_switch_inputs_preserve_selection_and_output(ui, fixture, selection, expected_text,
-                                                           restore_by_name):
+def test_a_loaded_switch_has_its_linked_inputs_then_one_empty_input(ui, case, restore_by_name):
     browser, args = ui
-    path = WORKFLOWS / fixture
-    workflow = json.loads(path.read_text())
-    target = next(node for node in workflow["nodes"] if node["type"] == "ImpactSwitch")
-    assert_same_values(target["widgets_values"], [selection, False])
-    assert len([slot for slot in target["inputs"] if slot["name"].startswith("input")]) == 16
-    expected_widgets = [{"name": "select", "value": selection}, {"name": "sel_mode", "value": False}]
-    expected_links = {slot["name"]: slot["link"] for slot in target["inputs"] if slot["link"] is not None}
+    workflow, select, limit, inputs, text = LOADS[case]
+    target = next(node for node in workflow["nodes"] if node["type"] in SWITCH_TYPES)
+    path = args.artifacts / "saved.json"
+    path.write_text(json.dumps(workflow))
     setting(browser, "Restore widget values", "Comfy.Workflow.NamedValuesRestore", restore_by_name)
     exported_path = args.artifacts / "exported.json"
     observations = []
     for source in (path, exported_path):
         browser.new_workflow()
         browser.load_workflow(source, len(workflow["nodes"]))
-        show_node(browser, str(target["id"]))
-        state = widget_state(browser, str(target["id"]))
-        state["links"] = browser.app.evaluate("""(app, id) => Object.fromEntries(
-            app.graph.getNodeById(id).inputs.filter(slot => slot.link != null)
-                .map(slot => [slot.name, slot.link]))""", target["id"])
+        state = switch_state(browser, target["id"])
         state["text"] = browser.run()["outputs"]["20"]["text"]
         observations.append(state)
         if source == path:
             export_workflow(browser, exported_path)
     (args.artifacts / "observations.json").write_text(json.dumps(observations, indent=2) + "\n")
-    exported = json.loads(exported_path.read_text())
-    saved = next(node for node in exported["nodes"] if node["id"] == target["id"])
+    exported = next(node for node in json.loads(exported_path.read_text())["nodes"] if node["id"] == target["id"])
     for state in observations:
-        assert_same_values(state["widgets"], expected_widgets)
-        assert state["links"] == expected_links
-        assert state["text"] == expected_text
-    assert_same_values(saved["widgets_values"], target["widgets_values"])
-    assert_same_values(observations[0], observations[1])
+        assert_same_values(state["widgets"], [{"name": "select", "value": select}, {"name": "sel_mode", "value": False}])
+        assert state["max"] == limit
+        assert state["inputs"] == inputs
+        assert state["text"] == text
+    assert_same_values(exported["widgets_values"], [select, False])
+    assert [[slot["name"], slot.get("link")] for slot in exported["inputs"] if slot["name"] not in ("select", "sel_mode")] == inputs

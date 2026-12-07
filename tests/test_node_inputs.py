@@ -248,6 +248,21 @@ def test_the_regional_samplers_step_a_sampler_once_through_every_area(pack, monk
         assert set(base.seeds + region.seeds) == {seed}
 
 
+@pytest.mark.parametrize("node", ["RegionalSampler", "TwoAdvancedSamplersForMask"])
+def test_a_regional_sampler_with_denoise_0_gives_the_latent_it_was_given(pack, node):
+    mask = torch.zeros(64, 64)
+    mask[:, :32] = 1.0
+    start = torch.full((1, 4, 8, 8), 0.5)
+
+    if node == "RegionalSampler":
+        result, = pack.special_samplers.RegionalSampler.doit(100, 0, "ignore", 4, 1, 0.0, {"samples": start.clone()}, StepSampler(False),
+                                                              [pack.core.REGIONAL_PROMPT(mask, StepSampler(False))], 0, True, "DISABLE", "AUTO", 0.3)
+    else:
+        result, = pack.special_samplers.TwoAdvancedSamplersForMask.doit(100, 4, 0.0, {"samples": start.clone()}, StepSampler(False), StepSampler(False), mask, 0)
+
+    assert torch.equal(result["samples"], start)
+
+
 def test_comfyui_draws_noise_on_the_cpu_from_the_seed_of_any_step_of_the_last_seed(pack):
     from comfy.k_diffusion.sampling import default_noise_sampler
     last_seed = 2**64 - 1
@@ -278,3 +293,54 @@ def test_the_noise_that_the_base_sampler_adds_in_a_step_stays_in_the_regions(pac
 
     in_the_region = (result["samples"] - start)[..., :4]
     assert ADDED_NOISE * 0.5 < in_the_region.min() and in_the_region.max() < ADDED_NOISE * 1.5
+
+
+class ExactDenoiserOfUnitGaussianLatents(torch.nn.Module):
+    dtype = torch.float32
+
+    def __init__(self, sigma):
+        super().__init__()
+        self.sigma = sigma
+
+    def forward(self, x, timesteps, **kwargs):
+        sigma = self.sigma(timesteps).reshape(-1, 1, 1, 1)
+        return x * sigma / torch.sqrt(sigma ** 2 + 1)
+
+
+@pytest.fixture(scope="module")
+def ideal_sampler(pack):
+    import comfy.latent_formats
+    import comfy.model_base
+    import comfy.model_patcher
+    import comfy.supported_models_base
+    config = comfy.supported_models_base.BASE({"disable_unet_model_creation": True})
+    config.latent_format = comfy.latent_formats.SD15()
+    model = comfy.model_base.BaseModel(config, model_type=comfy.model_base.ModelType.EPS)
+    model.diffusion_model = ExactDenoiserOfUnitGaussianLatents(model.model_sampling.sigma)
+    model = comfy.model_patcher.ModelPatcher(model, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
+    cond = [[torch.zeros(1, 1, 8), {}]]
+    return lambda: pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, "euler", "normal", cond, cond)
+
+
+@pytest.mark.parametrize("restore_latent", [True, False], ids=["restore_latent", "without restore_latent"])
+@pytest.mark.parametrize("base_only_steps,seed_2nd_mode,seed_of_the_regional_stage", [(2, "ignore", 1), (0, "ignore", 1), (2, "fixed", 5), (0, "seed+seed_2nd", 6)])
+def test_the_regional_sampler_with_the_same_model_in_every_area_samples_as_one_sampler_with_the_same_noise(pack, monkeypatch, ideal_sampler, base_only_steps, seed_2nd_mode,
+                                                                                                         seed_of_the_regional_stage, restore_latent):
+    monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
+    from comfy_extras.nodes_mask import LatentCompositeMasked
+    monkeypatch.setitem(pack.core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
+    mask = torch.zeros(64, 64)
+    mask[:, :32] = 1.0
+    steps = 6
+
+    result, = pack.special_samplers.RegionalSampler.doit(1, 5, seed_2nd_mode, steps, base_only_steps, 1.0, {"samples": torch.zeros(1, 4, 8, 8)}, ideal_sampler(),
+                                                          [pack.core.REGIONAL_PROMPT(mask, ideal_sampler())], 0, restore_latent, "DISABLE", "AUTO", 0.3)
+
+    one, latent = ideal_sampler(), {"samples": torch.zeros(1, 4, 8, 8)}
+    if seed_2nd_mode == "ignore":
+        expected = one.sample_advanced(True, 1, steps, latent, 0, steps, False)
+    else:
+        if base_only_steps > 0:
+            latent = one.sample_advanced(True, 1, steps, latent, 0, base_only_steps, False)
+        expected = one.sample_advanced(True, seed_of_the_regional_stage, steps, latent, base_only_steps, steps, False)
+    torch.testing.assert_close(result["samples"], expected["samples"], rtol=0, atol=1e-4)

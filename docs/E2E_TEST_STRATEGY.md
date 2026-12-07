@@ -528,6 +528,7 @@ the repository's workflow compatibility rule in `AGENTS.md`.
 Switch loading regressions have a focused suite:
 
 ```bash
+node --experimental-vm-modules --test tests/switch_load_shape.test.mjs
 IMPACT_E2E_BASE_URL=http://127.0.0.1:18188 \
 IMPACT_E2E_ARTIFACTS=/tmp/impact-switch-loading-e2e \
 python -m pytest tests/test_e2e_switch_loading.py -v
@@ -535,16 +536,18 @@ python -m pytest tests/test_e2e_switch_loading.py -v
 
 It checks the three unconnected Switch aliases against the unchanged catalog
 snapshot before and after native Export/reload. Separate legacy-workflow fixtures
-contain 16 dynamic inputs and cover a connected selection, a selected empty input
-after the last connection, and a selected empty input between connections. The
-fixtures were prepared from `switch-inputs.json` to simulate saved unused slots,
-then loaded, executed, and exported through Chrome on the trusted Main revision
-`f5d6d43`. Assertions use fixed expected selections and outputs, not values learned
-from the runtime under test. Both positional and named restoration must preserve
-widget names/order, serialized values, connected slot identities, and outputs.
-The checks allow harmless removal of unused sockets while rejecting changed
-selection or activation of a previously empty branch. They pass with PR #1252's
-revised implementation and fail with the original `45afb30` selection clamping.
+contain 16 dynamic inputs. They were prepared from `switch-inputs.json` to simulate
+saved unused slots, then loaded, executed, and exported through Chrome on the
+trusted Main revision `f5d6d43`. The cases derive from them switches saved with
+4 inputs, an empty input before a linked one, a select past the links (4, 5 and 99),
+the `LatentSwitch` and `SEGSSwitch` aliases, and no link at all. A loaded switch
+has the shape the editor keeps: its linked inputs in their saved order, numbered
+without gaps, then one empty input, and a select limit equal to the number of
+linked inputs. A select that named a linked input names it under its new number;
+one that named an empty input or none takes the last linked input before it, or
+`input1`. A switch without links keeps its select. Each case checks select, its
+limit, the inputs with their links and the text of the Run, in both restoration
+modes and again after native Export/reload.
 
 Connection-type restoration and execution checks need no models. Start the
 isolated server with `--cache-none` so the execution cases cannot reuse results:

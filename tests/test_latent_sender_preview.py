@@ -36,7 +36,8 @@ def sender():
             return preview.crop((0, 0, preview.width, preview.height - 50))
 
         yield SimpleNamespace(picture=picture, preview=impact_pack.LatentSender.prepare_preview, loaded=loaded, files=files,
-                              label=impact_pack.Image.open(impact_pack.latent_letter_path).convert("RGB"))
+                              label=impact_pack.Image.open(impact_pack.latent_letter_path).convert("RGB"),
+                              widget=impact_pack.LatentSender.INPUT_TYPES()["required"]["preview_method"])
 
 
 @pytest.mark.parametrize("method, decoder, channels", [("TAESD15", "taesd", 4), ("TAESDXL", "taesdxl", 4), ("TAESD3", "taesd3", 16), ("TAEF1", "taef1", 16)])
@@ -146,4 +147,11 @@ def test_none_gives_the_label_alone_and_says_nothing(sender, caplog, shape):
 
     assert sender.loaded == []
     assert preview.tobytes() == sender.label.tobytes()
+    assert "LatentSender" not in caplog.text
+
+
+def test_a_new_sender_shows_a_latent_of_sd15_and_sdxl(sender, caplog):
+    preview = sender.preview(torch.ones(1, 4, 16, 16), sender.widget[1]["default"])
+
+    assert preview.size != sender.label.size
     assert "LatentSender" not in caplog.text

@@ -4,7 +4,6 @@ from impact.core import SEG
 from impact.segs_nodes import SEGSPaste
 import comfy
 from impact import utils
-import torch
 import nodes
 import logging
 
@@ -69,22 +68,16 @@ class SEGSDetailerForAnimateDiff:
             model = utils.apply_differential_diffusion(model)
 
         for seg in segs[1]:
-            cropped_image_frames = None
-
-            for image in image_frames:
-                image = image.unsqueeze(0)
-                cropped_image = seg.cropped_image if seg.cropped_image is not None else utils.crop_tensor4(image, seg.crop_region)
-                cropped_image = utils.to_tensor(cropped_image)
-                if cropped_image_frames is None:
-                    cropped_image_frames = cropped_image
-                else:
-                    cropped_image_frames = torch.concat((cropped_image_frames, cropped_image), dim=0)
+            if seg.cropped_image is not None and len(seg.cropped_image) == len(image_frames):
+                cropped_image_frames = utils.to_tensor(seg.cropped_image)
+            else:
+                cropped_image_frames = utils.crop_tensor4(image_frames, seg.crop_region)
 
             cropped_image_frames = cropped_image_frames.cpu().numpy()
 
             cropped_positive = [
                 [condition, {
-                    k: core.crop_condition_mask(v, cropped_image_frames, seg.crop_region) if k == "mask" else v
+                    k: core.crop_condition_mask(v, image_frames, seg.crop_region) if k == "mask" else v
                     for k, v in details.items()
                 }]
                 for condition, details in positive
@@ -92,7 +85,7 @@ class SEGSDetailerForAnimateDiff:
 
             cropped_negative = [
                 [condition, {
-                    k: core.crop_condition_mask(v, cropped_image_frames, seg.crop_region) if k == "mask" else v
+                    k: core.crop_condition_mask(v, image_frames, seg.crop_region) if k == "mask" else v
                     for k, v in details.items()
                 }]
                 for condition, details in negative
@@ -118,7 +111,7 @@ class SEGSDetailerForAnimateDiff:
             else:
                 new_cropped_image = enhanced_image_tensor.cpu().numpy()
 
-            new_seg = SEG(new_cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+            new_seg = SEG(new_cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
             new_segs.append(new_seg)
 
         return (segs[0], new_segs), cnet_image_list

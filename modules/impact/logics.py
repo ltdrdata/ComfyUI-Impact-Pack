@@ -437,7 +437,7 @@ class ImpactLatentInfo(ImpactNode):
     @classmethod
     def execute(cls, value):
         shape = value['samples'].shape
-        return io.NodeOutput(shape[0], shape[2] * 8, shape[3] * 8, shape[1])
+        return io.NodeOutput(shape[0], shape[-2] * 8, shape[-1] * 8, shape[1])
 
 
 class ImpactMinMax:

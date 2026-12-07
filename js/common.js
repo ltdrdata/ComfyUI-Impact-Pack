@@ -160,8 +160,11 @@ export function readLinkedNumber(node, inputName) {
             return null;
         }
 
-        const w = originNode.widgets.find(ww => ww && ww.name === "value")
-            || originNode.widgets[0];
+        // Only a node that gives its own "value" widget: with that widget linked, or with another widget, the page does not know the number.
+        const w = originNode.widgets.find(ww => ww && ww.name === "value");
+        if (originNode.inputs?.find(i => i && i.name === "value")?.link != null) {
+            return null;
+        }
         const v = w ? w.value : null;
 
         return (typeof v === "number") ? v : null;
@@ -182,6 +185,18 @@ export function getDrawColor(percent, alpha) {
         return Math.round(255 * color).toString(16).padStart(2, '0');
     };
     return `#${f(0)}${f(8)}${f(4)}${alpha}`;
+}
+
+// Drawn in place of the rectangle while an input of the node is linked to a value the page cannot read, such as one computed during the run.
+export function drawPreviewUnavailable(ctx, inputNames, x, y, width, height) {
+    const lines = ["Preview unavailable:", ...inputNames.map(name => `${name} is linked`)];
+    ctx.save();
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = LiteGraph.WIDGET_TEXT_COLOR;
+    lines.forEach((line, i) => ctx.fillText(line, x + width / 2, y + height / 2 + (i - (lines.length - 1) / 2) * 16));
+    ctx.restore();
 }
 
 export function computeCanvasSize(node, size, minHeight, minWidth) {

@@ -84,8 +84,8 @@ def test_tutorial_denoise_schedule_reaches_sampler(runtime, state, cycle, combin
 
 
 @pytest.mark.parametrize("schedule,indices,strengths,ends", [
-    ("from_start", [0, 1, 2], [9, 19 / 3, 11 / 3], [16, 17, 18]),
-    ("skip_start", [1, 2], [9, 5], [16, 18]),
+    ("from_start", [0, 1, 2], [9, 5, 1], [16, 18, 20]),
+    ("skip_start", [1, 2], [9, 1], [16, 20]),
 ])
 @pytest.mark.parametrize("backend", ["noise", "unsampler"])
 def test_tutorial_cycle_hooks_preserve_masks_and_order(runtime, state, monkeypatch, schedule, indices, strengths, ends, backend):
@@ -183,6 +183,27 @@ def test_each_seg_is_detailed_with_the_prompt_of_its_label(runtime, state, monke
     assert {label: given[box] for label, box in boxes.items()} == prompts
 
 
+def test_the_options_of_the_wildcard_follow_the_seed(runtime, state):
+    prompts = []
+    clip = SimpleNamespace(tokenize=lambda text: prompts.append(text) or {"l": [[]]},
+                           encode_from_tokens_scheduled=lambda tokens, **kwargs: [[torch.zeros(1, 1, 8), {}]])
+    args = foreach_arguments(runtime, state)
+    boxes = [(x, 0, x + 16, 16) for x in (0, 16, 32, 48)]
+    args.update(clip=clip, cycle=1, wildcard_opt="{alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel}",
+                segs=((64, 64), [runtime.core.SEG(None, np.ones((16, 16), np.float32), 1., box, box, "face") for box in boxes]))
+
+    def detail(seed):
+        prompts.clear()
+        runtime.pack.DetailerForEach.do_detail(**dict(args, seed=seed))
+        return list(prompts)
+
+    first = detail(123)
+
+    assert len(first) == 4 and len(set(first)) > 1
+    assert detail(123) == first
+    assert detail(124) != first
+
+
 @pytest.mark.parametrize("kind", ["empty", "zero-mask", "large", "dummy"])
 def test_skipped_segments_keep_image_and_skip_sampling(runtime, state, kind):
     hook = runtime.hooks.DetailerHook()
@@ -213,7 +234,28 @@ def test_upscale_noise_injection_needs_no_other_nodepack(runtime):
     hook = runtime.pack.NoiseInjectionHookProvider().doit("simple", "CPU", 5, 2.0, 1.0)[0]
     hook.set_steps((1, 4))
     result = hook.post_encode({"samples": torch.ones(1, 4, 8, 8)})
-    torch.testing.assert_close(result["samples"], 1 + seeded_noise(5 + 2, 1.75))
+    torch.testing.assert_close(result["samples"], 1 + seeded_noise(5 + 2, 5 / 3))
+
+
+@pytest.mark.parametrize("steps,strengths,ends", [
+    (4, [2.0, 5 / 3, 4 / 3, 1.0], [21, 22, 23, 24]),
+    (2, [2.0, 1.0], [21, 24]),
+    (1, [2.0], [21]),
+])
+def test_upscale_noise_and_unsampler_schedules_end_at_their_end_values(runtime, state, monkeypatch, steps, strengths, ends):
+    given = []
+    monkeypatch.setattr(runtime.server.instance, "client_id", None, raising=False)
+    monkeypatch.setattr(runtime.hooks.noise_nodes, "inject_noise", lambda samples, strength, noise, mask: given.append(strength) or samples)
+    monkeypatch.setattr(runtime.hooks.noise_nodes.Unsampler, "unsampler", staticmethod(lambda *args: given.append(args[4]) or (args[9],)))
+    monkeypatch.setattr(runtime.core.impact_sampling, "impact_sample", lambda *args, **kwargs: args[8])
+    noise = runtime.pack.NoiseInjectionHookProvider().doit("simple", "CPU", 5, 2.0, 1.0)[0]
+    unsampler = runtime.pack.UnsamplerHookProvider().doit(state.arguments["model"], 25, 21, 24, 1.0, "euler", "normal",
+                                                          "disable", [], [], "simple")[0]
+    for hook in (noise, unsampler):
+        upscaler = runtime.core.PixelKSampleUpscaler("nearest-exact", None, state.vae, 0, 20, 8.0, "euler", "normal", [], [], 1.0,
+                                                     False, hook_opt=hook)
+        runtime.pack.IterativeLatentUpscale().doit({"samples": torch.zeros(1, 4, 8, 8)}, 2.0, steps, "", upscaler)
+    assert given == pytest.approx(strengths + ends)
 
 
 def test_detailer_noise_injection_needs_no_other_nodepack_and_stays_inside_the_mask(runtime):

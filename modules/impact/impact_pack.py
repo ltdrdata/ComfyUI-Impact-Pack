@@ -328,9 +328,10 @@ class DetailerForEach:
 
         wildcard_concat_mode = None
         if wildcard_opt is not None:
-            if wildcard_opt.startswith('[CONCAT]'):
+            concat = re.match(r'(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\[CONCAT\]', wildcard_opt)
+            if concat:
                 wildcard_concat_mode = 'concat'
-                wildcard_opt = wildcard_opt[8:]
+                wildcard_opt = (concat[1] or '') + wildcard_opt[concat.end():]
             wmode, wildcard_chooser = wildcards.process_wildcard_for_segs(wildcard_opt)
         else:
             wmode, wildcard_chooser = None, None
@@ -546,9 +547,10 @@ class DetailerForEachAutoRetry:
 
         wildcard_concat_mode = None
         if wildcard_opt is not None:
-            if wildcard_opt.startswith('[CONCAT]'):
+            concat = re.match(r'(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\[CONCAT\]', wildcard_opt)
+            if concat:
                 wildcard_concat_mode = 'concat'
-                wildcard_opt = wildcard_opt[8:]
+                wildcard_opt = (concat[1] or '') + wildcard_opt[concat.end():]
             wmode, wildcard_chooser = wildcards.process_wildcard_for_segs(wildcard_opt)
         else:
             wmode, wildcard_chooser = None, None
@@ -2304,11 +2306,12 @@ class MaskRectArea:
             for node in extra_pnginfo["workflow"]["nodes"]:
                 if str(node["id"]) == str(unique_id):
                     props = node.get("properties", {})
-                    x = int(props.get("x", x))
-                    y = int(props.get("y", y))
-                    width = int(props.get("w", width))
-                    height = int(props.get("h", height))
-                    blur_radius = int(props.get("blur_radius", blur_radius))
+                    linked = {i["name"] for i in node.get("inputs", []) if i.get("link") is not None}
+                    x = x if "x" in linked else int(props.get("x", x))
+                    y = y if "y" in linked else int(props.get("y", y))
+                    width = width if "width" in linked else int(props.get("w", width))
+                    height = height if "height" in linked else int(props.get("h", height))
+                    blur_radius = blur_radius if "blur_radius" in linked else int(props.get("blur_radius", blur_radius))
                     break
         except Exception:
             pass
@@ -2397,13 +2400,14 @@ class MaskRectAreaAdvanced:
             for node in extra_pnginfo["workflow"]["nodes"]:
                 if node["id"] == int(unique_id):
                     props = node.get("properties", {})
-                    x = int(props.get("x", x))
-                    y = int(props.get("y", y))
-                    width = int(props.get("w", width))
-                    height = int(props.get("h", height))
-                    image_width = int(props.get("width", image_width))
-                    image_height = int(props.get("height", image_height))
-                    blur_radius = int(props.get("blur_radius", blur_radius))
+                    linked = {i["name"] for i in node.get("inputs", []) if i.get("link") is not None}
+                    x = x if "x" in linked else int(props.get("x", x))
+                    y = y if "y" in linked else int(props.get("y", y))
+                    width = width if "width" in linked else int(props.get("w", width))
+                    height = height if "height" in linked else int(props.get("h", height))
+                    image_width = image_width if "image_width" in linked else int(props.get("width", image_width))
+                    image_height = image_height if "image_height" in linked else int(props.get("height", image_height))
+                    blur_radius = blur_radius if "blur_radius" in linked else int(props.get("blur_radius", blur_radius))
                     break
         except Exception:
             pass
@@ -2644,7 +2648,7 @@ class LatentSender(nodes.SaveLatent):
                                                  "Latent2RGB-LTXV",
                                                  "TAEF1", "TAESDXL", "TAESD15", "TAESD3",
                                                  "Latent2RGB-Mochi", "Latent2RGB-Wan2.1", "Latent2RGB-Wan2.2",
-                                                 "None"],)
+                                                 "None"], {"default": "Latent2RGB-SDXL"})
                              },
                 "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
                 }

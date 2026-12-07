@@ -1,5 +1,5 @@
 import { app } from "../../scripts/app.js";
-import { readLinkedNumber, getDrawColor, computeCanvasSize } from "./common.js";
+import { readLinkedNumber, getDrawColor, computeCanvasSize, drawPreviewUnavailable } from "./common.js";
 
 const MASK_RECT_AREA_BACKGROUND_HOOK = "__impactMaskRectAreaOnDrawBackgroundHook";
 
@@ -50,6 +50,7 @@ function showPreviewCanvas(node, app) {
             const widgetHeight = node.canvasHeight;
 
             syncLinkedInputsToPropertiesAdvanced(node);
+            const unread = ["x", "y", "width", "height", "image_width", "image_height", "blur_radius"].filter(name => node.inputs.find(i => i.name === name)?.link != null && readLinkedNumber(node, name) == null);
 
             const width = Math.max(1, Math.round(node.properties["width"]));
             const height = Math.max(1, Math.round(node.properties["height"]));
@@ -94,10 +95,12 @@ function showPreviewCanvas(node, app) {
             ctx.fillStyle = globalThis.LiteGraph.WIDGET_BGCOLOR;
             ctx.fillRect(widgetX, widgetY, backgroundWidth, backgroundHeight);
 
-            let [x, y, w, h] = getDrawArea(node, backgroundWidth, backgroundHeight);
+            if (!unread.length) {
+                let [x, y, w, h] = getDrawArea(node, backgroundWidth, backgroundHeight);
 
-            ctx.fillStyle = getDrawColor(0, "80");
-            ctx.fillRect(widgetX + x, widgetY + y, w, h);
+                ctx.fillStyle = getDrawColor(0, "80");
+                ctx.fillRect(widgetX + x, widgetY + y, w, h);
+            }
             ctx.beginPath();
             ctx.lineWidth = 1;
 
@@ -115,20 +118,25 @@ function showPreviewCanvas(node, app) {
             ctx.stroke();
             ctx.closePath();
 
-            let [sx, sy, sw, sh] = getDrawArea(node, backgroundWidth, backgroundHeight);
+            if (unread.length) {
+                drawPreviewUnavailable(ctx, unread, widgetX, widgetY, backgroundWidth, backgroundHeight);
+            } else {
+                let [sx, sy, sw, sh] = getDrawArea(node, backgroundWidth, backgroundHeight);
 
-            ctx.fillStyle = getDrawColor(0, "80");
-            ctx.fillRect(widgetX + sx, widgetY + sy, sw, sh);
+                ctx.fillStyle = getDrawColor(0, "80");
+                ctx.fillRect(widgetX + sx, widgetY + sy, sw, sh);
 
-            ctx.fillStyle = getDrawColor(0, "40");
-            ctx.fillRect(widgetX + sx + border, widgetY + sy + border, sw - border * 2, sh - border * 2);
+                ctx.fillStyle = getDrawColor(0, "40");
+                ctx.fillRect(widgetX + sx + border, widgetY + sy + border, sw - border * 2, sh - border * 2);
 
-            ctx.strokeStyle = globalThis.LiteGraph.NODE_SELECTED_TITLE_COLOR;
-            ctx.lineWidth = 2;
-            ctx.strokeRect(widgetX + sx, widgetY + sy, sw, sh);
+                ctx.strokeStyle = globalThis.LiteGraph.NODE_SELECTED_TITLE_COLOR;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(widgetX + sx, widgetY + sy, sw, sh);
+            }
 
             ctx.beginPath();
 
+            ctx.fillStyle = getDrawColor(0, "40");
             ctx.arc(LiteGraph.NODE_SLOT_HEIGHT * 0.5, LiteGraph.NODE_SLOT_HEIGHT * (index + 0.5) + 4, 4, 0, Math.PI * 2);
             ctx.fill();
 
@@ -175,7 +183,7 @@ function showPreviewCanvas(node, app) {
             ctx.stroke();
             ctx.closePath();
 
-            const progress = Math.min(blurRadius / 255, 1);
+            const progress = unread.length ? 0 : Math.min(blurRadius / 255, 1);
             ctx.fillStyle = "rgba(0, 120, 255, 0.5)";
 
             ctx.fillRect(

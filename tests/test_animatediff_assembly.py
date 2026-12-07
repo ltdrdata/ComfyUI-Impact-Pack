@@ -34,6 +34,7 @@ def case(core, monkeypatch, frames=4, mask=None, *, dtype=torch.float32, size=(4
     vae = SimpleNamespace(
         encode=Mock(side_effect=[frame[None].clone() for frame in encoded]),
         decode=Mock(side_effect=[torch.from_numpy(frame[None]).clone() for frame in decoded]),
+        spacial_compression_encode=lambda: 8,
     )
 
     def sample(*args, **kwargs):
@@ -305,7 +306,7 @@ def test_tutorial_segs_to_detailer_to_paste(core, detailer_nodes, monkeypatch, s
         color = latent[0, 0, 0, 0].item() * 16 * 16 / 255
         return torch.full((1, latent.shape[2] * 8, latent.shape[3] * 8, 3), color)
 
-    vae = SimpleNamespace(encode=Mock(side_effect=encode), decode=Mock(side_effect=decode))
+    vae = SimpleNamespace(encode=Mock(side_effect=encode), decode=Mock(side_effect=decode), spacial_compression_encode=lambda: 8)
     sampler = Mock(side_effect=lambda *args, **kwargs: dict(args[8], samples=args[8]["samples"] + 0.25))
     monkeypatch.setattr(core.impact_sampling, "ksampler_wrapper", sampler)
     enhance = Mock(wraps=core.enhance_detail_for_animatediff)

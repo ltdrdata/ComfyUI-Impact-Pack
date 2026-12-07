@@ -98,6 +98,29 @@ def test_the_video_detailer_passes_the_frames_on_without_a_model(impact):
     np.testing.assert_array_equal(detailed[0].cropped_image, frames[:, 8:24, 8:24].numpy())
 
 
+def detail_video(impact, frames, picture):
+    segs = (32, 32), [seg(impact, 8, 8, 24, 24)._replace(cropped_image=picture)]
+    (_, detailed), _ = impact.animatediff_nodes.SEGSDetailerForAnimateDiff.do_detail(
+        frames, segs, 64, True, 128, 0, 1, 1.0, "euler", "normal", 0.5, ("DUMMY", None, None, [], []))
+    return detailed[0].cropped_image
+
+
+def test_the_video_detailer_crops_every_frame_of_a_seg_that_carries_the_picture_of_one_frame(impact):
+    frames = torch.rand(3, 32, 32, 3)
+
+    detailed = detail_video(impact, frames, frames[:1, 8:24, 8:24].numpy())
+
+    np.testing.assert_array_equal(detailed, frames[:, 8:24, 8:24].numpy())
+
+
+def test_the_video_detailer_takes_the_picture_a_seg_carries_for_every_frame(impact):
+    refined = np.random.rand(3, 16, 16, 3).astype(np.float32)
+
+    detailed = detail_video(impact, torch.rand(3, 32, 32, 3), refined)
+
+    np.testing.assert_array_equal(detailed, refined)
+
+
 def test_segs_preview_of_controlnet_takes_segs_with_an_ipadapter(impact, tmp_path):
     wrapper = impact.core.IPAdapterWrapper(None, 1.0, 0.0, "linear", 0.0, 1.0, False, 1.0, torch.zeros(1, 8, 8, 3))
     node = impact.segs_nodes.SEGSPreviewCNet()
@@ -106,6 +129,23 @@ def test_segs_preview_of_controlnet_takes_segs_with_an_ipadapter(impact, tmp_pat
     result = node.doit(((32, 32), [seg(impact, 0, 0, 8, 8, wrapper)]))
 
     assert len(result["ui"]["images"]) == 1
+
+
+@pytest.mark.parametrize("node", ["SEGSDetailer", "SEGSDetailerForAnimateDiff"])
+def test_the_segs_detailers_return_the_controlnet_and_the_ipadapter_of_each_seg(impact, node):
+    controlnet = impact.core.ControlNetWrapper("control net", 0.8, None)
+    ipadapter = impact.core.IPAdapterWrapper(None, 1.0, 0.0, "linear", 0.0, 1.0, False, 1.0, torch.zeros(1, 8, 8, 3))
+    segs = (32, 32), [seg(impact, 0, 0, 16, 16, controlnet), seg(impact, 16, 16, 32, 32, ipadapter)]
+    pipe = "DUMMY", None, None, [], []
+
+    if node == "SEGSDetailer":
+        (_, detailed), _ = impact.segs_nodes.SEGSDetailer.do_detail(
+            torch.rand(1, 32, 32, 3), segs, 64, True, 128, 0, 1, 1.0, "euler", "normal", 0.5, True, True, pipe)
+    else:
+        (_, detailed), _ = impact.animatediff_nodes.SEGSDetailerForAnimateDiff.do_detail(
+            torch.rand(3, 32, 32, 3), segs, 64, True, 128, 0, 1, 1.0, "euler", "normal", 0.5, pipe)
+
+    assert [s.control_net_wrapper for s in detailed] == [controlnet, ipadapter]
 
 
 def test_the_overlap_of_a_region_grows_by_the_same_amount_in_each_direction(impact):

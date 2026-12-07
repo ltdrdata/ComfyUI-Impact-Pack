@@ -314,8 +314,8 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
         if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
             model = utils.apply_differential_diffusion(model)
 
-    if wildcard_opt is not None and wildcard_opt != "":
-        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip)
+    if wildcard_opt is not None and wildcard_opt.strip() != "":
+        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed)
 
         if wildcard_opt_concat_mode == "concat":
             positive = nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]
@@ -510,6 +510,11 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
 
     if detailer_hook is not None:
         new_w, new_h = detailer_hook.touch_scaled_size(new_w, new_h)
+
+    # ComfyUI before 0.3.65 has no crop_input and always crops.
+    if getattr(vae, "crop_input", True):
+        ratio = vae.spacial_compression_encode()
+        new_w, new_h = max(ratio, new_w // ratio * ratio), max(ratio, new_h // ratio * ratio)
 
     logging.info(f"Detailer: segment upscale for ({bbox_w, bbox_h}) | crop region {w, h} x {upscale} -> {new_w, new_h}")
 
@@ -1221,7 +1226,7 @@ def segs_bitwise_and_mask(segs, mask):
         new_mask = np.bitwise_and(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
         items.append(item)
 
     return segs[0], items
@@ -1247,7 +1252,7 @@ def segs_bitwise_subtract_mask(segs, mask):
         new_mask = cv2.subtract(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
         items.append(item)
 
     return segs[0], items
@@ -1272,7 +1277,7 @@ def apply_mask_to_each_seg(segs, masks):
         new_mask = np.bitwise_and(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
         items.append(item)
 
     return segs[0], items
@@ -2345,6 +2350,9 @@ class PixelTiledKSampleUpscaler:
                                                                 save_temp_prefix=save_temp_prefix,
                                                                 hook=self.hook,
                                                                 tile_size=self.tile_size)
+
+        if 'noise_mask' in samples:
+            upscaled_latent['noise_mask'] = samples['noise_mask']
 
         refined_latent = self.tiled_ksample(upscaled_latent, upscaled_images)
 

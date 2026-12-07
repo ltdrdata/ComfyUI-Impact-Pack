@@ -388,6 +388,12 @@ class SamplingSizeHook(DetailerHook):
         return self.nearest_resolution(w, h)
 
 
+def value_at_step(start, end, cur_step, total_step):
+    if total_step > 1:
+        return start + (end - start) * cur_step / (total_step - 1)
+    return start
+
+
 class InjectNoiseHook(PixelKSampleHook):
     def __init__(self, source, seed, start_strength, end_strength):
         super().__init__()
@@ -408,7 +414,7 @@ class InjectNoiseHook(PixelKSampleHook):
         if 'noise_mask' in samples:
             mask = samples['noise_mask']
 
-        strength = self.start_strength + (self.end_strength - self.start_strength) * cur_step / self.total_step
+        strength = value_at_step(self.start_strength, self.end_strength, cur_step, self.total_step)
         samples = noise_nodes.inject_noise(samples, strength, noise, mask)
         logging.info(f"[Impact Pack] InjectNoiseHook: strength = {strength}")
 
@@ -438,8 +444,7 @@ class UnsamplerHook(PixelKSampleHook):
 
         Unsampler = noise_nodes.Unsampler
 
-        end_at_step = self.start_end_at_step + (self.end_end_at_step - self.start_end_at_step) * cur_step / self.total_step
-        end_at_step = int(end_at_step)
+        end_at_step = int(value_at_step(self.start_end_at_step, self.end_end_at_step, cur_step, self.total_step))
 
         logging.info(f"[Impact Pack] UnsamplerHook: end_at_step = {end_at_step}")
 
@@ -478,7 +483,7 @@ class InjectNoiseHookForDetailer(DetailerHook):
         if 'noise_mask' in samples:
             mask = samples['noise_mask']
 
-        strength = self.start_strength + (self.end_strength - self.start_strength) * cur_step / total_step
+        strength = value_at_step(self.start_strength, self.end_strength, cur_step, total_step)
         samples = noise_nodes.inject_noise(samples, strength, noise, mask)
 
         if mask is not None:
@@ -515,8 +520,7 @@ class UnsamplerDetailerHook(DetailerHook):
 
         Unsampler = noise_nodes.Unsampler
 
-        end_at_step = self.start_end_at_step + (self.end_end_at_step - self.start_end_at_step) * cur_step / total_step
-        end_at_step = int(end_at_step)
+        end_at_step = int(value_at_step(self.start_end_at_step, self.end_end_at_step, cur_step, total_step))
 
         mask = None
         if 'noise_mask' in samples:
