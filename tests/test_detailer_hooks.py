@@ -183,6 +183,27 @@ def test_each_seg_is_detailed_with_the_prompt_of_its_label(runtime, state, monke
     assert {label: given[box] for label, box in boxes.items()} == prompts
 
 
+def test_the_options_of_the_wildcard_follow_the_seed(runtime, state):
+    prompts = []
+    clip = SimpleNamespace(tokenize=lambda text: prompts.append(text) or {"l": [[]]},
+                           encode_from_tokens_scheduled=lambda tokens, **kwargs: [[torch.zeros(1, 1, 8), {}]])
+    args = foreach_arguments(runtime, state)
+    boxes = [(x, 0, x + 16, 16) for x in (0, 16, 32, 48)]
+    args.update(clip=clip, cycle=1, wildcard_opt="{alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel}",
+                segs=((64, 64), [runtime.core.SEG(None, np.ones((16, 16), np.float32), 1., box, box, "face") for box in boxes]))
+
+    def detail(seed):
+        prompts.clear()
+        runtime.pack.DetailerForEach.do_detail(**dict(args, seed=seed))
+        return list(prompts)
+
+    first = detail(123)
+
+    assert len(first) == 4 and len(set(first)) > 1
+    assert detail(123) == first
+    assert detail(124) != first
+
+
 @pytest.mark.parametrize("kind", ["empty", "zero-mask", "large", "dummy"])
 def test_skipped_segments_keep_image_and_skip_sampling(runtime, state, kind):
     hook = runtime.hooks.DetailerHook()
