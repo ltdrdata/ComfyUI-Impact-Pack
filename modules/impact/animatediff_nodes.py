@@ -118,7 +118,7 @@ class SEGSDetailerForAnimateDiff:
             else:
                 new_cropped_image = enhanced_image_tensor.cpu().numpy()
 
-            new_seg = SEG(new_cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+            new_seg = SEG(new_cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
             new_segs.append(new_seg)
 
         return (segs[0], new_segs), cnet_image_list
