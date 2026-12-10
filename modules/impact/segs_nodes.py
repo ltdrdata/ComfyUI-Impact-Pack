@@ -147,7 +147,7 @@ class SEGSDetailer:
                 else:
                     new_cropped_image = enhanced_image
 
-                new_seg = SEG(utils.to_numpy(new_cropped_image), seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+                new_seg = SEG(utils.to_numpy(new_cropped_image), seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
                 new_segs.append(new_seg)
 
         return (segs[0], new_segs), cnet_pil_list
@@ -325,10 +325,11 @@ class SEGSPreview:
             min_alpha = int(255 * min_alpha)
 
         if len(segs[1]) > 0:
-            if segs[1][0].cropped_image is not None:
-                batch_count = len(segs[1][0].cropped_image)
-            elif fallback_image_opt is not None:
+            pictures = [seg.cropped_image for seg in segs[1] if seg.cropped_image is not None]
+            if segs[1][0].cropped_image is None and fallback_image_opt is not None:
                 batch_count = len(fallback_image_opt)
+            elif pictures:
+                batch_count = len(pictures[0])
             else:
                 return {"ui": {"images": results}}
 
