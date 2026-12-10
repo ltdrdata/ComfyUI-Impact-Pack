@@ -105,7 +105,7 @@ api.addEventListener("execution_error", async ({ detail }) => {
     const { output } = await app.graphToPrompt();
     for (const name of empty) {
         const source = output[detail.node_id]?.inputs?.[name];
-        if (!Array.isArray(source) || output[source[0]]?.class_type !== "ImpactSwitch") continue;
+        if (!Array.isArray(source) || !["ImpactSwitch", "LatentSwitch", "SEGSSwitch"].includes(output[source[0]]?.class_type)) continue;
         const inputs = output[source[0]].inputs;
         const select = gaveNone.get(String(source[0])) ?? (Number.isInteger(inputs.select) ? inputs.select : undefined);
         if (select === undefined) continue;
