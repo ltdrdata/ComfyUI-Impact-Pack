@@ -32,9 +32,11 @@ def comfy(runtime):
     import comfy.controlnet
     from comfy_extras.nodes_controlnet import ControlNetInpaintingAliMamaApply
     from impact.segs_nodes import SEGSDetailer, SEGSUpscaler, SEGSUpscalerPipe
+    from impact.animatediff_nodes import DetailerForEachPipeForAnimateDiff, SEGSDetailerForAnimateDiff
     return SimpleNamespace(controlnet=comfy.controlnet, apply=runtime.nodes.ControlNetApplyAdvanced(),
                            apply_inpaint=ControlNetInpaintingAliMamaApply.execute, segs_detailer=SEGSDetailer(),
-                           upscaler=SEGSUpscaler(), upscaler_pipe=SEGSUpscalerPipe())
+                           upscaler=SEGSUpscaler(), upscaler_pipe=SEGSUpscalerPipe(),
+                           video_detailer=DetailerForEachPipeForAnimateDiff(), video_segs_detailer=SEGSDetailerForAnimateDiff())
 
 
 def picture(h, w):
@@ -167,6 +169,29 @@ def test_conditioning_mask_lines_up_with_the_upscaled_crop(runtime, state, comfy
 
     xy_hint = torch.stack((sampled.positive[0][1]["mask"], sampled.negative[0][1]["mask"]), dim=1)
     assert misalignment(xy_hint, sampled.pixels) < 1
+
+
+@pytest.mark.parametrize("region", [FACE, CORNER, ((8, 8, 56, 56), (16, 16, 48, 48))], ids=["face", "corner", "top-left"])
+@pytest.mark.parametrize("node", ["DetailerForEachPipeForAnimateDiff", "SEGSDetailerForAnimateDiff"])
+def test_conditioning_mask_lines_up_with_the_crop_of_each_frame(runtime, state, comfy, node, region):
+    cond = [[torch.zeros(1, 1, 8), {}]]
+    set_mask = runtime.nodes.ConditioningSetMask().append
+    positive, = set_mask(cond, picture(H, W)[..., 0], "default", 1.)
+    negative, = set_mask(cond, picture(H, W)[..., 1], "default", 1.)
+    crop, bbox = region
+    segs = ((H, W), [runtime.core.SEG(None, np.ones((crop[3] - crop[1], crop[2] - crop[0]), np.float32), 1., crop, bbox, "face")])
+    settings = dict(image_frames=picture(H, W).repeat(2, 1, 1, 1), segs=segs, guide_size=64, guide_size_for=True, max_size=128,
+                    seed=1, steps=1, cfg=1., sampler_name="euler", scheduler="normal", denoise=.5, refiner_ratio=.2,
+                    basic_pipe=(state.arguments["model"], None, state.vae, positive, negative))
+    if node == "DetailerForEachPipeForAnimateDiff":
+        comfy.video_detailer.doit(feather=0, **settings)
+    else:
+        comfy.video_segs_detailer.doit(**settings)
+
+    assert state.sampler.call_count == 1
+    sampled = state.sampler.call_args.args
+    xy_hint = torch.stack((sampled[6][0][1]["mask"], sampled[7][0][1]["mask"]), dim=1)
+    assert misalignment(xy_hint, state.vae.encode.call_args.args[0]) < 1
 
 
 def test_caller_conditioning_keeps_the_whole_hint(runtime, state, comfy):
