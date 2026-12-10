@@ -317,6 +317,16 @@ function valueSendHandler(event) {
 
 const impactProgressBadge = new ImpactProgressBadge();
 
+function fit_select(select, linked) {
+	const linked_count = linked.filter(Boolean).length;
+	if(!linked_count)
+		return;
+	const linked_before = linked.slice(0, select.value - 1).filter(Boolean).length;
+	const names_linked = linked[select.value - 1];
+	select.value = names_linked ? linked_before + 1 : Math.max(linked_before, 1);
+	select.options.max = linked_count;
+}
+
 api.addEventListener("stop-iteration", () => {
 	// Run (Instant) repeats while the queue mode is 'instant-running'; Run (On Change) has no idle state.
 	const queue = app.extensionManager.queueSettings;
@@ -543,13 +553,13 @@ app.registerExtension({
 					return;
 				}
 
-				if (!connected && this.outputs.length > 1) {
-					const stackTrace = new Error().stack;
+				if(stackTrace.includes('loadGraphData') || app.configuringGraph)
+					return;
 
+				if (!connected && this.outputs.length > 1) {
 					if(
 						!stackTrace.includes('LGraphNode.prototype.connect') &&
-						!stackTrace.includes('LGraphNode.connect') &&
-						!stackTrace.includes('loadGraphData') && !app.configuringGraph) {
+						!stackTrace.includes('LGraphNode.connect')) {
 							if(this.outputs[link_info.origin_slot].links.length == 0) {
 								this.removeOutput(link_info.origin_slot);
 							}
@@ -579,6 +589,25 @@ app.registerExtension({
 					if(this.widgets[0].options.max > 0 && this.widgets[0].value == 0)
 						this.widgets[0].value = 1;
 				}
+			}
+
+			const onAfterGraphConfigured = nodeType.prototype.onAfterGraphConfigured;
+			nodeType.prototype.onAfterGraphConfigured = function () {
+				onAfterGraphConfigured?.apply(this, arguments);
+
+				const outputs = [...this.outputs];
+				const linked = outputs.map(output => !!output.links?.length);
+				fit_select(this.widgets[0], linked);
+
+				const spare = outputs[linked.lastIndexOf(true) + 1];
+				outputs.forEach((output, i) => {
+					if(!linked[i] && output !== spare)
+						this.removeOutput(this.outputs.indexOf(output));
+				});
+
+				this.outputs.forEach((output, i) => output.name = `output${i + 1}`);
+				if(!spare)
+					this.addOutput(`output${this.outputs.length + 1}`, this.outputs[0].type);
 			}
 		}
 
@@ -630,6 +659,25 @@ app.registerExtension({
 				input_name = "input";
 			}
 
+			// A label is the setting's own while it is what the setting writes for the node linked to the input.
+			const auto_label = (input, origin) => origin?.title && `${input.name.slice(input_name.length)} - ${origin.title}`;
+
+			const number_inputs = (node, name_inputs, just_linked) => {
+				let slot_i = 1;
+				for (let i = 0; i < node.inputs.length; i++) {
+					let input_i = node.inputs[i];
+					if(input_i.name != 'select'&& input_i.name != 'sel_mode') {
+						const origin = name_inputs && node.getInputNode(i);
+						const named = origin && (input_i.label == auto_label(input_i, origin) || input_i === just_linked && !input_i.label);
+						input_i.name = `${input_name}${slot_i}`
+						if(named)
+							input_i.label = auto_label(input_i, origin);
+						slot_i++;
+					}
+				}
+				return slot_i;
+			};
+
 			const onConnectionsChange = nodeType.prototype.onConnectionsChange;
 			nodeType.prototype.onConnectionsChange = function (type, index, connected, link_info) {
 				const stackTrace = new Error().stack;
@@ -638,13 +686,8 @@ app.registerExtension({
 					return;
 				}
 
-				if(stackTrace.includes('loadGraphData') || app.configuringGraph) {
-					if(this.widgets?.[0]) {
-						this.widgets[0].options.max = this.inputs.length-3;
-						this.widgets[0].value = Math.min(this.widgets[0].value, this.widgets[0].options.max);
-					}
+				if(stackTrace.includes('loadGraphData') || app.configuringGraph)
 					return;
-				}
 
 				if(stackTrace.includes('pasteFromClipboard')) {
 					if(this.widgets?.[0]) {
@@ -715,9 +758,6 @@ app.registerExtension({
 					name_inputs = app.extensionManager.setting.get('Impact.Switch.NameInputs');
 				}
 
-				// A label is the setting's own while it is what the setting writes for the node linked to the input.
-				const auto_label = (input, origin) => origin?.title && `${input.name.slice(input_name.length)} - ${origin.title}`;
-
 				if(name_inputs && !connected && this.inputs[index].label == auto_label(this.inputs[index], this.graph.getNodeById(link_info.origin_id)))
 					this.inputs[index].label = undefined;
 
@@ -731,18 +771,7 @@ app.registerExtension({
 					}
 				}
 
-				let slot_i = 1;
-				for (let i = 0; i < this.inputs.length; i++) {
-					let input_i = this.inputs[i];
-					if(input_i.name != 'select'&& input_i.name != 'sel_mode') {
-						const origin = name_inputs && this.getInputNode(i);
-						const named = origin && (input_i.label == auto_label(input_i, origin) || connected && i == index && !input_i.label);
-						input_i.name = `${input_name}${slot_i}`
-						if(named)
-							input_i.label = auto_label(input_i, origin);
-						slot_i++;
-					}
-				}
+				const slot_i = number_inputs(this, name_inputs, connected && this.inputs[index]);
 
 				if(connected) {
 					this.addInput(`${input_name}${slot_i}`, this.outputs[0].type);
@@ -761,38 +790,19 @@ app.registerExtension({
 				nodeType.prototype.onAfterGraphConfigured = function () {
 					onAfterGraphConfigured?.apply(this, arguments);
 
-					requestAnimationFrame(() => {
-						if(!this.graph)
-							return;
+					const dynamic_inputs = this.inputs.filter(input_i => input_i.name != 'select' && input_i.name != 'sel_mode');
+					const linked = dynamic_inputs.map(input_i => input_i.link != null);
+					fit_select(this.widgets[0], linked);
 
-						const dynamic_inputs = this.inputs.filter(input_i => input_i.name != 'select' && input_i.name != 'sel_mode');
-						let last_used = -1;
-						for(let i = 0; i < dynamic_inputs.length; i++) {
-							if(dynamic_inputs[i].link != null)
-								last_used = i;
-						}
-
-						const select_value = Number(this.widgets?.[0]?.value) || 1;
-						const keep = Math.max(last_used + 2, select_value + 1);
-						for(let i = dynamic_inputs.length - 1; i >= keep; i--) {
-							this.removeInput(this.inputs.indexOf(dynamic_inputs[i]));
-						}
-
-						if(last_used == dynamic_inputs.length - 1)
-							this.addInput(`${input_name}${last_used + 2}`, this.outputs[0].type);
-
-						let slot_i = 1;
-						for(let i = 0; i < this.inputs.length; i++) {
-							let input_i = this.inputs[i];
-							if(input_i.name != 'select' && input_i.name != 'sel_mode')
-								input_i.name = `${input_name}${slot_i++}`;
-						}
-
-						if(this.widgets?.[0]) {
-							const dynamic_count = this.inputs.filter(input_i => input_i.name != 'select' && input_i.name != 'sel_mode').length;
-							this.widgets[0].options.max = Math.max(1, dynamic_count - 1, this.widgets[0].value);
-						}
+					const spare = dynamic_inputs[linked.lastIndexOf(true) + 1];
+					dynamic_inputs.forEach((input_i, i) => {
+						if(!linked[i] && input_i !== spare)
+							this.removeInput(this.inputs.indexOf(input_i));
 					});
+
+					const slot_i = number_inputs(this, app.extensionManager.setting.get('Impact.Switch.NameInputs'));
+					if(!spare)
+						this.addInput(`${input_name}${slot_i}`, this.outputs[0].type);
 				}
 			}
 		}

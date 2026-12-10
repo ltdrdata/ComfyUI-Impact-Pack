@@ -208,8 +208,9 @@ def test_inversed_switch_keeps_other_outputs_when_reroute_disconnects_during_loa
                    inputs=[{"name": "", "type": "*", "link": 2}],
                    outputs=[{"name": "", "type": "STRING", "links": None}])
     expected = fixture_slots(workflow)
-    expected["links"] = [link for link in expected["links"] if link[0] != 2]
-    expected["nodes"]["10"]["outputs"][0] = []
+    expected["links"] = [[1, 1, 0, 10, 0, "STRING"], [3, 10, 0, 21, 0, "STRING"], [4, 10, 1, 22, 0, "STRING"]]
+    expected["nodes"]["10"]["outputs"] = [[3], [4], []]
+    expected["nodes"]["10"]["select"] = 1
     expected["nodes"]["20"]["inputs"][0]["link"] = None
     browser.new_workflow()
     payload = {"name": "inversed-switch-reroute.json", "mimeType": "application/json",
