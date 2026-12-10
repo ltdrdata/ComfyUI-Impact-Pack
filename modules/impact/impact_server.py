@@ -734,7 +734,7 @@ def onprompt_for_remote(json_data):
                     if cls == 'ImpactRemoteBoolean' and isinstance(target_inputs[widget_name], bool):
                         widget_type = 'BOOLEAN'
 
-                    elif cls == 'ImpactRemoteInt' and (isinstance(target_inputs[widget_name], int) or isinstance(target_inputs[widget_name], float)):
+                    elif cls == 'ImpactRemoteInt' and isinstance(target_inputs[widget_name], (int, float)) and not isinstance(target_inputs[widget_name], bool):
                         widget_type = 'INT'
 
                     if widget_type is None:
