@@ -361,6 +361,9 @@ class RegionalSampler:
 
         inv_mask = torch.where(combined_mask == 0, torch.tensor(1.0), torch.tensor(0.0))
 
+        if denoise == 0:
+            return (samples, )
+
         adv_steps = int(steps / denoise)
         start_at_step = adv_steps - steps
 
@@ -430,9 +433,15 @@ class RegionalSampler:
 
                 before_step = new_latent_image
                 new_latent_image['noise_mask'] = region_mask
-                new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, seed, i), adv_steps, new_latent_image, i, i + 1, True,
-                                                                           recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio)
-                new_latent_image = take_back_outside_of_mask(regional_prompt.sampler, before_step, new_latent_image, region_mask)
+                if add_noise:
+                    unnoised_latent = dict(samples, noise_mask=region_mask)
+                    new_latent_image = regional_prompt.sampler.sample_advanced(True, seed_of_step(regional_prompt.sampler, seed, i), adv_steps, unnoised_latent, i, i + 1, True,
+                                                                               recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio, noise=noise)
+                    new_latent_image = composite_masked(before_step, new_latent_image, region_mask)
+                else:
+                    new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, seed, i), adv_steps, new_latent_image, i, i + 1, True,
+                                                                               recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio)
+                    new_latent_image = take_back_outside_of_mask(regional_prompt.sampler, before_step, new_latent_image, region_mask)
 
                 if restore_latent:
                     del new_latent_image['noise_mask']
@@ -442,6 +451,7 @@ class RegionalSampler:
                 j += 1
 
             add_noise = False
+            noise = None
 
         core.update_node_status(unique_id, "finalize")
         if base_latent_image is not None:
