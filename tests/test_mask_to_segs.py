@@ -206,6 +206,20 @@ def test_tutorial_combined_disconnected_regions(runtime):
     np.testing.assert_array_equal(mask, before)
 
 
+@pytest.mark.parametrize("frames", [1, 3])
+def test_mask_to_segs_for_video_combines_the_regions_of_a_mask(runtime, frames):
+    mask = torch.zeros(frames, 64, 96)
+    mask[:, 8:24, 8:24] = 1
+    mask[:, 32:48, 56:72] = 1
+
+    separate = runtime.segs_nodes.MaskToSEGS_for_AnimateDiff.doit(mask, False, 2.0, False, 10)[0]
+    combined = runtime.segs_nodes.MaskToSEGS_for_AnimateDiff.doit(mask, True, 2.0, False, 10)[0]
+
+    assert sorted(seg.bbox for seg in separate[1]) == [(8, 8, 24, 24), (56, 32, 72, 48)]
+    assert [(seg.bbox, tuple(seg.crop_region)) for seg in combined[1]] == [((8, 8, 72, 48), (0, 0, 96, 64))]
+    np.testing.assert_array_equal(np.asarray(combined[1][0].cropped_mask).reshape(-1, 64, 96), mask.numpy())
+
+
 def edge_masks():
     whole = np.ones((48, 64), dtype=np.float32)
     right_edge = np.zeros((48, 64), dtype=np.float32)
