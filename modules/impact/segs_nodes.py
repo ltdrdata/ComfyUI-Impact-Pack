@@ -1268,6 +1268,12 @@ class GaussianBlurMask(ImpactNode):
         return io.NodeOutput(mask)
 
 
+def dilate_seg_mask(mask, dilation):
+    if mask.ndim == 3:
+        return torch.from_numpy(np.stack([utils.dilate_mask(np.asarray(m), dilation) for m in mask]))
+    return utils.dilate_mask(mask, dilation)
+
+
 class DilateMaskInSEGS(ImpactNode):
     @classmethod
     def define_schema(cls):
@@ -1286,7 +1292,7 @@ class DilateMaskInSEGS(ImpactNode):
     def execute(cls, segs, dilation):
         new_segs = []
         for seg in segs[1]:
-            mask = utils.dilate_mask(seg.cropped_mask, dilation)
+            mask = dilate_seg_mask(seg.cropped_mask, dilation)
             seg = SEG(seg.cropped_image, mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
             new_segs.append(seg)
 
@@ -1336,7 +1342,7 @@ class Dilate_SEG_ELT(ImpactNode):
 
     @classmethod
     def execute(cls, seg_elt, dilation):
-        mask = utils.dilate_mask(seg_elt.cropped_mask, dilation)
+        mask = dilate_seg_mask(seg_elt.cropped_mask, dilation)
         seg = SEG(seg_elt.cropped_image, mask, seg_elt.confidence, seg_elt.crop_region, seg_elt.bbox, seg_elt.label, seg_elt.control_net_wrapper)
         return io.NodeOutput(DecomposedSEG.like(seg_elt, seg))
 
@@ -1360,18 +1366,18 @@ class SEG_ELT_BBOX_ScaleBy(ImpactNode):
         cx1, cy1, _, _ = crop_region
         x1, y1, x2, y2 = bbox
         x1, y1, x2, y2 = x1-cx1, y1-cy1, x2-cx1, y2-cy1
-        h, w = mask.shape
+        h, w = mask.shape[-2:]
 
-        x1 = int(min(w-1, max(0, x1)))
-        x2 = int(min(w-1, max(0, x2)))
-        y1 = int(min(h-1, max(0, y1)))
-        y2 = int(min(h-1, max(0, y2)))
+        x1 = int(min(w, max(0, x1)))
+        x2 = int(min(w, max(0, x2)))
+        y1 = int(min(h, max(0, y1)))
+        y2 = int(min(h, max(0, y2)))
 
-        mask_cropped = mask.copy()
-        mask_cropped[:, :x1] = 0
-        mask_cropped[:, x2:] = 0
-        mask_cropped[:y1, :] = 0
-        mask_cropped[y2:, :] = 0
+        mask_cropped = mask.clone() if isinstance(mask, torch.Tensor) else mask.copy()
+        mask_cropped[..., :, :x1] = 0
+        mask_cropped[..., :, x2:] = 0
+        mask_cropped[..., :y1, :] = 0
+        mask_cropped[..., y2:, :] = 0
         return mask_cropped
 
     @classmethod
@@ -1525,7 +1531,7 @@ class MaskToSEGS_for_AnimateDiff(ImpactNode):
         result_mask = (result_mask/255.0).to(torch.float32)
         result_mask = utils.to_binary_mask(result_mask, 0.1)[0]
 
-        return io.NodeOutput(*MaskToSEGS.doit(result_mask, False, crop_factor, False, drop_size, contour_fill))
+        return io.NodeOutput(*MaskToSEGS.doit(result_mask, combined, crop_factor, False, drop_size, contour_fill))
 
 
 class IPAdapterApplySEGS:
