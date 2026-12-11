@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import numpy as np
 import pytest
 import torch
 
@@ -19,10 +20,10 @@ def runtime():
             routes=web.RouteTableDef(), add_on_prompt_handler=lambda handler: None,
             send_sync=Mock()), raising=False)
         from impact import impact_server  # noqa: F401
-        from impact import core
+        from impact import animatediff_nodes, core
         import comfy.sd
         assert Path(core.__file__).resolve().parents[2] == Path(__file__).resolve().parents[1]
-        yield SimpleNamespace(core=core, crop=comfy.sd.VAE.vae_encode_crop_pixels)
+        yield SimpleNamespace(core=core, video_detailer=animatediff_nodes.SEGSDetailerForAnimateDiff, crop=comfy.sd.VAE.vae_encode_crop_pixels)
 
 
 def fake_vae(runtime, ratio, crop_input):
@@ -42,15 +43,21 @@ def fake_vae(runtime, ratio, crop_input):
     return vae
 
 
-def detail(runtime, monkeypatch, ratio, crop_input, guide_size, hook=None):
-    vae = fake_vae(runtime, ratio, crop_input)
-    monkeypatch.setattr(runtime.core.impact_sampling, "ksampler_wrapper", lambda *args, **kwargs: args[8])
+def spot_at_170_95():
     ys, xs = torch.meshgrid(torch.arange(120.), torch.arange(200.), indexing="ij")
     image = torch.exp(-((xs - 170) ** 2 + (ys - 95) ** 2) / 72).reshape(1, 120, 200, 1).repeat(1, 1, 1, 3)
 
     def centre(pixels):
         weights = pixels[0, :, :, 0]
         return torch.stack(((weights * xs).sum(), (weights * ys).sum())) / weights.sum()
+
+    return image, centre
+
+
+def detail(runtime, monkeypatch, ratio, crop_input, guide_size, hook=None):
+    vae = fake_vae(runtime, ratio, crop_input)
+    monkeypatch.setattr(runtime.core.impact_sampling, "ksampler_wrapper", lambda *args, **kwargs: args[8])
+    image, centre = spot_at_170_95()
 
     refined, _ = runtime.core.enhance_detail(
         image, SimpleNamespace(model_options={}), None, vae, guide_size, True, 4096, (0, 0, 200, 120),
@@ -66,6 +73,22 @@ def test_patch_returns_at_the_source_scale(runtime, monkeypatch, ratio):
 
     assert size == (525 // ratio * ratio, 315 // ratio * ratio)
     assert shift < 0.25
+
+
+@pytest.mark.parametrize("ratio", [8, 16])
+def test_video_patch_returns_at_the_source_scale(runtime, monkeypatch, ratio):
+    vae = fake_vae(runtime, ratio, True)
+    monkeypatch.setattr(runtime.core.impact_sampling, "ksampler_wrapper", lambda *args, **kwargs: args[8])
+    image, centre = spot_at_170_95()
+    box = (0, 0, 200, 120)
+    segs = (120, 200), [runtime.core.SEG(None, np.ones((120, 200), np.float32), 1., box, box, "spot")]
+
+    (_, refined), _ = runtime.video_detailer.do_detail(image.repeat(2, 1, 1, 1), segs, 315, True, 4096, 123, 20, 7.0, "euler", "normal", 0.5,
+                                                       (SimpleNamespace(model_options={}), None, vae, [], []))
+
+    patch = torch.from_numpy(refined[0].cropped_image)
+    assert patch.shape == (2, 120, 200, 3)
+    assert (centre(patch[1:]) - centre(image)).abs().max().item() < 0.25
 
 
 def test_size_the_vae_keeps_whole_is_unchanged(runtime, monkeypatch):
