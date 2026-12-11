@@ -666,6 +666,30 @@ def test_registration_preserves_media_paths_and_masks(registration_app, bridge_f
             torch.testing.assert_close(output["noise_mask"], expected)
 
 
+def test_validate_and_view_serve_a_registered_image(registration_app, bridge_files):
+    saved = bridge_files / "temp" / "registered.png"
+    Image.new("RGBA", (64, 64), (255, 0, 0, 128)).save(saved)
+    from impact import impact_server
+    registration_app.router.add_get("/impact/validate/pb_id_image", impact_server.view_pb_id_image)
+    registration_app.router.add_get("/impact/view/pb_id_image", impact_server.view_previewbridge_image)
+
+    async def get():
+        async with TestClient(TestServer(registration_app)) as client:
+            response = await client.get("/impact/set/pb_id_image", params={
+                "node_id": "served", "filename": saved.name, "subfolder": "", "type": "temp",
+            })
+            assert response.status == 200
+            reference = await response.text()
+            validated = await client.get("/impact/validate/pb_id_image", params={"id": reference})
+            viewed = await client.get("/impact/view/pb_id_image", params={"id": reference})
+            unknown = await client.get("/impact/validate/pb_id_image", params={"id": "$missing"})
+            return validated.status, viewed.status, await viewed.read(), unknown.status
+
+    validated, viewed, body, unknown = asyncio.run(get())
+    assert (validated, viewed, unknown) == (200, 200, 400)
+    assert body == saved.read_bytes()
+
+
 def test_the_picture_of_the_other_alpha_as_mask_setting_is_served_for_a_node_that_ran(registration_app, bridge_files):
     images = torch.full((2, 64, 64, 4), 0.5)
     images[1, ..., :3] = 0.25
