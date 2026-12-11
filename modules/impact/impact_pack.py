@@ -2644,7 +2644,7 @@ class LatentSender(nodes.SaveLatent):
                                                  "Latent2RGB-LTXV",
                                                  "TAEF1", "TAESDXL", "TAESD15", "TAESD3",
                                                  "Latent2RGB-Mochi", "Latent2RGB-Wan2.1", "Latent2RGB-Wan2.2",
-                                                 "None"],)
+                                                 "None"], {"default": "Latent2RGB-SDXL"})
                              },
                 "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
                 }

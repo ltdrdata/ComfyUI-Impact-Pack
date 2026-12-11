@@ -3904,6 +3904,41 @@
             }
         }
     },
+    "DetailerAdvancedOptionsHook": {
+        "description": "Detailer 的附加设置。可通过 Detailer hook组合 与现有的 hook 组合使用。",
+        "display_name": "Detailer 高级选项 hook",
+        "inputs": {
+            "return_by_cycle_step": {
+                "name": "按循环返回",
+                "tooltip": "每个循环返回一张完整图像，先按输入图像、再按循环排序。适用于图像 Detailer，不适用于 AnimateDiff。"
+            },
+            "vae_encode_mode": {
+                "name": "VAE 编码模式",
+                "tooltip": "沿用 Detailer 的开关、不使用显式平铺，或使用指定的平铺尺寸。也适用于修复条件。"
+            },
+            "vae_decode_mode": {
+                "name": "VAE 解码模式",
+                "tooltip": "沿用 Detailer 的开关、不使用显式平铺，或使用指定的平铺尺寸。普通解码失败时仍会改用平铺解码。"
+            },
+            "vae_tile_size": {
+                "name": "VAE 平铺尺寸",
+                "tooltip": "平铺编码/解码的平铺尺寸（像素）。内存占用取决于平铺而不是裁剪区域，请使用设备能容纳的最大值。"
+            },
+            "vae_tile_overlap": {
+                "name": "VAE 平铺重叠",
+                "tooltip": "重叠像素数，最多为所选平铺尺寸的四分之一。0 表示不重叠。"
+            },
+            "return_upscaled_crops": {
+                "name": "返回放大的裁剪图像",
+                "tooltip": "以 Detailer 采样时的尺寸而不是裁剪尺寸返回 cropped 和 cropped_refined。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "Detailer hook"
+            }
+        }
+    },
     "DetailerHookCombine": {
         "description": "组合多个 Detailer hook。",
         "display_name": "Detailer hook组合",
