@@ -2346,6 +2346,9 @@ class PixelTiledKSampleUpscaler:
                                                                 hook=self.hook,
                                                                 tile_size=self.tile_size)
 
+        if 'noise_mask' in samples:
+            upscaled_latent['noise_mask'] = samples['noise_mask']
+
         refined_latent = self.tiled_ksample(upscaled_latent, upscaled_images)
 
         return refined_latent
