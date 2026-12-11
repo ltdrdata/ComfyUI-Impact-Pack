@@ -95,3 +95,36 @@ def test_package_paths_have_no_parent_components(tmp_path, monkeypatch):
     resource_paths.append(config.read_config()["custom_wildcards"])
     for path in resource_paths:
         assert ".." not in Path(path).parts, path
+
+
+def test_config_saved_with_a_byte_order_mark_is_read(tmp_path, monkeypatch, caplog):
+    """Windows editors can save the file as "UTF-8 with BOM"; its settings must not be dropped."""
+    custom = tmp_path / "custom wildcards"
+    custom.mkdir()
+    path = tmp_path / "impact-pack.ini"
+    path.write_text(
+        f"[default]\nsam_editor_cpu = True\ncustom_wildcards = {custom}\n",
+        encoding="utf-8-sig",
+    )
+    monkeypatch.setattr(config, "config_path", str(path))
+    with caplog.at_level(logging.WARNING):
+        result = config.read_config()
+    assert result["sam_editor_cpu"] is True
+    assert result["custom_wildcards"] == str(custom)
+    assert not caplog.records
+
+
+def test_non_ascii_custom_wildcards_path_roundtrip_is_utf8(tmp_path, monkeypatch, caplog):
+    """The file is UTF-8 whatever the locale encoding, as Windows Notepad saves it by default."""
+    custom = tmp_path / "ワイルドカード ação"
+    custom.mkdir()
+    path = tmp_path / "impact-pack.ini"
+    path.write_text(f"[default]\ncustom_wildcards = {custom}\n", encoding="utf-8")
+    monkeypatch.setattr(config, "config_path", str(path))
+    monkeypatch.setattr(config, "cached_config", None)
+    with caplog.at_level(logging.WARNING):
+        assert config.get_config()["custom_wildcards"] == str(custom)
+        config.write_config()
+        assert f"custom_wildcards = {custom}" in path.read_bytes().decode("utf-8").splitlines()
+        assert config.read_config()["custom_wildcards"] == str(custom)
+    assert not caplog.records
