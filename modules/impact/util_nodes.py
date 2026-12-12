@@ -748,9 +748,9 @@ class WildcardPromptFromString:
             labels.append(label)
             x = x.split(", ")
             if restrict_to_tags != [""]:
-                x = list(set(x) & set(restrict_to_tags))
+                x = [tag for tag in dict.fromkeys(x) if tag in restrict_to_tags]
             if exclude_tags != [""]:
-                x = list(set(x) - set(exclude_tags))
+                x = [tag for tag in dict.fromkeys(x) if tag not in exclude_tags]
             prompt_for_seg = f'[{label}] {prefix_all} {", ".join(x)} {postfix_all}'.strip()
             output.append(prompt_for_seg)
         output = "\n".join(output)
