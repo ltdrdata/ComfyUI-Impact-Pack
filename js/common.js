@@ -160,8 +160,11 @@ export function readLinkedNumber(node, inputName) {
             return null;
         }
 
-        const w = originNode.widgets.find(ww => ww && ww.name === "value")
-            || originNode.widgets[0];
+        // Only a node that gives its own "value" widget: with that widget linked, or with another widget, the page does not know the number.
+        const w = originNode.widgets.find(ww => ww && ww.name === "value");
+        if (originNode.inputs?.find(i => i && i.name === "value")?.link != null) {
+            return null;
+        }
         const v = w ? w.value : null;
 
         return (typeof v === "number") ? v : null;
@@ -182,6 +185,31 @@ export function getDrawColor(percent, alpha) {
         return Math.round(255 * color).toString(16).padStart(2, '0');
     };
     return `#${f(0)}${f(8)}${f(4)}${alpha}`;
+}
+
+// The linked inputs among `names` whose value the page cannot read, such as one computed during the run.
+export function unreadLinkedInputs(node, names) {
+    return names.filter(name => node.inputs.find(i => i.name === name)?.link != null && readLinkedNumber(node, name) == null);
+}
+
+function drawCenteredLines(ctx, lines, fontSize, x, y, width, height) {
+    ctx.save();
+    ctx.font = `${fontSize}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = LiteGraph.WIDGET_TEXT_COLOR;
+    lines.forEach((line, i) => ctx.fillText(line, x + width / 2, y + height / 2 + (i - (lines.length - 1) / 2) * fontSize * 4 / 3));
+    ctx.restore();
+}
+
+// Drawn in place of the rectangle while an input it is drawn from is unread.
+export function drawPreviewUnavailable(ctx, inputNames, x, y, width, height) {
+    drawCenteredLines(ctx, ["Preview unavailable:", ...inputNames.map(name => `${name} is linked`)], 12, x, y, width, height);
+}
+
+// Drawn in the empty blur bar while blur_radius is unread.
+export function drawBlurUnavailable(ctx, x, y, width, height) {
+    drawCenteredLines(ctx, ["blur_radius is linked"], 9, x, y, width, height);
 }
 
 export function computeCanvasSize(node, size, minHeight, minWidth) {
