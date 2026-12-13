@@ -2121,8 +2121,9 @@ class ControlNetWrapper:
         if use_acn:
             if "ACN_AdvancedControlNetApply" in nodes.NODE_CLASS_MAPPINGS:
                 acn = nodes.NODE_CLASS_MAPPINGS['ACN_AdvancedControlNetApply']()
-                positive, negative, _ = acn.apply_controlnet(positive=positive, negative=negative, control_net=self.control_net, image=cnet_image,
-                                                             strength=self.strength, start_percent=0.0, end_percent=1.0)
+                apply_controlnet = acn.execute if hasattr(acn, 'execute') else acn.apply_controlnet
+                positive, negative, _ = apply_controlnet(positive=positive, negative=negative, control_net=self.control_net, image=cnet_image,
+                                                         strength=self.strength, start_percent=0.0, end_percent=1.0)
             else:
                 utils.try_install_custom_node('https://github.com/Kosinkadink/ComfyUI-Advanced-ControlNet',
                                               "To use 'ControlNetWrapper' for AnimateDiff, 'ComfyUI-Advanced-ControlNet' extension is required.")
@@ -2217,9 +2218,10 @@ class ControlNetAdvancedWrapper:
         if use_acn:
             if "ACN_AdvancedControlNetApply" in nodes.NODE_CLASS_MAPPINGS:
                 acn = nodes.NODE_CLASS_MAPPINGS['ACN_AdvancedControlNetApply']()
-                positive, negative, _ = acn.apply_controlnet(positive=positive, negative=negative, control_net=self.control_net, image=cnet_image,
-                                                             strength=self.strength, start_percent=self.start_percent, end_percent=self.end_percent,
-                                                             mask_optional=self.attn_mask)
+                apply_controlnet = acn.execute if hasattr(acn, 'execute') else acn.apply_controlnet
+                positive, negative, _ = apply_controlnet(positive=positive, negative=negative, control_net=self.control_net, image=cnet_image,
+                                                         strength=self.strength, start_percent=self.start_percent, end_percent=self.end_percent,
+                                                         mask_optional=self.attn_mask)
             else:
                 utils.try_install_custom_node('https://github.com/Kosinkadink/ComfyUI-Advanced-ControlNet',
                                               "To use 'ControlNetAdvancedWrapper' for AnimateDiff, 'ComfyUI-Advanced-ControlNet' extension is required.")
