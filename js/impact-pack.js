@@ -985,7 +985,7 @@ app.registerExtension({
 				node.widgets[combo_id].callback = (value, canvas, node, pos, e) => {
 					if(node) {
 						let lora_name = node._value;
-						if(lora_name.endsWith('.safetensors')) {
+						if(lora_name.toLowerCase().endsWith('.safetensors')) {
 							lora_name = lora_name.slice(0, -12);
 						}
 

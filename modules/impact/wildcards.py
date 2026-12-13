@@ -669,6 +669,9 @@ def extract_lora_values(string):
     for item in items:
         item = item.split(':')
 
+        if len(item) > 1 and len(item[0]) == 1 and item[0].isalpha() and item[1].startswith(('/', '\\')):
+            item = [item[0] + ':' + item[1]] + item[2:]
+
         lora = None
         a = None
         b = None
@@ -719,13 +722,15 @@ def remove_lora_tags(string):
 def resolve_lora_name(lora_name_cache, name):
     if os.path.exists(name):
         return name
-    else:
-        if len(lora_name_cache) == 0:
-            lora_name_cache.extend(folder_paths.get_filename_list("loras"))
 
-        for x in lora_name_cache:
-            if x.endswith(name):
-                return x
+    if len(lora_name_cache) == 0:
+        lora_name_cache.extend(folder_paths.get_filename_list("loras"))
+
+    name_norm = name.replace("\\", "/").casefold()
+    for x in lora_name_cache:
+        x_norm = x.replace("\\", "/").casefold()
+        if x_norm == name_norm or x_norm.endswith("/" + name_norm):
+            return x
 
     return None
 
@@ -751,7 +756,7 @@ def process_with_loras(wildcard_opt, model, clip, clip_encoder=None, seed=None, 
 
     for lora_name, model_weight, clip_weight, lbw, lbw_a, lbw_b, loader in loras:
         lora_name_ext = lora_name.split('.')
-        if ('.'+lora_name_ext[-1]) not in folder_paths.supported_pt_extensions:
+        if ('.'+lora_name_ext[-1]).lower() not in folder_paths.supported_pt_extensions:
             lora_name = lora_name+".safetensors"
 
         orig_lora_name = lora_name

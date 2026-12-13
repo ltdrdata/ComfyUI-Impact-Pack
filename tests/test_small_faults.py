@@ -190,3 +190,46 @@ def test_a_block_weight_tag_gives_1_for_the_a_and_b_it_does_not_name(impact, val
 
     loaded.assert_called_once_with("model", "clip", "style.safetensors", 0.8, 0.6, False, 0, a, b, "", vector)
     assert (model, clip) == ("model with lora", "clip with lora")
+
+
+def test_a_lora_name_is_only_matched_at_a_filename_boundary(impact):
+    wildcards = impact.wildcards
+    impact.patch.setattr(wildcards.folder_paths, "get_filename_list", lambda folder: ["aaa/NotA.safetensors"])
+
+    assert wildcards.resolve_lora_name([], "A.safetensors") is None
+
+    impact.patch.setattr(wildcards.folder_paths, "get_filename_list", lambda folder: ["zzz/A.safetensors"])
+    assert wildcards.resolve_lora_name([], "A.safetensors") == "zzz/A.safetensors"
+
+
+def test_a_lora_name_with_forward_slashes_matches_a_windows_subfolder(impact):
+    wildcards = impact.wildcards
+    impact.patch.setattr(wildcards.folder_paths, "get_filename_list", lambda folder: [r"sub\Foo.safetensors"])
+
+    assert wildcards.resolve_lora_name([], "sub/Foo.safetensors") == r"sub\Foo.safetensors"
+    assert wildcards.resolve_lora_name([], "Foo.safetensors") == r"sub\Foo.safetensors"
+
+
+def test_a_lora_tag_with_an_uppercase_extension_is_loaded(impact):
+    wildcards = impact.wildcards
+    impact.patch.delitem(wildcards.nodes.NODE_CLASS_MAPPINGS, "NunchakuFluxLoraLoader", raising=False)
+    impact.patch.delitem(wildcards.nodes.NODE_CLASS_MAPPINGS, "LoraLoaderBlockWeight //Inspire", raising=False)
+    impact.patch.setattr(wildcards.folder_paths, "get_filename_list", lambda folder: ["Style.Safetensors"])
+    impact.patch.setattr(wildcards.folder_paths, "get_full_path", lambda folder, name: f"/loras/{name}")
+    loaded = Mock(side_effect=lambda m, c, n, a, b: (m, c))
+    impact.patch.setattr(wildcards.nodes, "LoraLoader", lambda: SimpleNamespace(load_lora=loaded))
+    encoder = SimpleNamespace(encode=Mock(return_value=("conditioning",)))
+
+    wildcards.process_with_loras("a cat <lora:Style.Safetensors:0.8>", "model", "clip", clip_encoder=encoder)
+    loaded.assert_called_once_with("model", "clip", "Style.Safetensors", 0.8, 0.8)
+
+    loaded.reset_mock()
+    wildcards.process_with_loras("a cat <lora:Style:0.8>", "model", "clip", clip_encoder=encoder)
+    loaded.assert_called_once_with("model", "clip", "Style.Safetensors", 0.8, 0.8)
+
+
+def test_an_absolute_windows_lora_path_keeps_its_drive(impact):
+    wildcards = impact.wildcards
+
+    assert wildcards.extract_lora_values("<lora:C:/loras/x.safetensors:0.8>") == [
+        ("C:/loras/x.safetensors", 0.8, 0.8, None, 1.0, 1.0, None)]
