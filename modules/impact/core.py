@@ -229,12 +229,12 @@ def gen_detection_hints_from_mask_area(x, y, mask, threshold, use_negative):
     return points, plabs
 
 
-def gen_negative_hints(w, h, x1, y1, x2, y2):
+def gen_negative_hints(h, w, x1, y1, x2, y2):
     npoints = []
     nplabs = []
 
-    y_step = max(3, int(w / 20))
-    x_step = max(3, int(h / 20))
+    y_step = max(3, int(h / 20))
+    x_step = max(3, int(w / 20))
 
     for i in range(10, h - 10, y_step):
         for j in range(10, w - 10, x_step):

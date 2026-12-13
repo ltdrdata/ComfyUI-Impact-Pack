@@ -195,6 +195,19 @@ def test_mask_area_preserves_positive_negative_and_ignored_hints(core, monkeypat
         np.testing.assert_array_equal(call["point_labels"], labels)
 
 
+@pytest.mark.parametrize("combined", [True, False], ids=["combined", "segmented"])
+@pytest.mark.parametrize("height,width", [(40, 100), (100, 40)], ids=["wide", "tall"])
+def test_outter_negative_hints_lie_over_a_picture_that_is_not_square(core, monkeypatch, combined, height, width):
+    monkeypatch.setitem(globals(), "HEIGHT", height)
+    monkeypatch.setitem(globals(), "WIDTH", width)
+    model = sam_model(core, monkeypatch, [(candidates(0), [.99, .6, .3])])
+    detect(core, model, segments(core, 1), combined=combined, negative="Outter")
+    call = model.calls[0]
+    negative = np.array(call["point_coords"])[np.array(call["point_labels"]) == 0]
+    assert (negative >= 0).all() and (negative[:, 0] < width).all() and (negative[:, 1] < height).all()
+    assert negative[:, 0].max() > width / 2 and negative[:, 1].max() > height / 2
+
+
 @pytest.mark.parametrize("count", [0, 2], ids=["no-segments", "no-positive-scores"])
 def test_empty_prediction_contract_is_preserved(core, monkeypatch, count):
     responses = [(candidates(i), [0., 0., 0.]) for i in range(count)]
