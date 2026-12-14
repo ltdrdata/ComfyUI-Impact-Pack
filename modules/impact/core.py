@@ -233,11 +233,8 @@ def gen_negative_hints(h, w, x1, y1, x2, y2):
     npoints = []
     nplabs = []
 
-    y_step = max(3, int(h / 20))
-    x_step = max(3, int(w / 20))
-
-    for i in range(10, h - 10, y_step):
-        for j in range(10, w - 10, x_step):
+    for i in (h // 4, h * 3 // 4):
+        for j in (w // 4, w * 3 // 4):
             if not (x1 - 10 <= j and j <= x2 + 10 and y1 - 10 <= i and i <= y2 + 10):
                 npoints.append((j, i))
                 nplabs.append(0)

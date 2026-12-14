@@ -208,6 +208,18 @@ def test_outter_negative_hints_lie_over_a_picture_that_is_not_square(core, monke
     assert negative[:, 0].max() > width / 2 and negative[:, 1].max() > height / 2
 
 
+@pytest.mark.parametrize("combined", [True, False], ids=["combined", "segmented"])
+def test_outter_gives_sam_the_quarter_points_of_the_picture_that_lie_outside_the_crop_region(core, monkeypatch, combined):
+    monkeypatch.setitem(globals(), "HEIGHT", 400)
+    monkeypatch.setitem(globals(), "WIDTH", 600)
+    model = sam_model(core, monkeypatch, [(candidates(0), [.99, .6, .3])])
+    segs = ((HEIGHT, WIDTH), [core.SEG(None, np.ones((100, 100)), 1.0, (100, 50, 200, 150), (120, 70, 180, 130), "0")])
+    detect(core, model, segs, combined=combined, negative="Outter")
+    call = model.calls[0]
+    negative = np.array(call["point_coords"])[np.array(call["point_labels"]) == 0]
+    assert negative.tolist() == [[450, 100], [150, 300], [450, 300]]
+
+
 @pytest.mark.parametrize("count", [0, 2], ids=["no-segments", "no-positive-scores"])
 def test_empty_prediction_contract_is_preserved(core, monkeypatch, count):
     responses = [(candidates(i), [0., 0., 0.]) for i in range(count)]
