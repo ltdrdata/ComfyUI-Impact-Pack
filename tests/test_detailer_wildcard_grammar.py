@@ -88,7 +88,15 @@ def harness():
             return SimpleNamespace(prompts=[(call.seg, call.prompt) for call in sampled], seeds=[(call.seg, call.seed) for call in sampled],
                                    loras=[(call.seg, call.loras) for call in sampled], untouched=untouched)
 
-        yield SimpleNamespace(detail=detail, do_detail=do_detail, pack=impact_pack, hooks=hooks, wildcards=wildcards, util_nodes=util_nodes)
+        def video(wildcard, concat_mode=None, seed=SEED):
+            del texts[1:], sampled[:]
+            names[:] = ["frames"]
+            core.enhance_detail_for_animatediff(np.full((2, 32, 32, 3), 1 / 32, np.float32), SimpleNamespace(model_options={}, loras=[]), clip, vae,
+                                                64, True, 64, (0, 0, 32, 32), seed, 4, 6.0, "euler", "normal", [[torch.zeros(1, 77, 768), {}]], [], 0.5,
+                                                np.ones((32, 32), np.float32), wildcard_opt=wildcard, wildcard_opt_concat_mode=concat_mode)
+            return sampled[0]
+
+        yield SimpleNamespace(detail=detail, do_detail=do_detail, video=video, pack=impact_pack, hooks=hooks, wildcards=wildcards, util_nodes=util_nodes)
 
 
 @pytest.fixture(params=["DetailerForEach", "DetailerForEachAutoRetry"])
@@ -498,6 +506,30 @@ def test_a_retry_draws_the_options_again_with_its_seed(retried, harness):
 
     assert result.seeds == each("AABBCC", SEED, SEED + 1, SEED + 1, SEED + 2, SEED + 2, SEED + 3)
     assert result.prompts == [(seg, harness.wildcards.process(OPTIONS, seed)) for seg, seed in result.seeds]
+
+
+# No node hands a wildcard to the function of the video Detailers, so these call it.
+DETAIL = [("detail.safetensors", 0.8, 0.8)]
+
+
+@pytest.mark.parametrize("wildcard,concat_mode,prompt,loras", [
+    (None, None, "positive", []), ("", None, "positive", []), (" \n", None, "positive", []), (" \n", "concat", "positive", []),
+    ("sun glasses", None, "sun glasses", []), ("sun glasses", "concat", "positive + sun glasses", []),
+    ("red BREAK green\n# a note", "concat", "positive + red + green", []),
+    ("<lora:detail:0.8> sun glasses", None, "sun glasses", DETAIL),
+    ("<lora:detail:0.8>", None, "positive", DETAIL), ("<lora:detail:0.8>", "concat", "positive", DETAIL),
+    ("# only a note", None, "positive", []), ("# only a note", "concat", "positive", [])])
+def test_the_function_of_the_video_detailers_reads_a_wildcard_as_the_detailers_of_a_picture_do(harness, wildcard, concat_mode, prompt, loras):
+    call = harness.video(wildcard, concat_mode)
+
+    assert (call.prompt, call.loras) == (prompt, loras)
+
+
+def test_the_function_of_the_video_detailers_draws_the_options_with_the_seed_it_samples_with(harness):
+    calls = [harness.video(OPTIONS, seed=seed) for seed in (SEED, SEED, SEED + 1)]
+
+    assert [(call.prompt, call.seed) for call in calls] == [(harness.wildcards.process(OPTIONS, seed), seed) for seed in (SEED, SEED, SEED + 1)]
+    assert calls[0].prompt != calls[2].prompt
 
 
 def face_detector(segs):
