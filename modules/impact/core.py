@@ -294,6 +294,22 @@ def _finish_detail_image(image, w, h, detailer_hook, upscaled_images=None):
     return utils.tensor_resize(image, w, h).cpu()
 
 
+def apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive, seed):
+    if wildcard_opt is None or wildcard_opt.strip() == "":
+        return model, positive
+
+    processed = []
+    model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed, processed=processed)
+
+    if not any(processed[2]):  # the parts that were encoded, [''] when LoRA tags or comments were all there was
+        return model, positive
+
+    if wildcard_opt_concat_mode == "concat":
+        return model, nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]
+
+    return model, [wildcard_positive[0].copy()]
+
+
 def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max_size, bbox, seed, steps, cfg,
                    sampler_name,
                    scheduler, positive, negative, denoise, noise_mask, force_inpaint,
@@ -314,20 +330,7 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
         if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
             model = utils.apply_differential_diffusion(model)
 
-    if wildcard_opt is not None and wildcard_opt.strip() != "":
-        processed = []
-        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed, processed=processed)
-        has_text = any(processed[2])  # the parts that were encoded, [''] when LoRA tags or comments were all there was
-
-        if has_text and wildcard_opt_concat_mode == "concat":
-            positive = nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]
-        elif has_text:
-            positive = wildcard_positive
-            positive = [positive[0].copy()]
-            if 'pooled_output' in wildcard_positive[0][1]:
-                positive[0][1]['pooled_output'] = wildcard_positive[0][1]['pooled_output']
-            elif 'pooled_output' in positive[0][1]:
-                del positive[0][1]['pooled_output']
+    model, positive = apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive, seed)
 
     h = image.shape[1]
     w = image.shape[2]
@@ -474,13 +477,7 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
     if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
         model = utils.apply_differential_diffusion(model)
 
-    if wildcard_opt is not None and wildcard_opt != "":
-        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed)
-
-        if wildcard_opt_concat_mode == "concat":
-            positive = nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]
-        else:
-            positive = wildcard_positive
+    model, positive = apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive, seed)
 
     h = image_frames.shape[1]
     w = image_frames.shape[2]
