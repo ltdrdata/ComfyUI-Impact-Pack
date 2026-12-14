@@ -473,7 +473,7 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
         model = utils.apply_differential_diffusion(model)
 
     if wildcard_opt is not None and wildcard_opt != "":
-        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip)
+        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed)
 
         if wildcard_opt_concat_mode == "concat":
             positive = nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]

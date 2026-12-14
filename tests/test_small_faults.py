@@ -190,3 +190,24 @@ def test_a_block_weight_tag_gives_1_for_the_a_and_b_it_does_not_name(impact, val
 
     loaded.assert_called_once_with("model", "clip", "style.safetensors", 0.8, 0.6, False, 0, a, b, "", vector)
     assert (model, clip) == ("model with lora", "clip with lora")
+
+
+def test_the_animatediff_detailer_draws_its_wildcard_with_the_seed_it_samples_with(impact):
+    core = impact.core
+    captured = {}
+
+    def fake_process(wildcard_opt, model, clip, seed=None, **kwargs):
+        captured["seed"] = seed
+        return model, clip, [[object(), {}]]
+
+    impact.patch.setattr(core.wildcards, "process_with_loras", fake_process)
+    model = SimpleNamespace(model_options={})
+    image_frames = torch.zeros(1, 16, 16, 3)
+
+    with pytest.raises(AttributeError):
+        core.enhance_detail_for_animatediff(
+            image_frames, model, object(), object(), 4, 0, 512, [0, 0, 16, 16], 12345,
+            1, 1.0, "euler", "normal", [], [], 0.5, None,
+            wildcard_opt="detailed prompt")
+
+    assert captured["seed"] == 12345
