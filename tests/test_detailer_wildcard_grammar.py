@@ -391,7 +391,9 @@ def test_a_prompt_that_holds_only_lora_tags_or_comments_details_its_seg_with_the
     ("[ASC] [CONCAT]red[SEP]green[SEP]blue", "BAC", ("positive + red", "positive + green", "positive + blue")),
     ("[CONCAT]\n[ASC]\nred[SEP]green[SEP]blue", "BAC", ("positive + red", "positive + green", "positive + blue")),
     ("[CONCAT] [DSC-SIZE]red[SEP]green[SEP]blue", "BCA", ("positive + red", "positive + green", "positive + blue")),
+    ("\n[ASC]\n[CONCAT]\nred[SEP]green[SEP]blue", "BAC", ("positive + red", "positive + green", "positive + blue")),
     (" [LAB][face] smile [hand] nails", "ABC", ("smile", "nails", "smile")),
+    (" [LAB][CONCAT][face] smile [hand] nails", "ABC", ("positive + smile", "positive + nails", "positive + smile")),
     ("[LAB]\n[CONCAT]\n[face] smile\n[hand] nails", "ABC", ("positive + smile", "positive + nails", "positive + smile")),
     ("[CONCAT]\n[LAB]\n[face] smile\n[hand] nails", "ABC", ("positive + smile", "positive + nails", "positive + smile"))])
 def test_white_space_before_or_between_the_tags_at_the_beginning_does_not_hide_them(detailer, wildcard, order, prompts):
