@@ -112,18 +112,44 @@ def test_output_that_does_not_fit_the_latent_is_refused(runtime, state, comfy):
         control_outputs(given.positive, given.latent)
 
 
-def test_video_detailer_hands_the_mask_to_advanced_controlnet(runtime, monkeypatch, comfy):
-    seen = {}
+def advanced_controlnet_apply(seen, converted):
+    """Advanced-ControlNet's Apply node: with the method it had before 1.6.0, or converted to the V3 schema as in 1.6.0."""
+    from comfy_api.latest import io
 
-    class AdvancedControlNetApply:
+    class Before:
         def apply_controlnet(self, positive, negative, **kwargs):
             seen.update(kwargs)
             return positive, negative, None
 
-    monkeypatch.setitem(runtime.nodes.NODE_CLASS_MAPPINGS, "ACN_AdvancedControlNetApply", AdvancedControlNetApply)
+    class Converted:
+        @classmethod
+        def execute(cls, positive, negative, **kwargs):
+            seen.update(kwargs)
+            return io.NodeOutput(positive, negative, None)
+
+    return Converted if converted else Before
+
+
+@pytest.mark.parametrize("converted", [False, True], ids=["before-v3", "v3"])
+def test_video_detailer_hands_the_mask_to_advanced_controlnet(runtime, monkeypatch, comfy, converted):
+    seen = {}
+    monkeypatch.setitem(runtime.nodes.NODE_CLASS_MAPPINGS, "ACN_AdvancedControlNetApply", advanced_controlnet_apply(seen, converted))
     crop = FACE[0]
     wrapper = runtime.core.ControlNetAdvancedWrapper(controlnet(comfy), 1., 0., 1., None, original_size=(H, W), crop_region=crop,
                                                      control_image=picture(H, W), attn_mask=left_of(CROP_MIDDLE_X))
     plain = [[torch.zeros(1, 1, 8), {}]]
     wrapper.apply(plain, plain, picture(crop[3] - crop[1], crop[2] - crop[0]), use_acn=True)
     assert seen["mask_optional"].shape == (1, crop[3] - crop[1], crop[2] - crop[0]) and left_and_right_mean(seen["mask_optional"]) == (1., 0.)
+
+
+@pytest.mark.parametrize("converted", [False, True], ids=["before-v3", "v3"])
+def test_video_detailer_hands_a_controlnet_without_mask_to_advanced_controlnet(runtime, monkeypatch, comfy, converted):
+    seen = {}
+    monkeypatch.setitem(runtime.nodes.NODE_CLASS_MAPPINGS, "ACN_AdvancedControlNetApply", advanced_controlnet_apply(seen, converted))
+    crop = FACE[0]
+    cnet = controlnet(comfy)
+    wrapper = runtime.core.ControlNetWrapper(cnet, .5, None, original_size=(H, W), crop_region=crop, control_image=picture(H, W))
+    plain = [[torch.zeros(1, 1, 8), {}]]
+    wrapper.apply(plain, plain, picture(crop[3] - crop[1], crop[2] - crop[0]), use_acn=True)
+    assert seen["control_net"] is cnet and seen["strength"] == .5
+    assert seen["image"].shape == (1, crop[3] - crop[1], crop[2] - crop[0], 3)
