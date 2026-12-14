@@ -328,7 +328,7 @@ class DetailerForEach:
 
         wildcard_concat_mode = None
         if wildcard_opt is not None:
-            concat = re.match(r'(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\[CONCAT\]', wildcard_opt)
+            concat = re.match(r'\s*(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\s*\[CONCAT\]', wildcard_opt)
             if concat:
                 wildcard_concat_mode = 'concat'
                 wildcard_opt = (concat[1] or '') + wildcard_opt[concat.end():]
@@ -547,7 +547,7 @@ class DetailerForEachAutoRetry:
 
         wildcard_concat_mode = None
         if wildcard_opt is not None:
-            concat = re.match(r'(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\[CONCAT\]', wildcard_opt)
+            concat = re.match(r'\s*(\[(?:LAB|ASC-SIZE|DSC-SIZE|ASC|DSC|RND)\])?\s*\[CONCAT\]', wildcard_opt)
             if concat:
                 wildcard_concat_mode = 'concat'
                 wildcard_opt = (concat[1] or '') + wildcard_opt[concat.end():]

@@ -898,6 +898,8 @@ def split_string_with_sep(input_string):
 
 
 def process_wildcard_for_segs(wildcard):
+    wildcard = wildcard.lstrip()
+
     if wildcard.startswith('[LAB]'):
         raw_items = split_to_dict(wildcard)
 
