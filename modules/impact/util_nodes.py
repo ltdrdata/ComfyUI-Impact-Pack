@@ -738,15 +738,15 @@ class WildcardPromptFromString:
         if exclude_tags is None:
             exclude_tags = ""
 
-        restrict_to_tags = restrict_to_tags.split(", ")
-        exclude_tags = exclude_tags.split(", ")
+        restrict_to_tags = [tag.strip() for tag in restrict_to_tags.split(",")]
+        exclude_tags = [tag.strip() for tag in exclude_tags.split(",")]
 
         output = ["[LAB]"]
         labels = []
         for x in string.split(delimiter):
             label = str(len(labels) + 1)
             labels.append(label)
-            x = x.split(", ")
+            x = [tag.strip() for tag in x.split(",")]
             if restrict_to_tags != [""]:
                 x = [tag for tag in dict.fromkeys(x) if tag in restrict_to_tags]
             if exclude_tags != [""]:
