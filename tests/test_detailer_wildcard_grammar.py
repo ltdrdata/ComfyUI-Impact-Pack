@@ -594,17 +594,22 @@ def test_the_tags_that_pass_the_filters_keep_their_order_and_come_once(harness, 
     assert wildcard_prompt(harness, "hat, smile, hat, red lipstick, blurry, glasses, hat", **filters)[0] == f"[LAB]\n[1] {line}"
 
 
-@pytest.mark.parametrize("filters,line", [({"restrict_to_tags": "glasses,smile,hat"}, ""),
-                                          ({"restrict_to_tags": "glasses , smile , hat"}, " hat"),
-                                          ({"restrict_to_tags": "Glasses, SMILE, hat"}, " hat"),
-                                          ({"exclude_tags": "smile,blurry"}, " hat, smile, red lipstick, blurry, glasses"),
-                                          ({"exclude_tags": "smile,  blurry"}, " hat, red lipstick, blurry, glasses")])
-def test_a_filter_lists_its_tags_with_a_comma_and_one_space_between_them_in_the_case_of_the_tag(harness, filters, line):
-    assert wildcard_prompt(harness, "hat, smile, hat, red lipstick, blurry, glasses, hat", **filters)[0] == f"[LAB]\n[1]{line}"
+@pytest.mark.parametrize("filters,line", [({"restrict_to_tags": "glasses,smile,hat"}, "hat, smile, glasses"),
+                                          ({"restrict_to_tags": " glasses ,smile,  hat "}, "hat, smile, glasses"),
+                                          ({"exclude_tags": "smile,blurry"}, "hat, red lipstick, glasses"),
+                                          ({"exclude_tags": "smile ,  blurry "}, "hat, red lipstick, glasses"),
+                                          ({"restrict_to_tags": " ", "exclude_tags": "smile,blurry"}, "hat, red lipstick, glasses")])
+def test_a_filter_takes_its_tags_with_or_without_white_space_around_the_commas(harness, filters, line):
+    assert wildcard_prompt(harness, "hat, smile, hat, red lipstick, blurry, glasses, hat", **filters)[0] == f"[LAB]\n[1] {line}"
 
 
-def test_a_part_is_split_into_tags_at_a_comma_and_a_space_only(harness):
-    assert wildcard_prompt(harness, "hat,smile, glasses", exclude_tags="smile")[0] == "[LAB]\n[1] hat,smile, glasses"
+@pytest.mark.parametrize("string", ["hat,smile,glasses", " hat ,smile ,  glasses "])
+def test_the_tags_of_a_part_are_read_with_or_without_white_space_around_the_commas(harness, string):
+    assert wildcard_prompt(harness, string, exclude_tags="smile")[0] == "[LAB]\n[1] hat, glasses"
+
+
+def test_a_filter_compares_a_tag_in_the_case_it_is_written_in(harness):
+    assert wildcard_prompt(harness, "hat, smile, glasses", restrict_to_tags="Glasses, SMILE, hat")[0] == "[LAB]\n[1] hat"
 
 
 def test_a_part_whose_tags_are_all_filtered_out_keeps_its_label(harness):
