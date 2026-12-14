@@ -1,7 +1,3 @@
-"""The wildcard text of the Detailers: which SEG gets which prompt, with which seed, added to the positive or in its place.
-
-The CLIP, the VAE, the sampler and the LoRA loader are stand-ins. The rest is the code of the nodes.
-"""
 import os
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -11,10 +7,10 @@ import pytest
 import torch
 
 SEED = 100
-# The order of the list, of the left edges and of the areas all differ.
 SEGS = {"A": ((64, 8, 80, 24), "face"), "B": ((8, 40, 40, 72), "hand"), "C": ((96, 8, 120, 32), "face")}
 ORDER = {"ASC": "BAC", "DSC": "CAB", "ASC-SIZE": "ACB", "DSC-SIZE": "BCA"}
 OPTIONS = "{alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel}"
+PAINT_LEVELS = 32
 
 
 def each(segs, *values):
@@ -43,9 +39,8 @@ def harness():
             return [[torch.full((1, 77, 768), float(len(texts) - 1)), {}]]
 
         def encode_pixels(pixels):
-            # Each SEG is painted with a level of its own, so its crop says which SEG it is.
-            level = round(float(pixels.mean()) * 32) - 1
-            return torch.full((len(pixels), 4, pixels.shape[1] // 8, pixels.shape[2] // 8), float(level))
+            seg_index = round(float(pixels.mean()) * PAINT_LEVELS) - 1
+            return torch.full((len(pixels), 4, pixels.shape[1] // 8, pixels.shape[2] // 8), float(seg_index))
 
         def ksampler_wrapper(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent, *args, **kwargs):
             prompt = " + ".join(texts[int(part)] for cond, _ in positive for part in cond[0, ::77, 0])
@@ -77,7 +72,7 @@ def harness():
             items = []
             for name, ((left, top, right, bottom), label) in segs.items():
                 names.append(name)
-                image[:, top:bottom, left:right] = len(names) / 32
+                image[:, top:bottom, left:right] = len(names) / PAINT_LEVELS
                 mask = np.zeros((bottom - top, right - left), np.float32) if name in empty else np.ones((bottom - top, right - left), np.float32)
                 items.append(core.SEG(None, mask, 1.0, (left, top, right, bottom), (left, top, right, bottom), label))
             given = SimpleNamespace(image=image, segs=((128, 128), items), model=SimpleNamespace(model_options={}, loras=[]), clip=clip, vae=vae,
@@ -91,7 +86,7 @@ def harness():
         def video(wildcard, concat_mode=None, seed=SEED):
             del texts[1:], sampled[:]
             names[:] = ["frames"]
-            core.enhance_detail_for_animatediff(np.full((2, 32, 32, 3), 1 / 32, np.float32), SimpleNamespace(model_options={}, loras=[]), clip, vae,
+            core.enhance_detail_for_animatediff(np.full((2, 32, 32, 3), 1 / PAINT_LEVELS, np.float32), SimpleNamespace(model_options={}, loras=[]), clip, vae,
                                                 64, True, 64, (0, 0, 32, 32), seed, 4, 6.0, "euler", "normal", [[torch.zeros(1, 77, 768), {}]], [], 0.5,
                                                 np.ones((32, 32), np.float32), wildcard_opt=wildcard, wildcard_opt_concat_mode=concat_mode)
             return sampled[0]
@@ -508,7 +503,6 @@ def test_a_retry_draws_the_options_again_with_its_seed(retried, harness):
     assert result.prompts == [(seg, harness.wildcards.process(OPTIONS, seed)) for seg, seed in result.seeds]
 
 
-# No node hands a wildcard to the function of the video Detailers, so these call it.
 DETAIL = [("detail.safetensors", 0.8, 0.8)]
 
 

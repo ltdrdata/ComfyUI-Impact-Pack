@@ -300,8 +300,9 @@ def apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive
 
     processed = []
     model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed, processed=processed)
+    _, _, encoded_parts = processed
 
-    if not any(processed[2]):  # the parts that were encoded, [''] when LoRA tags or comments were all there was
+    if not any(encoded_parts):
         return model, positive
 
     if wildcard_opt_concat_mode == "concat":
