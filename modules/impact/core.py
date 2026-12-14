@@ -315,11 +315,13 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
             model = utils.apply_differential_diffusion(model)
 
     if wildcard_opt is not None and wildcard_opt.strip() != "":
-        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed)
+        processed = []
+        model, _, wildcard_positive = wildcards.process_with_loras(wildcard_opt, model, clip, seed=seed, processed=processed)
+        has_text = any(processed[2])  # the parts that were encoded, [''] when LoRA tags or comments were all there was
 
-        if wildcard_opt_concat_mode == "concat":
+        if has_text and wildcard_opt_concat_mode == "concat":
             positive = nodes.ConditioningConcat().concat(positive, wildcard_positive)[0]
-        else:
+        elif has_text:
             positive = wildcard_positive
             positive = [positive[0].copy()]
             if 'pooled_output' in wildcard_positive[0][1]:
