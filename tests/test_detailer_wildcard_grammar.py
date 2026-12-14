@@ -400,7 +400,82 @@ def test_white_space_before_or_between_the_tags_at_the_beginning_does_not_hide_t
     assert detailer(wildcard).prompts == each(order, *prompts)
 
 
-def test_a_retry_samples_the_seg_again_with_the_same_prompt_and_the_next_seed(harness):
+@pytest.mark.parametrize("wildcard", ["[asc]red[SEP]green", "[Asc]red[SEP]green", "[concat]sun glasses", "[lab][face] smile"])
+def test_a_tag_in_lower_case_is_part_of_the_prompt(detailer, wildcard):
+    assert detailer(wildcard).prompts == each("ABC", wildcard, wildcard, wildcard)
+
+
+@pytest.mark.parametrize("wildcard,prompts", [("[ASC]red[sep]green[sep]blue", ("red[sep]green[sep]blue",) * 3),
+                                              ("[ASC]red[SEP][skip][SEP]blue", ("red", "[skip]", "blue")),
+                                              ("[ASC]red[SEP][stop][SEP]blue", ("red", "[stop]", "blue"))])
+def test_sep_skip_and_stop_in_lower_case_are_part_of_the_prompt(detailer, wildcard, prompts):
+    result = detailer(wildcard)
+
+    assert result.prompts == each("BAC", *prompts)
+    assert result.untouched == []
+
+
+@pytest.mark.parametrize("wildcard,prompts", [("[LAB][all] photo [face] smile", ("smile", "positive", "smile")),
+                                              ("[LAB][FACE] smile [Hand] nails", ("positive", "positive", "positive"))])
+def test_a_label_and_all_are_read_in_the_case_they_are_written_in(detailer, wildcard, prompts):
+    assert detailer(wildcard).prompts == each("ABC", *prompts)
+
+
+def test_sep_with_a_word_that_is_neither_a_number_nor_r_separates_as_sep_does(detailer):
+    result = detailer("[ASC]red[SEP:r]green[SEP:abc]blue")
+
+    assert result.prompts == each("BAC", "red", "green", "blue")
+    assert result.seeds == each("BAC", SEED, SEED + 1, SEED + 2)
+
+
+@pytest.mark.parametrize("wildcard", ["red[SEP: 5]green", "red[SEP:-5]green", "red[SEP:]green", "red[ SEP]green"])
+def test_sep_written_in_another_way_is_part_of_the_prompt(detailer, wildcard):
+    assert detailer("[ASC]" + wildcard).prompts == each("BAC", wildcard, wildcard, wildcard)
+
+
+@pytest.mark.parametrize("wildcard,order,prompts", [("sun glasses [CONCAT]", "ABC", ("sun glasses [CONCAT]",) * 3),
+                                                    ("[CONCAT][CONCAT]red", "ABC", ("positive + [CONCAT]red",) * 3),
+                                                    ("[ASC]red[SEP][CONCAT]green[SEP]blue", "BAC", ("red", "[CONCAT]green", "blue")),
+                                                    ("[LAB][face] smile [CONCAT]", "ABC", ("smile", "positive", "smile"))])
+def test_concat_past_the_tags_at_the_beginning_does_not_add_to_the_positive(detailer, wildcard, order, prompts):
+    assert detailer(wildcard).prompts == each(order, *prompts)
+
+
+@pytest.mark.parametrize("wildcard,prompts", [("[ASC][DSC]red[SEP]green[SEP]blue", ("[DSC]red", "green", "blue")),
+                                              ("[ASC][LAB][face] smile", ("[LAB][face] smile",) * 3)])
+def test_a_second_order_tag_or_lab_after_an_order_tag_is_part_of_the_first_prompt(detailer, wildcard, prompts):
+    assert detailer(wildcard).prompts == each("BAC", *prompts)
+
+
+@pytest.mark.parametrize("wildcard,prompts", [("[ASC]red[SEP][SKIP] text[SEP]blue", ("red", "[SKIP] text", "blue")),
+                                              ("[ASC]red[SEP]text [STOP][SEP]blue", ("red", "text [STOP]", "blue")),
+                                              ("[ASC]red[SEP][SKIP][SKIP][SEP]blue", ("red", "[SKIP][SKIP]", "blue"))])
+def test_skip_or_stop_with_more_in_its_prompt_is_part_of_the_prompt(detailer, wildcard, prompts):
+    result = detailer(wildcard)
+
+    assert result.prompts == each("BAC", *prompts)
+    assert result.untouched == []
+
+
+@pytest.mark.parametrize("wildcard,prompts", [("[LAB][face] [SKIP] [hand] nails", ("positive", "nails", "positive")),
+                                              ("[LAB][face] [STOP] [hand] nails", ("positive", "nails", "positive")),
+                                              ("[LAB][ALL] photo [face] [SKIP]", ("photo", "photo", "photo")),
+                                              ("[LAB][SKIP]", ("positive", "positive", "positive"))])
+def test_within_lab_skip_and_stop_are_labels_and_leave_no_seg_as_it_is(detailer, wildcard, prompts):
+    result = detailer(wildcard)
+
+    assert result.prompts == each("ABC", *prompts)
+    assert result.untouched == []
+
+
+def test_within_lab_a_seg_with_the_label_skip_gets_the_prompt_of_that_label(detailer):
+    segs = dict(SEGS, C=(SEGS["C"][0], "SKIP"))
+
+    assert detailer("[LAB][face] smile [SKIP] scar", segs=segs).prompts == each("ABC", "smile", "positive", "scar")
+
+
+@pytest.fixture
+def retried(harness):
     class RetryOnce(harness.hooks.DetailerHook):
         calls = 0
 
@@ -408,10 +483,21 @@ def test_a_retry_samples_the_seg_again_with_the_same_prompt_and_the_next_seed(ha
             self.calls += 1
             return self.calls % 2 == 1
 
-    result = harness.detail("[ASC]red[SEP]green[SEP]blue", harness.do_detail("DetailerForEachAutoRetry"), detailer_hook=RetryOnce(), max_retries=3)
+    return lambda wildcard: harness.detail(wildcard, harness.do_detail("DetailerForEachAutoRetry"), detailer_hook=RetryOnce(), max_retries=3)
+
+
+def test_a_retry_samples_the_seg_again_with_the_same_prompt_and_the_next_seed(retried):
+    result = retried("[ASC]red[SEP]green[SEP]blue")
 
     assert result.prompts == each("BBAACC", "red", "red", "green", "green", "blue", "blue")
     assert result.seeds == each("BBAACC", SEED, SEED + 1, SEED + 1, SEED + 2, SEED + 2, SEED + 3)
+
+
+def test_a_retry_draws_the_options_again_with_its_seed(retried, harness):
+    result = retried(OPTIONS)
+
+    assert result.seeds == each("AABBCC", SEED, SEED + 1, SEED + 1, SEED + 2, SEED + 2, SEED + 3)
+    assert result.prompts == [(seg, harness.wildcards.process(OPTIONS, seed)) for seg, seed in result.seeds]
 
 
 def face_detector(segs):
@@ -474,6 +560,19 @@ def test_wildcard_prompt_from_string_reads_inputs_that_are_not_linked_as_empty(h
                                           ({"restrict_to_tags": "glasses, smile, hat, red lipstick", "exclude_tags": "smile"}, "hat, red lipstick, glasses")])
 def test_the_tags_that_pass_the_filters_keep_their_order_and_come_once(harness, filters, line):
     assert wildcard_prompt(harness, "hat, smile, hat, red lipstick, blurry, glasses, hat", **filters)[0] == f"[LAB]\n[1] {line}"
+
+
+@pytest.mark.parametrize("filters,line", [({"restrict_to_tags": "glasses,smile,hat"}, ""),
+                                          ({"restrict_to_tags": "glasses , smile , hat"}, " hat"),
+                                          ({"restrict_to_tags": "Glasses, SMILE, hat"}, " hat"),
+                                          ({"exclude_tags": "smile,blurry"}, " hat, smile, red lipstick, blurry, glasses"),
+                                          ({"exclude_tags": "smile,  blurry"}, " hat, red lipstick, blurry, glasses")])
+def test_a_filter_lists_its_tags_with_a_comma_and_one_space_between_them_in_the_case_of_the_tag(harness, filters, line):
+    assert wildcard_prompt(harness, "hat, smile, hat, red lipstick, blurry, glasses, hat", **filters)[0] == f"[LAB]\n[1]{line}"
+
+
+def test_a_part_is_split_into_tags_at_a_comma_and_a_space_only(harness):
+    assert wildcard_prompt(harness, "hat,smile, glasses", exclude_tags="smile")[0] == "[LAB]\n[1] hat,smile, glasses"
 
 
 def test_a_part_whose_tags_are_all_filtered_out_keeps_its_label(harness):
