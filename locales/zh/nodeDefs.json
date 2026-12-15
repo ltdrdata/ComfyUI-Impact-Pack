@@ -98,7 +98,7 @@
             },
             "sam_mask_hint_use_negative": {
                 "name": "在SAM遮罩提示中使用排除提示",
-                "tooltip": "[实验性功能] 一个较旧的实验性功能，使用 SAM 检测时按如下方式应用负向提示：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 以固定间隔对 SEGS 区域之外的图像区域进行采样"
+                "tooltip": "[实验性功能] 一个较旧的实验性功能，使用 SAM 检测时按如下方式应用负向提示：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 图像四分之一和四分之三位置上位于 SEGS 区域之外的点，最多 4 个"
             },
             "drop_size": {
                 "name": "最小检测尺寸",
@@ -257,7 +257,7 @@
             },
             "sam_mask_hint_use_negative": {
                 "name": "在SAM遮罩提示中使用排除提示",
-                "tooltip": "[实验性功能] 一个较旧的实验性功能，使用 SAM 检测时按如下方式应用负向提示：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 以固定间隔对 SEGS 区域之外的图像区域进行采样"
+                "tooltip": "[实验性功能] 一个较旧的实验性功能，使用 SAM 检测时按如下方式应用负向提示：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 图像四分之一和四分之三位置上位于 SEGS 区域之外的点，最多 4 个"
             },
             "drop_size": {
                 "name": "最小检测尺寸",
@@ -1432,7 +1432,7 @@
             },
             "mask_hint_use_negative": {
                 "name": "使用负面遮罩提示",
-                "tooltip": "使用 SAM（Segment Anything）检测时，负向提示按如下方式应用：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 以固定间隔对 SEGS 区域之外的图像区域进行采样"
+                "tooltip": "使用 SAM（Segment Anything）检测时，负向提示按如下方式应用：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 图像四分之一和四分之三位置上位于 SEGS 区域之外的点，最多 4 个"
             }
         },
         "outputs": {
@@ -1478,7 +1478,7 @@
             },
             "mask_hint_use_negative": {
                 "name": "使用负面遮罩提示",
-                "tooltip": "使用 SAM（Segment Anything）检测时，负向提示按如下方式应用：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 以固定间隔对 SEGS 区域之外的图像区域进行采样"
+                "tooltip": "使用 SAM（Segment Anything）检测时，负向提示按如下方式应用：\nSmall: 当 SEGS 的尺寸小于 10 像素时\nOutter: 图像四分之一和四分之三位置上位于 SEGS 区域之外的点，最多 4 个"
             }
         },
         "outputs": {

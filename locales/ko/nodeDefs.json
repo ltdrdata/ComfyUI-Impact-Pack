@@ -89,7 +89,7 @@
             },
             "sam_mask_hint_use_negative": {
                 "name": "sam 마스크 힌트에 제외 힌트 사용",
-                "tooltip": "[실험기능] 오래된 실험 기능으로, sam 감지 시 제외 힌트를 다음과 같이 적용합니다.\nSmall: SEGS의 크기가 10픽셀보다 작을 때\nOutter: SEGS 영역 바깥의 이미지 영역을 일정 간격으로 샘플링"
+                "tooltip": "[실험기능] 오래된 실험 기능으로, sam 감지 시 제외 힌트를 다음과 같이 적용합니다.\nSmall: SEGS의 크기가 10픽셀보다 작을 때\nOutter: SEGS 영역 바깥에 있는, 그림의 1/4·3/4 지점 최대 4개"
             },
             "drop_size": {
                 "name": "감지 최소 크기",
@@ -245,7 +245,7 @@
             },
             "sam_mask_hint_use_negative": {
                 "name": "sam 마스크 힌트에 제외 힌트 사용",
-                "tooltip": "[실험기능] 오래된 실험 기능으로, sam 감지 시 제외 힌트를 다음과 같이 적용합니다.\nSmall: SEGS의 크기가 10픽셀보다 작을 때\nOutter: SEGS 영역 바깥의 이미지 영역을 일정 간격으로 샘플링"
+                "tooltip": "[실험기능] 오래된 실험 기능으로, sam 감지 시 제외 힌트를 다음과 같이 적용합니다.\nSmall: SEGS의 크기가 10픽셀보다 작을 때\nOutter: SEGS 영역 바깥에 있는, 그림의 1/4·3/4 지점 최대 4개"
             },
             "drop_size": {
                 "name": "감지 최소 크기",
@@ -1325,7 +1325,7 @@
             },
             "mask_hint_use_negative": {
                 "name": "제외 힌트 사용",
-                "tooltip": "SAM(Segment Anything)이 마스크에서 빼야 할 곳을 알려 주는 제외 힌트를 추가합니다.\nFalse: 제외 힌트를 쓰지 않습니다.\nSmall: mask-points에서는 너비가 10픽셀보다 좁은 SEG가 제외 점이 됩니다. mask-area에서는 SEGS 마스크 값이 0인 점들이 제외 점이 됩니다.\nOutter: SEG 영역 바깥에서 일정 간격으로 샘플링한 점들입니다. mask-points에서는 쓰이지 않습니다."
+                "tooltip": "SAM(Segment Anything)이 마스크에서 빼야 할 곳을 알려 주는 제외 힌트를 추가합니다.\nFalse: 제외 힌트를 쓰지 않습니다.\nSmall: mask-points에서는 너비가 10픽셀보다 좁은 SEG가 제외 점이 됩니다. mask-area에서는 SEGS 마스크 값이 0인 점들이 제외 점이 됩니다.\nOutter: SEG 영역 바깥에 있는, 그림의 1/4·3/4 지점 최대 4개입니다. mask-points에서는 쓰이지 않습니다."
             }
         },
         "outputs": {}
@@ -1368,7 +1368,7 @@
             },
             "mask_hint_use_negative": {
                 "name": "제외 힌트 사용",
-                "tooltip": "SAM(Segment Anything)이 마스크에서 빼야 할 곳을 알려 주는 제외 힌트를 추가합니다.\nFalse: 제외 힌트를 쓰지 않습니다.\nSmall: mask-points에서는 너비가 10픽셀보다 좁은 SEG가 제외 점이 됩니다. mask-area에서는 SEGS 마스크 값이 0인 점들이 제외 점이 됩니다.\nOutter: SEG 영역 바깥에서 일정 간격으로 샘플링한 점들입니다. mask-points에서는 쓰이지 않습니다."
+                "tooltip": "SAM(Segment Anything)이 마스크에서 빼야 할 곳을 알려 주는 제외 힌트를 추가합니다.\nFalse: 제외 힌트를 쓰지 않습니다.\nSmall: mask-points에서는 너비가 10픽셀보다 좁은 SEG가 제외 점이 됩니다. mask-area에서는 SEGS 마스크 값이 0인 점들이 제외 점이 됩니다.\nOutter: SEG 영역 바깥에 있는, 그림의 1/4·3/4 지점 최대 4개입니다. mask-points에서는 쓰이지 않습니다."
             }
         },
         "outputs": {
