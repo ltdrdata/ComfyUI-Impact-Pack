@@ -190,18 +190,17 @@ def sample_with_custom_noise(model, add_noise, noise_seed, cfg, positive, negati
     return out, out_denoised
 
 
+def sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, scheduler_func):
+    if scheduler_func is not None:
+        return scheduler_func(model, sampler_name, steps)
+    return calculate_sigmas(model, sampler_name if sampler_opt is None else "", scheduler, steps)
+
+
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
                      latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
                      span_part=None):
 
-    if scheduler_func is not None:
-        total_sigmas = scheduler_func(model, sampler_name, steps)
-    else:
-        if sampler_opt is None:
-            total_sigmas = calculate_sigmas(model, sampler_name, scheduler, steps)
-        else:
-            total_sigmas = calculate_sigmas(model, "", scheduler, steps)
-
+    total_sigmas = sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, scheduler_func)
     sigmas = total_sigmas
 
     if end_at_step is not None and end_at_step < (len(total_sigmas) - 1):
@@ -309,6 +308,10 @@ class KSamplerAdvancedWrapper:
 
     def adds_noise_in_each_step(self):
         return self.draws_noise_in_each_call() or (self.sampler_opt is None and self.params[2] in WHOLE_SCHEDULE_NOISE_SAMPLERS)
+
+    def sigma_at(self, steps, step):
+        model, _, sampler_name, scheduler, _, _, sigma_factor = self.params
+        return sigmas_of_the_schedule(model, sampler_name, scheduler, steps, self.sampler_opt, self.scheduler_func)[step] * sigma_factor
 
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, hook=None,
                         recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None):

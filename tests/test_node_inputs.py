@@ -201,6 +201,9 @@ class StepSampler:
     def adds_noise_in_each_step(self):
         return self.draws
 
+    def sigma_at(self, steps, step):
+        return 1.0
+
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, **kwargs):
         if start_at_step >= steps:
             return latent_image
@@ -322,7 +325,8 @@ def ideal_sampler(pack):
     model.diffusion_model = ExactDenoiserOfUnitGaussianLatents(model.model_sampling.sigma)
     model = comfy.model_patcher.ModelPatcher(model, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
     cond = [[torch.zeros(1, 1, 8), {}]]
-    return lambda sampler_name="euler", scheduler="normal": pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, sampler_name, scheduler, cond, cond)
+    return lambda sampler_name="euler", scheduler="normal", sigma_factor=1.0: pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, sampler_name, scheduler, cond, cond,
+                                                                                                                         sigma_factor=sigma_factor)
 
 
 @pytest.mark.parametrize("restore_latent", [True, False], ids=["restore_latent", "without restore_latent"])
@@ -371,6 +375,53 @@ def spread_of_the_region_and_of_the_rest(pack, monkeypatch, base, region, additi
 @pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
 def test_an_sde_base_sampler_leaves_none_of_its_noise_in_the_region(pack, monkeypatch, ideal_sampler, sampler_name):
     region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler(sampler_name), ideal_sampler(), "DISABLE")
+
+    assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+@pytest.mark.parametrize("sampler_name", ["euler", "dpmpp_2m"])
+@pytest.mark.parametrize("sigma_factor", [2.0, 4.5])
+def test_a_region_with_a_sigma_factor_above_one_is_denoised_to_a_picture(pack, monkeypatch, ideal_sampler, sampler_name, sigma_factor):
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler(), ideal_sampler(sampler_name, sigma_factor=sigma_factor), "DISABLE", denoise=0.5)
+
+    assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+@pytest.mark.parametrize("base_scheduler,region_scheduler", [("normal", "karras"), ("sgm_uniform", "karras"), ("karras", "beta")])
+def test_a_region_whose_scheduler_starts_above_the_base_noise_is_denoised_as_if_the_base_shared_its_scheduler(pack, monkeypatch, ideal_sampler, base_scheduler, region_scheduler):
+    same, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler("euler", region_scheduler), ideal_sampler("euler", region_scheduler), "DISABLE")
+
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler("euler", base_scheduler), ideal_sampler("euler", region_scheduler), "DISABLE")
+
+    assert region == pytest.approx(same, abs=0.03)
+
+
+class ExactDenoiserOfUnitGaussianLatentsOfAFlowModel(torch.nn.Module):
+    dtype = torch.float32
+
+    def forward(self, x, timesteps, **kwargs):
+        sigma = (timesteps / 1000).reshape(-1, 1, 1, 1)
+        picture = x * (1 - sigma) / ((1 - sigma) ** 2 + sigma ** 2)
+        return (x - picture) / sigma
+
+
+def test_a_region_of_a_flow_model_with_a_sigma_factor_above_one_is_denoised_to_a_picture(pack, monkeypatch):
+    import comfy.latent_formats
+    import comfy.model_base
+    import comfy.model_patcher
+    import comfy.supported_models_base
+    config = comfy.supported_models_base.BASE({"disable_unet_model_creation": True})
+    config.latent_format = comfy.latent_formats.SD15()
+    config.sampling_settings = {"shift": 3.0}
+    model = comfy.model_base.BaseModel(config, model_type=comfy.model_base.ModelType.FLOW)
+    model.diffusion_model = ExactDenoiserOfUnitGaussianLatentsOfAFlowModel()
+    model = comfy.model_patcher.ModelPatcher(model, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
+    cond = [[torch.zeros(1, 1, 8), {}]]
+
+    def sampler(sigma_factor):
+        return pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, "euler", "simple", cond, cond, sigma_factor=sigma_factor)
+
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, sampler(1.0), sampler(1.3), "DISABLE", denoise=0.4)
 
     assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
 

@@ -137,6 +137,9 @@ class Fill:
     def adds_noise_in_each_step(self):
         return False
 
+    def sigma_at(self, steps, step):
+        return 1.0
+
 
 @pytest.fixture
 def region(runtime, monkeypatch):
