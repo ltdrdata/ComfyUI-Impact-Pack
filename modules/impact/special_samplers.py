@@ -288,7 +288,7 @@ def seed_of_step(sampler, seed, step):
 
 
 def take_back_outside_of_mask(sampler, before, after, mask):
-    if not sampler.draws_noise_in_each_call():
+    if not sampler.adds_noise_in_each_step():
         return after
 
     inside = comfy.utils.reshape_mask(mask, after['samples'].shape) > 0

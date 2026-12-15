@@ -191,7 +191,8 @@ def sample_with_custom_noise(model, add_noise, noise_seed, cfg, positive, negati
 
 
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
-                     latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None):
+                     latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
+                     span_part=None):
 
     if scheduler_func is not None:
         total_sigmas = scheduler_func(model, sampler_name, steps)
@@ -210,7 +211,17 @@ def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler
 
     if start_at_step is not None:
         if start_at_step < (len(sigmas) - 1):
-            sigmas = sigmas[start_at_step:] * sigma_ratio
+            sigmas = sigmas[start_at_step:]
+            if span_part is not None:
+                part_start, part_end = sigmas.new_tensor(span_part)
+                if sigmas[-1] == 0:
+                    # The torchsde BrownianTree of get_noise_sampler starts at the smallest positive sigma and raises RecursionError for noise reaching below it.
+                    if part_start > 0:
+                        return latent_image
+                else:
+                    position = (sigmas - sigmas[0]) / (sigmas[-1] - sigmas[0])
+                    sigmas = torch.lerp(sigmas[0], sigmas[-1], torch.lerp(part_start, part_end, position))
+            sigmas = sigmas * sigma_ratio
         else:
             if latent_image is not None:
                 return latent_image
@@ -296,6 +307,9 @@ class KSamplerAdvancedWrapper:
             return False
         return 'noise_sampler' in inspect.signature(sampler_function).parameters
 
+    def adds_noise_in_each_step(self):
+        return self.draws_noise_in_each_call() or (self.sampler_opt is None and self.params[2] in WHOLE_SCHEDULE_NOISE_SAMPLERS)
+
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, hook=None,
                         recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None):
 
@@ -316,12 +330,15 @@ class KSamplerAdvancedWrapper:
             base_image = None
             sigma_ratio = 1.0
 
+        divide_the_step = base_image is not None and recovery_mode == "ratio between" and self.sampler_opt is None and sampler_name in WHOLE_SCHEDULE_NOISE_SAMPLERS
+
         try:
             if sigma_ratio > 0:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler,
                                                 positive, negative, latent_image, start_at_step, end_at_step,
-                                                return_with_leftover_noise, sigma_ratio=sigma_ratio * sigma_factor,
-                                                sampler_opt=self.sampler_opt, noise=noise, scheduler_func=self.scheduler_func)
+                                                return_with_leftover_noise, sigma_ratio=(1.0 if divide_the_step else sigma_ratio) * sigma_factor,
+                                                sampler_opt=self.sampler_opt, noise=noise, scheduler_func=self.scheduler_func,
+                                                span_part=(0.0, sigma_ratio) if divide_the_step else None)
         except ValueError as e:
             if str(e) == 'sigma_min and sigma_max must not be 0':
                 logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")
@@ -343,7 +360,8 @@ class KSamplerAdvancedWrapper:
             try:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, recovery_sampler, scheduler,
                                                 positive, negative, latent_image, start_at_step-compensate, end_at_step, return_with_leftover_noise,
-                                                sigma_ratio=recovery_sigma_ratio * sigma_factor, sampler_opt=self.sampler_opt, scheduler_func=self.scheduler_func)
+                                                sigma_ratio=(1.0 if divide_the_step else recovery_sigma_ratio) * sigma_factor, sampler_opt=self.sampler_opt,
+                                                scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
             except ValueError as e:
                 if str(e) == 'sigma_min and sigma_max must not be 0':
                     logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")

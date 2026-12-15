@@ -134,6 +134,9 @@ class Fill:
     def draws_noise_in_each_call(self):
         return False
 
+    def adds_noise_in_each_step(self):
+        return False
+
 
 @pytest.fixture
 def region(runtime, monkeypatch):
