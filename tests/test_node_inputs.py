@@ -353,7 +353,7 @@ SDE_SAMPLERS = ["dpmpp_sde", "dpmpp_2m_sde", "dpmpp_3m_sde"]
 SPREAD_OF_A_DENOISED_LATENT = 1.0
 
 
-def spread_of_the_region_and_of_the_rest(pack, monkeypatch, base, region, additional_mode):
+def spread_of_the_region_and_of_the_rest(pack, monkeypatch, base, region, additional_mode, base_only_steps=2, denoise=1.0):
     import comfy.latent_formats
     monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
     from comfy_extras.nodes_mask import LatentCompositeMasked
@@ -361,8 +361,8 @@ def spread_of_the_region_and_of_the_rest(pack, monkeypatch, base, region, additi
     mask = torch.zeros(256, 256)
     mask[:, :128] = 1.0
 
-    result, = pack.special_samplers.RegionalSampler.doit(1, 0, "ignore", 20, 2, 1.0, {"samples": torch.zeros(1, 4, 32, 32)}, base, [pack.core.REGIONAL_PROMPT(mask, region)],
-                                                          0, True, additional_mode, "AUTO", 0.3)
+    result, = pack.special_samplers.RegionalSampler.doit(1, 0, "ignore", 20, base_only_steps, denoise, {"samples": torch.zeros(1, 4, 32, 32)}, base,
+                                                          [pack.core.REGIONAL_PROMPT(mask, region)], 0, True, additional_mode, "AUTO", 0.3)
 
     latent = result["samples"] * comfy.latent_formats.SD15().scale_factor
     return latent[..., :16].std().item(), latent[..., 16:].std().item()
@@ -386,3 +386,33 @@ def test_ratio_between_denoises_the_area_of_an_sde_sampler_as_far_as_the_sampler
 
     assert alone - 0.05 < region < SPREAD_OF_A_DENOISED_LATENT + 0.2
     assert alone - 0.05 < rest < SPREAD_OF_A_DENOISED_LATENT + 0.2
+
+
+@pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
+def test_ratio_between_adds_the_noise_of_an_sde_sampler_once_with_base_only_steps_0(pack, monkeypatch, ideal_sampler, sampler_name):
+    sde, euler = ideal_sampler(sampler_name), ideal_sampler()
+    alone, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, euler, sde, "DISABLE", base_only_steps=0, denoise=0.7)
+    _, alone_as_the_base = spread_of_the_region_and_of_the_rest(pack, monkeypatch, sde, euler, "DISABLE", base_only_steps=0, denoise=0.7)
+
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, euler, sde, "ratio between", base_only_steps=0, denoise=0.7)
+    _, rest = spread_of_the_region_and_of_the_rest(pack, monkeypatch, sde, euler, "ratio between", base_only_steps=0, denoise=0.7)
+
+    assert region == pytest.approx(alone, abs=0.05)
+    assert rest == pytest.approx(alone_as_the_base, abs=0.05)
+
+
+def test_the_regional_sampler_advanced_with_ratio_between_and_an_sde_base_sampler_denoises_each_area_as_far_as_with_disable(pack, monkeypatch, ideal_sampler):
+    import comfy.latent_formats
+    monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
+    from comfy_extras.nodes_mask import LatentCompositeMasked
+    monkeypatch.setitem(pack.core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
+    mask = torch.zeros(256, 256)
+    mask[:, :128] = 1.0
+
+    def spread(additional_mode):
+        result, = pack.special_samplers.RegionalSamplerAdvanced.doit(True, 1, 20, 6, 20, 0, True, False, {"samples": torch.zeros(1, 4, 32, 32)}, ideal_sampler("dpmpp_sde"),
+                                                                      [pack.core.REGIONAL_PROMPT(mask, ideal_sampler())], additional_mode, "AUTO", 0.3, unique_id=None)
+        latent = result["samples"] * comfy.latent_formats.SD15().scale_factor
+        return latent[..., :16].std().item(), latent[..., 16:].std().item()
+
+    assert spread("ratio between") == pytest.approx(spread("DISABLE"), abs=0.05)

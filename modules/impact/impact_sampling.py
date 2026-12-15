@@ -331,6 +331,8 @@ class KSamplerAdvancedWrapper:
             sigma_ratio = 1.0
 
         divide_the_step = base_image is not None and recovery_mode == "ratio between" and self.sampler_opt is None and sampler_name in WHOLE_SCHEDULE_NOISE_SAMPLERS
+        if divide_the_step and add_noise and noise is None:
+            noise = Noise_RandomNoise(seed).generate_noise(latent_image)
 
         try:
             if sigma_ratio > 0:
@@ -357,11 +359,13 @@ class KSamplerAdvancedWrapper:
 
             latent_image = composite_masked(base_image, latent_image, noise_mask)
 
+            noise_outside_the_mask = noise * (1 - comfy.utils.reshape_mask(noise_mask, noise.shape)) if divide_the_step and add_noise else None
+
             try:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, recovery_sampler, scheduler,
                                                 positive, negative, latent_image, start_at_step-compensate, end_at_step, return_with_leftover_noise,
                                                 sigma_ratio=(1.0 if divide_the_step else recovery_sigma_ratio) * sigma_factor, sampler_opt=self.sampler_opt,
-                                                scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
+                                                noise=noise_outside_the_mask, scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
             except ValueError as e:
                 if str(e) == 'sigma_min and sigma_max must not be 0':
                     logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")
