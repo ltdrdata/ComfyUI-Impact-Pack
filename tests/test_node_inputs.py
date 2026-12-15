@@ -198,6 +198,9 @@ class StepSampler:
     def draws_noise_in_each_call(self):
         return self.draws
 
+    def adds_noise_in_each_step(self):
+        return self.draws
+
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, **kwargs):
         if start_at_step >= steps:
             return latent_image
@@ -319,7 +322,7 @@ def ideal_sampler(pack):
     model.diffusion_model = ExactDenoiserOfUnitGaussianLatents(model.model_sampling.sigma)
     model = comfy.model_patcher.ModelPatcher(model, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
     cond = [[torch.zeros(1, 1, 8), {}]]
-    return lambda: pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, "euler", "normal", cond, cond)
+    return lambda sampler_name="euler", scheduler="normal": pack.impact_sampling.KSamplerAdvancedWrapper(model, 7.0, sampler_name, scheduler, cond, cond)
 
 
 @pytest.mark.parametrize("restore_latent", [True, False], ids=["restore_latent", "without restore_latent"])
@@ -344,3 +347,42 @@ def test_the_regional_sampler_with_the_same_model_in_every_area_samples_as_one_s
             latent = one.sample_advanced(True, 1, steps, latent, 0, base_only_steps, False)
         expected = one.sample_advanced(True, seed_of_the_regional_stage, steps, latent, base_only_steps, steps, False)
     torch.testing.assert_close(result["samples"], expected["samples"], rtol=0, atol=1e-4)
+
+
+SDE_SAMPLERS = ["dpmpp_sde", "dpmpp_2m_sde", "dpmpp_3m_sde"]
+SPREAD_OF_A_DENOISED_LATENT = 1.0
+
+
+def spread_of_the_region_and_of_the_rest(pack, monkeypatch, base, region, additional_mode):
+    import comfy.latent_formats
+    monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
+    from comfy_extras.nodes_mask import LatentCompositeMasked
+    monkeypatch.setitem(pack.core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
+    mask = torch.zeros(256, 256)
+    mask[:, :128] = 1.0
+
+    result, = pack.special_samplers.RegionalSampler.doit(1, 0, "ignore", 20, 2, 1.0, {"samples": torch.zeros(1, 4, 32, 32)}, base, [pack.core.REGIONAL_PROMPT(mask, region)],
+                                                          0, True, additional_mode, "AUTO", 0.3)
+
+    latent = result["samples"] * comfy.latent_formats.SD15().scale_factor
+    return latent[..., :16].std().item(), latent[..., 16:].std().item()
+
+
+@pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
+def test_an_sde_base_sampler_leaves_none_of_its_noise_in_the_region(pack, monkeypatch, ideal_sampler, sampler_name):
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler(sampler_name), ideal_sampler(), "DISABLE")
+
+    assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+@pytest.mark.parametrize("scheduler", ["normal", "sgm_uniform"])
+@pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
+def test_ratio_between_denoises_the_area_of_an_sde_sampler_as_far_as_the_sampler_alone(pack, monkeypatch, ideal_sampler, sampler_name, scheduler):
+    sde, euler = ideal_sampler(sampler_name, scheduler), ideal_sampler("euler", scheduler)
+    alone, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, euler, sde, "DISABLE")
+
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, euler, sde, "ratio between")
+    _, rest = spread_of_the_region_and_of_the_rest(pack, monkeypatch, sde, euler, "ratio between")
+
+    assert alone - 0.05 < region < SPREAD_OF_A_DENOISED_LATENT + 0.2
+    assert alone - 0.05 < rest < SPREAD_OF_A_DENOISED_LATENT + 0.2
