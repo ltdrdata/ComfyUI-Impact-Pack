@@ -297,6 +297,28 @@ def take_back_outside_of_mask(sampler, before, after, mask):
     return result
 
 
+def seed_of_missing_noise(seed):
+    # far from seed and the seeds that follow it, which the noise in the latent came from
+    return 2**64 - 1 - seed
+
+
+def leftover_noise_scale(model, sigma):
+    # ComfyUI returns a latent with leftover noise through inverse_noise_scaling, which divides it by 1 - sigma on a flow model.
+    model_sampling = model.get_model_object("model_sampling")
+    return model_sampling.inverse_noise_scaling(sigma, model_sampling.noise_scaling(sigma, torch.ones(1), torch.zeros(1)))
+
+
+def add_missing_noise(sampler, latent, mask, steps, step, carried_sigma, seed):
+    sigma = sampler.sigma_at(steps, step)
+    if sigma <= carried_sigma:
+        return latent
+
+    model = sampler.params[0]
+    noise = Noise_RandomNoise(seed_of_missing_noise(seed)).generate_noise(latent) * (leftover_noise_scale(model, sigma) ** 2 - leftover_noise_scale(model, carried_sigma) ** 2) ** 0.5
+    noised = dict(latent, samples=model.model.process_latent_out(model.model.process_latent_in(latent['samples']) + noise))
+    return composite_masked(latent, noised, mask)
+
+
 class RegionalSampler:
     @classmethod
     def INPUT_TYPES(s):
@@ -430,6 +452,9 @@ class RegionalSampler:
                 core.update_node_status(unique_id, f"{i-start_at_step}/{steps} steps  |  {j}/{region_len}", ((i-start_at_step)*region_len + j)/total)
 
                 region_mask = regional_prompt.get_mask_erosion(overlap_factor).squeeze(0).squeeze(0)
+
+                if leftover_noise and i == start_at_step + base_only_steps:
+                    new_latent_image = add_missing_noise(regional_prompt.sampler, new_latent_image, region_mask, adv_steps, i, base_sampler.sigma_at(adv_steps, i), seed)
 
                 before_step = new_latent_image
                 new_latent_image['noise_mask'] = region_mask
