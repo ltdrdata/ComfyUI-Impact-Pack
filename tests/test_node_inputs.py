@@ -241,8 +241,7 @@ def test_the_regional_samplers_step_a_sampler_once_through_every_area(pack, monk
     else:
         result, = pack.special_samplers.RegionalSamplerAdvanced.doit(False, seed, steps, 0, steps, 0, True, True, {"samples": start.clone()}, base, prompts,
                                                                       "DISABLE", "AUTO", 0.3, unique_id=None)
-        closing_step = steps - 1
-        stepped, base_only_steps, added_noise = range(closing_step), 0, 0.0
+        stepped, base_only_steps, added_noise = range(steps), 0, 0.0
 
     if draws:
         expected = start + added_noise + len(stepped) + sum(step_noise(seed + step) for step in stepped)
@@ -350,6 +349,30 @@ def test_the_regional_sampler_with_the_same_model_in_every_area_samples_as_one_s
         if base_only_steps > 0:
             latent = one.sample_advanced(True, 1, steps, latent, 0, base_only_steps, False)
         expected = one.sample_advanced(True, seed_of_the_regional_stage, steps, latent, base_only_steps, steps, False)
+    torch.testing.assert_close(result["samples"], expected["samples"], rtol=0, atol=1e-4)
+
+
+@pytest.mark.parametrize("restore_latent", [True, False], ids=["restore_latent", "without restore_latent"])
+@pytest.mark.parametrize("return_with_leftover_noise", [True, False], ids=["with leftover noise", "finished"])
+@pytest.mark.parametrize("start_at_step,end_at_step", [(0, 6), (0, 3), (2, 6), (2, 4)])
+def test_the_regional_sampler_advanced_with_the_same_model_in_every_area_samples_as_one_sampler_over_the_same_steps(pack, monkeypatch, ideal_sampler, start_at_step, end_at_step,
+                                                                                                                 return_with_leftover_noise, restore_latent):
+    monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
+    from comfy_extras.nodes_mask import LatentCompositeMasked
+    monkeypatch.setitem(pack.core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
+    mask = torch.zeros(64, 64)
+    mask[:, :32] = 1.0
+    steps = 6
+    one, latent = ideal_sampler(), {"samples": torch.zeros(1, 4, 8, 8)}
+    add_noise = start_at_step == 0
+    if not add_noise:
+        latent = one.sample_advanced(True, 1, steps, latent, 0, start_at_step, True)
+
+    result, = pack.special_samplers.RegionalSamplerAdvanced.doit(add_noise, 1, steps, start_at_step, end_at_step, 0, restore_latent, return_with_leftover_noise,
+                                                                  {"samples": latent["samples"].clone()}, ideal_sampler(), [pack.core.REGIONAL_PROMPT(mask, ideal_sampler())],
+                                                                  "DISABLE", "AUTO", 0.3, unique_id=None)
+
+    expected = one.sample_advanced(add_noise, 1, steps, latent, start_at_step, end_at_step, return_with_leftover_noise)
     torch.testing.assert_close(result["samples"], expected["samples"], rtol=0, atol=1e-4)
 
 

@@ -533,8 +533,9 @@ class RegionalSamplerAdvanced:
     def doit(add_noise, noise_seed, steps, start_at_step, end_at_step, overlap_factor, restore_latent, return_with_leftover_noise, latent_image, base_sampler, regional_prompts,
              additional_mode, additional_sampler, additional_sigma_ratio, unique_id):
 
+        latent_image = latent_image.copy()
+        latent_image['samples'] = comfy.sample.fix_empty_latent_channels(base_sampler.params[0], latent_image['samples'])
         new_latent_image = latent_image.copy()
-        new_latent_image['samples'] = comfy.sample.fix_empty_latent_channels(base_sampler.params[0], new_latent_image['samples'])
 
         masks = [regional_prompt.mask.numpy() for regional_prompt in regional_prompts]
         masks = [np.ceil(mask).astype(np.int32) for mask in masks]
@@ -549,10 +550,11 @@ class RegionalSamplerAdvanced:
         base_latent_image = None
         region_masks = {}
 
-        for i in range(start_at_step, end_at_step-1):
+        for i in range(start_at_step, end_at_step):
             core.update_node_status(unique_id, f"{i}/{end_at_step} steps  |         ", ((i-start_at_step)*region_len)/total)
 
             cur_add_noise = True if i == start_at_step and add_noise else False
+            leftover_noise = return_with_leftover_noise or i + 1 < end_at_step
 
             if cur_add_noise:
                 noise = Noise_RandomNoise(noise_seed).generate_noise(new_latent_image)
@@ -563,7 +565,7 @@ class RegionalSamplerAdvanced:
 
             before_step = new_latent_image
             new_latent_image['noise_mask'] = inv_mask
-            new_latent_image = base_sampler.sample_advanced(cur_add_noise, seed_of_step(base_sampler, noise_seed, i), steps, new_latent_image, i, i + 1, True,
+            new_latent_image = base_sampler.sample_advanced(cur_add_noise, seed_of_step(base_sampler, noise_seed, i), steps, new_latent_image, i, i + 1, leftover_noise,
                                                             recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio, noise=noise)
             if not cur_add_noise:
                 new_latent_image = take_back_outside_of_mask(base_sampler, before_step, new_latent_image, inv_mask)
@@ -587,9 +589,15 @@ class RegionalSamplerAdvanced:
 
                 before_step = new_latent_image
                 new_latent_image['noise_mask'] = region_mask
-                new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, noise_seed, i), steps, new_latent_image, i, i + 1, True,
-                                                                           recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio)
-                new_latent_image = take_back_outside_of_mask(regional_prompt.sampler, before_step, new_latent_image, region_mask)
+                if cur_add_noise:
+                    unnoised_latent = dict(latent_image, noise_mask=region_mask)
+                    new_latent_image = regional_prompt.sampler.sample_advanced(True, seed_of_step(regional_prompt.sampler, noise_seed, i), steps, unnoised_latent, i, i + 1, leftover_noise,
+                                                                               recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio, noise=noise)
+                    new_latent_image = composite_masked(before_step, new_latent_image, region_mask)
+                else:
+                    new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, noise_seed, i), steps, new_latent_image, i, i + 1, leftover_noise,
+                                                                               recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio)
+                    new_latent_image = take_back_outside_of_mask(regional_prompt.sampler, before_step, new_latent_image, region_mask)
 
                 if restore_latent:
                     del new_latent_image['noise_mask']
@@ -598,21 +606,8 @@ class RegionalSamplerAdvanced:
 
                 j += 1
 
-        core.update_node_status(unique_id, "finalize")
-        if base_latent_image is not None:
-            new_latent_image = base_latent_image
-        else:
-            base_latent_image = new_latent_image
-
-        new_latent_image['noise_mask'] = inv_mask
-        new_latent_image = base_sampler.sample_advanced(False, noise_seed, steps, new_latent_image, end_at_step-1, end_at_step, return_with_leftover_noise,
-                                                        recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio)
-
         core.update_node_status(unique_id, f"{end_at_step}/{end_at_step} steps", total)
         core.update_node_status(unique_id, "", None)
-
-        if restore_latent:
-            new_latent_image = base_latent_image
 
         if 'noise_mask' in new_latent_image:
             del new_latent_image['noise_mask']
