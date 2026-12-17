@@ -7,18 +7,19 @@ import numpy as np
 import pytest
 import torch
 
-TYPES = {"float32": "tensor(float)", "int32": "tensor(int32)"}
+TYPES = {"float16": "tensor(float16)", "float32": "tensor(float)", "int32": "tensor(int32)"}
 
 
 class FakeSession:
     def __init__(self, input_shape, outputs, metadata=None):
         self.input_shape = input_shape
+        self.input_type = "tensor(float)"
         self.outputs = outputs
         self.metadata = metadata or {}
         self.fed = None
 
     def get_inputs(self):
-        return [SimpleNamespace(name="images", shape=self.input_shape)]
+        return [SimpleNamespace(name="images", shape=self.input_shape, type=self.input_type)]
 
     def get_outputs(self):
         return [SimpleNamespace(name=f"output{index}", type=TYPES[output.dtype.name], shape=list(output.shape)) for index, output in enumerate(self.outputs)]
@@ -94,6 +95,16 @@ def test_a_yolo_model_gets_the_picture_fitted_into_its_input_size(inference):
     assert model.fed.shape == (1, 3, 320, 320) and model.fed.dtype == np.float32
     assert np.allclose(model.fed[0, :, 160, 160], [1.0, 0.0, 0.0])
     assert np.allclose(model.fed[0, :, 40, 160], 114 / 255)
+
+
+def test_a_half_precision_yolo_model_receives_half_precision_pixels_and_suppresses_overlapping_boxes(inference):
+    model = yolo(boxes=[(100, 130, 40, 20), (101, 131, 40, 20)], class_scores=[(0.9,), (0.8,)])
+    model.input_type = "tensor(float16)"
+    model.outputs[0] = model.outputs[0].astype(np.float16)
+
+    assert inference(model, torch.zeros((1, 320, 640, 3))) == [(0, 0.9, (160, 80, 240, 120))]
+    assert model.fed.dtype == np.float16
+    assert np.all(model.fed[0, :, 40, 160] == np.float16(114 / 255))
 
 
 def test_a_yolo_model_with_a_free_input_size_gets_the_size_it_was_exported_with(inference):
