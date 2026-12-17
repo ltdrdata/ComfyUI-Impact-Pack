@@ -29,7 +29,8 @@ def yolo_inference(image, onnx_model):
     ratio = min(input_h / h, input_w / w)
     fit_w, fit_h = round(w * ratio), round(h * ratio)
     left, top = (input_w - fit_w) // 2, (input_h - fit_h) // 2
-    canvas = np.full((input_h, input_w, 3), 114, dtype=np.float32)
+    input_dtype = np.float16 if model_input.type == "tensor(float16)" else np.float32
+    canvas = np.full((input_h, input_w, 3), 114, dtype=input_dtype)
     canvas[top:top + fit_h, left:left + fit_w] = cv2.resize(np.array(utils.tensor2pil(image)), (fit_w, fit_h), interpolation=cv2.INTER_LINEAR)
 
     output = onnx_model.run(None, {model_input.name: (canvas / 255).transpose(2, 0, 1)[None]})[0]
@@ -39,7 +40,8 @@ def yolo_inference(image, onnx_model):
 
     if 4 < output.shape[0] < output.shape[1]:
         # a row for each value and a column for each anchor: cx, cy, w, h, then a score for each class
-        output = output.T
+        # Torchvision CPU NMS does not support half precision.
+        output = output.T.astype(np.float32, copy=False)
         class_scores = output[:, 4:4 + len(names)] if names else output[:, 4:]
         labels = class_scores.argmax(axis=1)
         scores = class_scores.max(axis=1)
