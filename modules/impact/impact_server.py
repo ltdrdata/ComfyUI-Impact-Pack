@@ -356,7 +356,7 @@ async def view_pb_id_image(request):
         if pb_id not in core.preview_bridge_image_id_map:
             return web.Response(status=400)
 
-        file = core.preview_bridge_image_id_map[pb_id]
+        file, _ = core.preview_bridge_image_id_map[pb_id]
         if os.path.isfile(file):
             return web.Response(status=200)
 
@@ -435,7 +435,7 @@ async def view_previewbridge_image(request):
         pb_id = request.rel_url.query["id"]
 
         if pb_id in core.preview_bridge_image_id_map:
-            file = core.preview_bridge_image_id_map[pb_id]
+            file, _ = core.preview_bridge_image_id_map[pb_id]
 
             with Image.open(file):
                 filename = os.path.basename(file)
