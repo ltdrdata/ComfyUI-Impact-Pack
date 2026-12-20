@@ -3,6 +3,7 @@ import { api } from "../../scripts/api.js";
 
 const SOURCES = {
     LoraWildcardSource: { widget: "lora_wildcard", route: "/impact/get_items" },
+    LoraWildcardSelector: { widget: "lora_wildcard", route: "/impact/get_items" },
     TextWildcardSource: { widget: "text_wildcard", route: "/impact/get_text_items" },
 };
 
@@ -40,6 +41,12 @@ app.registerExtension({
             const result = configure?.apply(this, arguments);
             updateItems(categoryWidget.value, true);
             return result;
+        };
+        // Refreshing the node definitions fills the dropdown with the first category.
+        const refresh = node.refreshComboInNode;
+        node.refreshComboInNode = function () {
+            refresh?.apply(this, arguments);
+            updateItems(categoryWidget.value, true);
         };
         updateItems(categoryWidget.value, true);
     }

@@ -6483,6 +6483,56 @@
             }
         }
     },
+    "LoraWildcardSelector": {
+        "description": "应用下拉列表中显示的 LoRA 条目并编码提示。下拉列表的控制（固定 / 递增 / 循环递增 / 递减 / 随机）决定下一次运行的条目，因此不需要模式或种子。",
+        "display_name": "LoRA 通配符选择器",
+        "inputs": {
+            "model": {
+                "name": "模型"
+            },
+            "clip": {
+                "name": "clip"
+            },
+            "category": {
+                "name": "类别",
+                "tooltip": "下方列出其 LoRA 条目的通配符文本文件。"
+            },
+            "lora_wildcard": {
+                "name": "LoRA 通配符",
+                "tooltip": "要应用的 LoRA 条目。其控制可在下一次运行时保持不变、在列表中逐项移动或随机选取。"
+            },
+            "all_entries": {
+                "name": "全部条目",
+                "tooltip": "一次运行该类别的所有条目，忽略所选条目。"
+            },
+            "strength": {
+                "name": "强度"
+            },
+            "base_prompt": {
+                "name": "基础提示"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "模型"
+            },
+            "1": {
+                "name": "clip"
+            },
+            "2": {
+                "name": "条件"
+            },
+            "3": {
+                "name": "文本"
+            },
+            "4": {
+                "name": "LoRA 名称"
+            },
+            "5": {
+                "name": "名称"
+            }
+        }
+    },
     "ImpactSEGSToBoundingBoxes": {
         "description": "将每个 SEG 的边界框输出为 ComfyUI 自带节点（如 SAM3 Detect）可接收的边界框。\n当 SEGS 为视频的每一帧都带有蒙版时，每一帧输出其蒙版所在位置的边界框。",
         "display_name": "SEGS 转边界框",

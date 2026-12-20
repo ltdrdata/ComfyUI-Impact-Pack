@@ -92,10 +92,37 @@ test('Text Wildcard Source fills its own dropdown from its own route', async () 
     assert.deepEqual(Array.from(wildcard.options.values), ['first line', 'second line']);
 });
 
+test('Lora Wildcard Selector keeps its saved entry and lists the entries of its category', async () => {
+    const { category, wildcard, node, pending, reply } = setup('LoraWildcardSelector');
+    category.value = 'saved';
+    wildcard.value = 'Second';
+    node.onConfigure({});
+    assert.equal(pending[1].url, '/impact/get_items?category=saved');
+    await reply(1, ['First', 'Second', 'Third']);
+    assert.equal(wildcard.value, 'Second');
+    // The control after generate steps through options.values.
+    assert.deepEqual(Array.from(wildcard.options.values), ['First', 'Second', 'Third']);
+});
+
+test('refreshing the node definitions restores the entries of the selected category', async () => {
+    const { category, wildcard, node, pending, reply } = setup('LoraWildcardSelector');
+    await reply(0, ['A']);
+    category.value = 'second';
+    category.callback('second');
+    await reply(1, ['B', 'C']);
+    wildcard.value = 'C';
+    node.refreshComboInNode({});
+    wildcard.options.values = ['A'];  // ComfyUI then applies the list of the first category
+    assert.equal(pending[2].url, '/impact/get_items?category=second');
+    await reply(2, ['B', 'C']);
+    assert.equal(wildcard.value, 'C');
+    assert.deepEqual(Array.from(wildcard.options.values), ['B', 'C']);
+});
+
 test('existing nodes are not changed or queried', () => {
     const { extension, app, pending } = setup();
     const baseline = JSON.parse(fs.readFileSync(new URL('./workflows/all-impact-nodes.widgets.json', import.meta.url)));
-    for (const entry of baseline.nodes.filter(n => !['LoraWildcardSource', 'TextWildcardSource'].includes(n.type))) {
+    for (const entry of baseline.nodes.filter(n => !['LoraWildcardSource', 'TextWildcardSource', 'LoraWildcardSelector'].includes(n.type))) {
         const node = { comfyClass: entry.type };
         Object.defineProperty(node, 'widgets', { get() { assert.fail(`Accessed ${entry.type}`); } });
         extension.nodeCreated(node, app);
