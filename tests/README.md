@@ -300,9 +300,6 @@ assert the actual POSTed seed, since backend history can normalize it after popu
 Native promoted widgets retain core identity and bookkeeping. These cases cover
 fixed queues and manual invalidation; the frontend's populate/before projection
 recreation behavior belongs in a separate core reproducer, not this fix's tests.
-`tests/test_wildcard_cache_artifacts.py` checks that the original prompt POST is
-saved before output/preview assertions, including when either assertion fails.
-It imports the Playwright harness but does not launch Chrome or a server.
 
 Fixed also pauses automatic variation of choices in `populated_text`, even if the
 selected policy is randomize. Use populate with the expression in `wildcard_text`
