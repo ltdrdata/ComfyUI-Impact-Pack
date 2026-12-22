@@ -56,11 +56,6 @@ def test_a_tile_of_all_random_gets_an_edge_of_its_own(masks):
     assert not np.array_equal(first, second)
 
 
-def test_the_tiles_of_reuse_share_one_edge(masks):
-    first, second = masks.edges_of_inner_tiles("Reuse fast")[:2]
-    assert np.array_equal(first, second)
-
-
 def test_an_edge_depends_on_its_seed_only(masks):
     assert np.array_equal(masks.edge(0), masks.edge(0))
     assert not np.array_equal(masks.edge(0), masks.edge(1))

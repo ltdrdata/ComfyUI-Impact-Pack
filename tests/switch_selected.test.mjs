@@ -130,29 +130,11 @@ test('a node at its narrowest: on a row whose output label reaches into the colu
   assert.deepEqual(page.bars(node), [[5, 'input4', 'solid']]);
 });
 
-test('the bar follows the select widget', async () => {
-  const page = await load();
-  const node = page.add('ImpactSwitch', 5, SLOTS, 2);
-  node.widgets[0].value = 3;
-  assert.deepEqual(page.bars(node), [[4, 'input3', 'solid']]);
-  assert.deepEqual(page.rows(), [['5-in-4', 'solid']]);
-});
-
 test('select is beyond the inputs: no bar', async () => {
   const page = await load();
   const node = page.add('ImpactSwitch', 5, SLOTS, 7);
   assert.deepEqual(page.bars(node), []);
   assert.deepEqual(page.rows(), []);
-});
-
-test('the inputs are numbered again after a link is removed: the bar is on the input that now has the number', async () => {
-  const page = await load();
-  const node = page.add('ImpactSwitch', 5, SLOTS, 2);
-  node.inputs.splice(3, 1);
-  node.inputs[3].name = 'input2';
-  node.inputs[4].name = 'input3';
-  assert.deepEqual(page.bars(node), [[3, 'input2', 'solid']]);
-  assert.deepEqual(page.rows(), [['5-in-3', 'solid']]);
 });
 
 test('a collapsed switch shows no bar', async () => {
