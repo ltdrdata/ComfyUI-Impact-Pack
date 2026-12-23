@@ -1,0 +1,1285 @@
+{
+  "id": "f8b7483a-de50-4728-a1df-8a1e4c2b794e",
+  "revision": 0,
+  "last_node_id": 20,
+  "last_link_id": 33,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        360,
+        520
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12,
+            18,
+            21,
+            22
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "portrait-1064.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "portrait-1064.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        0,
+        600
+      ],
+      "size": [
+        360,
+        98
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3,
+            26
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            5,
+            23,
+            31
+          ]
+        }
+      ],
+      "widgets_values": [
+        "realvisxlV40_v40Bakedvae.safetensors"
+      ],
+      "widgets_values_named": {
+        "ckpt_name": "realvisxlV40_v40Bakedvae.safetensors"
+      }
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "pos": [
+        430,
+        0
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6,
+            27
+          ]
+        }
+      ],
+      "widgets_values": [
+        "photo of a young woman, detailed brown eyes, sharp iris, eyelashes"
+      ],
+      "widgets_values_named": {
+        "text": "photo of a young woman, detailed brown eyes, sharp iris, eyelashes"
+      }
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [
+        430,
+        280
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            7,
+            28
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lowres, blurry, deformed, cartoon"
+      ],
+      "widgets_values_named": {
+        "text": "lowres, blurry, deformed, cartoon"
+      }
+    },
+    {
+      "id": 5,
+      "type": "ToBasicPipe",
+      "pos": [
+        900,
+        0
+      ],
+      "size": [
+        154,
+        106
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ToBasicPipe"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 4
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 5
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "basic_pipe",
+          "type": "BASIC_PIPE",
+          "links": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "MediaPipeFaceMeshDetectorProvider //Inspire",
+      "pos": [
+        430,
+        560
+      ],
+      "size": [
+        358,
+        270
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MediaPipeFaceMeshDetectorProvider //Inspire"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BBOX_DETECTOR",
+          "type": "BBOX_DETECTOR",
+          "links": [
+            9,
+            17
+          ]
+        },
+        {
+          "name": "SEGM_DETECTOR",
+          "type": "SEGM_DETECTOR",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "widgets_values": [
+        1,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "widgets_values_named": {
+        "max_faces": 1,
+        "face": false,
+        "mouth": false,
+        "left_eyebrow": false,
+        "left_eye": true,
+        "left_pupil": false,
+        "right_eyebrow": false,
+        "right_eye": false,
+        "right_pupil": false
+      }
+    },
+    {
+      "id": 7,
+      "type": "SAMLoader",
+      "pos": [
+        430,
+        910
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SAMLoader"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAM_MODEL",
+          "type": "SAM_MODEL",
+          "links": [
+            10,
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        "sam_vit_b_01ec64.pth",
+        "AUTO"
+      ],
+      "widgets_values_named": {
+        "model_name": "sam_vit_b_01ec64.pth",
+        "device_mode": "AUTO"
+      }
+    },
+    {
+      "id": 8,
+      "type": "BasicPipeToDetailerPipe",
+      "pos": [
+        900,
+        186
+      ],
+      "size": [
+        400,
+        216
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicPipeToDetailerPipe"
+      },
+      "inputs": [
+        {
+          "name": "basic_pipe",
+          "type": "BASIC_PIPE",
+          "link": 8
+        },
+        {
+          "name": "bbox_detector",
+          "type": "BBOX_DETECTOR",
+          "link": 9
+        },
+        {
+          "name": "sam_model_opt",
+          "shape": 7,
+          "type": "SAM_MODEL",
+          "link": 10
+        },
+        {
+          "name": "segm_detector_opt",
+          "shape": 7,
+          "type": "SEGM_DETECTOR",
+          "link": 11
+        },
+        {
+          "name": "detailer_hook",
+          "shape": 7,
+          "type": "DETAILER_HOOK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "detailer_pipe",
+          "type": "DETAILER_PIPE",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        "Select the LoRA to add to the text",
+        "Select Wildcard 🟢 Full Cache"
+      ],
+      "widgets_values_named": {
+        "wildcard": "",
+        "Select to add LoRA": "Select the LoRA to add to the text",
+        "Select to add Wildcard": "Select Wildcard 🟢 Full Cache"
+      }
+    },
+    {
+      "id": 9,
+      "type": "FaceDetailerPipe",
+      "pos": [
+        1370,
+        0
+      ],
+      "size": [
+        361,
+        830
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "FaceDetailerPipe"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 12
+        },
+        {
+          "name": "detailer_pipe",
+          "type": "DETAILER_PIPE",
+          "link": 13
+        },
+        {
+          "name": "scheduler_func_opt",
+          "shape": 7,
+          "type": "SCHEDULER_FUNC",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "cropped_refined",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "cropped_enhanced_alpha",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            16
+          ]
+        },
+        {
+          "name": "detailer_pipe",
+          "type": "DETAILER_PIPE",
+          "links": null
+        },
+        {
+          "name": "cnet_images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        1024,
+        false,
+        1024,
+        1064,
+        "fixed",
+        40,
+        3,
+        "dpmpp_2m_sde",
+        "karras",
+        0.3,
+        5,
+        true,
+        true,
+        0.45,
+        10,
+        3,
+        "center-1",
+        0,
+        0.93,
+        0,
+        0.7,
+        "False",
+        10,
+        0.2,
+        1,
+        false,
+        20,
+        false,
+        false
+      ],
+      "widgets_values_named": {
+        "guide_size": 1024,
+        "guide_size_for": false,
+        "max_size": 1024,
+        "seed": 1064,
+        "control_after_generate": "fixed",
+        "steps": 40,
+        "cfg": 3,
+        "sampler_name": "dpmpp_2m_sde",
+        "scheduler": "karras",
+        "denoise": 0.3,
+        "feather": 5,
+        "noise_mask": true,
+        "force_inpaint": true,
+        "bbox_threshold": 0.45,
+        "bbox_dilation": 10,
+        "bbox_crop_factor": 3,
+        "sam_detection_hint": "center-1",
+        "sam_dilation": 0,
+        "sam_threshold": 0.93,
+        "sam_bbox_expansion": 0,
+        "sam_mask_hint_threshold": 0.7,
+        "sam_mask_hint_use_negative": "False",
+        "drop_size": 10,
+        "refiner_ratio": 0.2,
+        "cycle": 1,
+        "inpaint_model": false,
+        "noise_mask_feather": 20,
+        "tiled_encode": false,
+        "tiled_decode": false
+      }
+    },
+    {
+      "id": 10,
+      "type": "PreviewImage",
+      "pos": [
+        2141,
+        0
+      ],
+      "size": [
+        380,
+        520
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [
+        2591,
+        0
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "MaskPreview",
+      "pos": [
+        2591,
+        380
+      ],
+      "size": [
+        300,
+        380
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MaskPreview"
+      },
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "BboxDetectorSEGS",
+      "pos": [
+        900,
+        482
+      ],
+      "size": [
+        400,
+        224
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "BboxDetectorSEGS"
+      },
+      "inputs": [
+        {
+          "name": "bbox_detector",
+          "type": "BBOX_DETECTOR",
+          "link": 17
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 18
+        },
+        {
+          "name": "detailer_hook",
+          "shape": 7,
+          "type": "DETAILER_HOOK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SEGS",
+          "type": "SEGS",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "widgets_values": [
+        0.45,
+        10,
+        3,
+        10,
+        "all"
+      ],
+      "widgets_values_named": {
+        "threshold": 0.45,
+        "dilation": 10,
+        "crop_factor": 3,
+        "drop_size": 10,
+        "labels": "all"
+      }
+    },
+    {
+      "id": 14,
+      "type": "SAMDetectorCombined",
+      "pos": [
+        900,
+        786
+      ],
+      "size": [
+        330,
+        218
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SAMDetectorCombined"
+      },
+      "inputs": [
+        {
+          "name": "sam_model",
+          "type": "SAM_MODEL",
+          "link": 19
+        },
+        {
+          "name": "segs",
+          "type": "SEGS",
+          "link": 20
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            25,
+            33
+          ]
+        }
+      ],
+      "widgets_values": [
+        "center-1",
+        0,
+        0.93,
+        0,
+        0.7,
+        "False"
+      ],
+      "widgets_values_named": {
+        "detection_hint": "center-1",
+        "dilation": 0,
+        "threshold": 0.93,
+        "bbox_expansion": 0,
+        "mask_hint_threshold": 0.7,
+        "mask_hint_use_negative": "False"
+      }
+    },
+    {
+      "id": 15,
+      "type": "VAEEncode",
+      "pos": [
+        1370,
+        910
+      ],
+      "size": [
+        260,
+        46
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 22
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "SetLatentNoiseMask",
+      "pos": [
+        1370,
+        1036
+      ],
+      "size": [
+        260,
+        46
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SetLatentNoiseMask"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 24
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "KSampler",
+      "pos": [
+        1801,
+        0
+      ],
+      "size": [
+        270,
+        262
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 26
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 27
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 28
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "widgets_values": [
+        1064,
+        "fixed",
+        40,
+        3,
+        "dpmpp_2m_sde",
+        "karras",
+        0.3
+      ],
+      "widgets_values_named": {
+        "seed": 1064,
+        "control_after_generate": "fixed",
+        "steps": 40,
+        "cfg": 3,
+        "sampler_name": "dpmpp_2m_sde",
+        "scheduler": "karras",
+        "denoise": 0.3
+      }
+    },
+    {
+      "id": 18,
+      "type": "VAEDecode",
+      "pos": [
+        1801,
+        342
+      ],
+      "size": [
+        200,
+        46
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 30
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "PreviewImage",
+      "pos": [
+        2141,
+        600
+      ],
+      "size": [
+        380,
+        520
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "MaskPreview",
+      "pos": [
+        2591,
+        840
+      ],
+      "size": [
+        300,
+        380
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MaskPreview"
+      },
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 33
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      1,
+      3,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      2,
+      1,
+      4,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      2,
+      1,
+      5,
+      1,
+      "CLIP"
+    ],
+    [
+      5,
+      2,
+      2,
+      5,
+      2,
+      "VAE"
+    ],
+    [
+      6,
+      3,
+      0,
+      5,
+      3,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      4,
+      0,
+      5,
+      4,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      5,
+      0,
+      8,
+      0,
+      "BASIC_PIPE"
+    ],
+    [
+      9,
+      6,
+      0,
+      8,
+      1,
+      "BBOX_DETECTOR"
+    ],
+    [
+      10,
+      7,
+      0,
+      8,
+      2,
+      "SAM_MODEL"
+    ],
+    [
+      11,
+      6,
+      1,
+      8,
+      3,
+      "SEGM_DETECTOR"
+    ],
+    [
+      12,
+      1,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      8,
+      0,
+      9,
+      1,
+      "DETAILER_PIPE"
+    ],
+    [
+      14,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      9,
+      1,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      9,
+      3,
+      12,
+      0,
+      "MASK"
+    ],
+    [
+      17,
+      6,
+      0,
+      13,
+      0,
+      "BBOX_DETECTOR"
+    ],
+    [
+      18,
+      1,
+      0,
+      13,
+      1,
+      "IMAGE"
+    ],
+    [
+      19,
+      7,
+      0,
+      14,
+      0,
+      "SAM_MODEL"
+    ],
+    [
+      20,
+      13,
+      0,
+      14,
+      1,
+      "SEGS"
+    ],
+    [
+      21,
+      1,
+      0,
+      14,
+      2,
+      "IMAGE"
+    ],
+    [
+      22,
+      1,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      2,
+      2,
+      15,
+      1,
+      "VAE"
+    ],
+    [
+      24,
+      15,
+      0,
+      16,
+      0,
+      "LATENT"
+    ],
+    [
+      25,
+      14,
+      0,
+      16,
+      1,
+      "MASK"
+    ],
+    [
+      26,
+      2,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      27,
+      3,
+      0,
+      17,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      28,
+      4,
+      0,
+      17,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      29,
+      16,
+      0,
+      17,
+      3,
+      "LATENT"
+    ],
+    [
+      30,
+      17,
+      0,
+      18,
+      0,
+      "LATENT"
+    ],
+    [
+      31,
+      2,
+      2,
+      18,
+      1,
+      "VAE"
+    ],
+    [
+      32,
+      18,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      33,
+      14,
+      0,
+      20,
+      0,
+      "MASK"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.661514709335131,
+      "offset": [
+        363.50465494791683,
+        362.41117187500004
+      ]
+    },
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}
