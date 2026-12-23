@@ -235,7 +235,8 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `PreviewDetailerHook` - Connecting this hook node helps provide assistance for viewing previews whenever SEGS Detailing tasks are completed. When working with a large number of SEGS, such as Make Tile SEGS, it allows for monitoring the situation as improvements progress incrementally.
     * Since this is the hook applied when pasting onto the original image, it has no effect on nodes like `SEGSDetailer`.
   * `VariationNoiseDetailerHookProvider` - Apply variation seed to the detailer. It can be applied in multiple stages through combine.
-  * `CustomSamplerDetailerHookProvider` - Provides a hook that makes the Detailer nodes sample with the given sampler. When hooks are joined by `DetailerHookCombine`, the sampler of the first hook that has one is used.
+  * `CustomSamplerDetailerHookProvider` - Provides a hook that makes the Detailer nodes sample with the given sampler in place of their `sampler_name`. When hooks are joined by `DetailerHookCombine`, the sampler of the first hook that has one is used.
+    * `Detailer For Video (SEGS/pipe)` uses the sampler of a hook and the preview of `PreviewDetailerHook`. The other effects of a hook are not applied there. `SEGSDetailer` and `SEGSDetailer For Video (SEGS/pipe)` have no hook input.
   * `LamaRemoverDetailerHookProvider` – Applies Lama Remover to the upscaled image during the detailing stage. If `skip_sampling` is set to True, Lama Remover can be used alone without the detailing stage, allowing it to simply remove detected regions.
       * Not applicable for **AnimateDiff** detailers. When using `DetailerHookCombine`, `skip_sampling` is only applied if it is set to `True` for all processing hooks. Advanced-options hooks are neutral for this decision.
       * To use this node, the node pack at [Layer-norm/comfyui-lama-remover](https://github.com/Layer-norm/comfyui-lama-remover) must be installed.

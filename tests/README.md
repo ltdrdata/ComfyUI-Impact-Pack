@@ -136,6 +136,14 @@ Checks preserve tensors, pixels, dtype, frame order, hooks and tutorial node
 paths while bounding mask/latent concatenation allocations before sampling.
 Learned-model operations and HTTP registration are controlled; no model weights,
 GPU or server are required, and full AnimateDiff inference is not tested.
+`Detailer For Video (SEGS/pipe)` also runs the real sampling with an exact denoiser: the sampler
+of its hook must draw every region of every frame, alone, joined with the CoreML, Preview and
+VariationNoise hooks, and in the steps of the refiner. `sampler_name` must then change nothing,
+and a hook without a sampler must leave the frames as they are without a hook.
+With a refiner, an SDE sampler in the hook must draw the same frames as that sampler in
+`sampler_name`, here and in `Detailer (SEGS/pipe)`, so that the refiner does not add the noise
+of the first steps again. Without a refiner, or with one that gets no step, it must draw what the
+sampler itself draws. A sampler function or class of another pack must be called as it is given.
 
 Against an isolated server, run
 `IMPACT_TUTORIALS_DIR=/path/to/ComfyUI-extension-tutorials python tests/e2e_animatediff_tutorials.py --base-url http://127.0.0.1:18188 --artifacts /tmp/impact-animatediff-tutorials`
