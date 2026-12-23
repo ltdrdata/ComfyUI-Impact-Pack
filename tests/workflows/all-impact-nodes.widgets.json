@@ -4169,6 +4169,24 @@
       "id": "213",
       "type": "ImpactIsNotEmptyMask",
       "widgets": []
+    },
+    {
+      "id": "214",
+      "type": "SAMDetectorPoints",
+      "widgets": [
+        {
+          "name": "positive_coords",
+          "value": ""
+        },
+        {
+          "name": "negative_coords",
+          "value": ""
+        },
+        {
+          "name": "threshold",
+          "value": 0.7
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,6 @@
 import importlib
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -624,3 +625,153 @@ def test_samloader_loads_a_mobile_sam_checkpoint_that_a_detector_takes(core, det
     combined, batch = detect(core, model, segments(core, 1))
     assert tuple(combined.shape) == (HEIGHT, WIDTH)
     assert tuple(batch.shape) == (1, 1, HEIGHT, WIDTH)
+
+
+POINTS = '[{"x": 10, "y": 2.5}]', '[{"x": 3, "y": 9.5}]'
+
+
+def detect_points(detectors, model, positive, negative="", image=None, threshold=THRESHOLD):
+    image = torch.zeros((1, HEIGHT, WIDTH, 3)) if image is None else image
+    return detectors.SAMDetectorPoints.execute(model, image, positive, negative, threshold).result[0]
+
+
+def test_points_give_the_mask_that_mask_points_gives_for_boxes_around_them(core, detectors, monkeypatch):
+    segs = segments(core, 2)
+    small_bbox = (1, 7, 5, 12)
+    segs[1][1] = segs[1][1]._replace(bbox=small_bbox)
+    by_boxes, by_points = (sam_model(core, monkeypatch, [(candidates(0), [.99, .95, .3])]) for _ in range(2))
+
+    expected = detect(core, by_boxes, segs, hint="mask-points", negative="Small", combined=True)
+    mask = detect_points(detectors, by_points, *POINTS)
+
+    assert torch.equal(mask, expected) and mask.any()
+    assert (mask.shape, mask.dtype, mask.device.type) == ((1, HEIGHT, WIDTH), torch.float32, "cpu")
+    (box_call,), (point_call,) = by_boxes.calls, by_points.calls
+    assert point_call["box"] is None
+    np.testing.assert_array_equal(point_call["point_coords"], box_call["point_coords"])
+    np.testing.assert_array_equal(point_call["point_labels"], box_call["point_labels"])
+
+
+def test_a_batch_of_images_gives_the_mask_of_each_image_from_the_same_points(detectors):
+    prompts = []
+
+    def bright_part(image, points, plabs, bbox, threshold):
+        prompts.append((points, plabs))
+        return [image[..., 0] > 127]
+
+    model = SimpleNamespace(sam_wrapper=SimpleNamespace(prepare_device=Mock(), release_device=Mock(), predict=bright_part))
+    images = torch.rand((3, HEIGHT, WIDTH, 3), generator=torch.Generator().manual_seed(1))
+
+    masks = detect_points(detectors, model, *POINTS, image=images)
+
+    assert torch.equal(masks, ((images[..., 0] * 255).to(torch.uint8) > 127).float())
+    assert prompts == [([(10, 2.5), (3, 9.5)], [1, 0])] * 3
+
+
+@pytest.mark.parametrize("empty", ["", " \n", "[]"], ids=["empty", "white-space", "empty-list"])
+def test_no_point_gives_an_empty_mask_for_each_image(core, detectors, monkeypatch, empty):
+    model = sam_model(core, monkeypatch, [])
+
+    masks = detect_points(detectors, model, empty, empty, image=torch.zeros((2, HEIGHT, WIDTH, 3)))
+
+    assert masks.shape == (2, HEIGHT, WIDTH) and not masks.any()
+    assert model.calls == []
+
+
+def test_an_image_for_which_sam_scores_no_mask_gets_an_empty_mask(core, detectors, monkeypatch):
+    model = sam_model(core, monkeypatch, [(candidates(0), [0., 0., 0.]), (candidates(1), [.99, .3, .2])])
+
+    masks = detect_points(detectors, model, *POINTS, image=torch.zeros((2, HEIGHT, WIDTH, 3)))
+
+    np.testing.assert_array_equal(masks.numpy(), [np.zeros((HEIGHT, WIDTH)), candidates(1)[0]])
+
+
+def test_an_image_with_an_alpha_channel_is_read_without_it(core, detectors, monkeypatch):
+    model = sam_model(core, monkeypatch, [(candidates(0), [.99, .3, .2])])
+
+    mask = detect_points(detectors, model, *POINTS, image=torch.zeros((1, HEIGHT, WIDTH, 4)))
+
+    np.testing.assert_array_equal(mask[0].numpy(), candidates(0)[0])
+
+
+def test_a_point_outside_the_image_goes_to_sam_as_it_is(core, detectors, monkeypatch):
+    model = sam_model(core, monkeypatch, [(candidates(0), [.99, .3, .2])])
+
+    detect_points(detectors, model, '[{"x": 5000, "y": -3}]')
+
+    np.testing.assert_array_equal(model.calls[0]["point_coords"], [[5000, -3]])
+
+
+@pytest.mark.parametrize("text", ["590, 330", '{"x": 590, "y": 330}', "{}", '""', "[[590, 330]]", '[{"x": 590}]', '[{"x": null, "y": 330}]', "590"],
+                         ids=["no-json", "no-list", "empty-object", "empty-json-text", "list-of-lists", "no-y", "no-number", "a-number"])
+@pytest.mark.parametrize("name", ["positive_coords", "negative_coords"])
+def test_text_that_is_no_list_of_points_stops_with_the_name_of_the_input_and_a_right_example(core, detectors, monkeypatch, name, text):
+    coords = {"positive_coords": POINTS[0], "negative_coords": POINTS[1], name: text}
+
+    with pytest.raises(ValueError) as error:
+        detect_points(detectors, sam_model(core, monkeypatch, []), *coords.values())
+
+    assert f'{name} must be a JSON list of points such as [{{"x": 590, "y": 330}}]' in str(error.value)
+    assert str(error.value).endswith(text)
+
+
+def test_an_esam_model_is_refused_for_points(core, detectors, monkeypatch):
+    monkeypatch.setitem(core.nodes.NODE_CLASS_MAPPINGS, "Yoloworld_ESAM_Zho", object())
+    model = SimpleNamespace(sam_wrapper=core.ESAMWrapper(object(), "CPU"))
+
+    with pytest.raises(ValueError, match="ESAM model takes boxes, not points"):
+        detect_points(detectors, model, *POINTS)
+
+
+def test_the_device_is_released_when_a_prediction_from_points_fails(core, detectors, monkeypatch):
+    model = sam_model(core, monkeypatch, [])
+    monkeypatch.setattr(model.sam_wrapper, "release_device", released := Mock())
+
+    with pytest.raises(StopIteration):
+        detect_points(detectors, model, *POINTS)
+
+    released.assert_called_once()
+
+
+def test_the_device_is_prepared_before_the_predictions_from_points_and_released_after_them(detectors):
+    steps = []
+    wrapper = SimpleNamespace(prepare_device=lambda: steps.append("prepare"), release_device=lambda: steps.append("release"),
+                              predict=lambda *prompt: steps.append("predict") or [])
+
+    detect_points(detectors, SimpleNamespace(sam_wrapper=wrapper), *POINTS, image=torch.zeros((2, HEIGHT, WIDTH, 3)))
+
+    assert steps == ["prepare", "predict", "predict", "release"]
+
+
+def test_a_cancel_stops_a_batch_before_its_next_image_and_releases_the_device(core, detectors):
+    predicted = []
+
+    def cancel_during_the_prediction(image, points, plabs, bbox, threshold):
+        predicted.append(image)
+        core.comfy.model_management.interrupt_current_processing()
+        return []
+
+    model = SimpleNamespace(sam_wrapper=SimpleNamespace(prepare_device=Mock(), release_device=Mock(), predict=cancel_during_the_prediction))
+
+    try:
+        with pytest.raises(core.comfy.model_management.InterruptProcessingException):
+            detect_points(detectors, model, *POINTS, image=torch.zeros((3, HEIGHT, WIDTH, 3)))
+    finally:
+        core.comfy.model_management.interrupt_current_processing(False)
+
+    assert len(predicted) == 1
+    model.sam_wrapper.release_device.assert_called_once()
+
+
+def test_the_threshold_starts_at_the_confidence_the_sam_detector_window_starts_with(detectors):
+    threshold = next(spec for spec in detectors.SAMDetectorPoints.define_schema().inputs if spec.id == "threshold")
+    window = re.search(r"^\tconfidence = (\d+);$", (ROOT / "js" / "impact-sam-editor.js").read_text(), re.MULTILINE)
+
+    assert threshold.default == int(window[1]) / 100
+
+
+def test_an_empty_text_box_of_the_points_says_which_points_it_takes(detectors):
+    boxes = {spec.id: spec.placeholder for spec in detectors.SAMDetectorPoints.define_schema().inputs if spec.id.endswith("_coords")}
+
+    assert list(boxes) == ["positive_coords", "negative_coords"]
+    assert all(text.startswith(f"{name}: ") for name, text in boxes.items())
