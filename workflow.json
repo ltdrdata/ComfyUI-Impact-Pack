@@ -1,0 +1,831 @@
+{
+  "id": "608d39cc-d281-45f8-940e-769995249209",
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        420
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            14
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "sam-shapes.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "sam-shapes.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "GetImageSize",
+      "pos": [
+        400,
+        0
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            2,
+            8
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            5,
+            11
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PrimitiveInt",
+      "pos": [
+        400,
+        180
+      ],
+      "size": [
+        300,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            3,
+            9
+          ]
+        }
+      ],
+      "title": "width",
+      "widgets_values": [
+        1536,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 1536,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 4,
+      "type": "PrimitiveInt",
+      "pos": [
+        400,
+        480
+      ],
+      "size": [
+        300,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            6,
+            12
+          ]
+        }
+      ],
+      "title": "height",
+      "widgets_values": [
+        1280,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 1280,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 5,
+      "type": "PrimitiveFloat",
+      "pos": [
+        400,
+        300
+      ],
+      "size": [
+        300,
+        80
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            4,
+            10
+          ]
+        }
+      ],
+      "title": "x_ratio",
+      "widgets_values": [
+        0.2
+      ],
+      "widgets_values_named": {
+        "value": 0.2
+      }
+    },
+    {
+      "id": 6,
+      "type": "PrimitiveFloat",
+      "pos": [
+        400,
+        600
+      ],
+      "size": [
+        300,
+        80
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            7,
+            13
+          ]
+        }
+      ],
+      "title": "y_ratio",
+      "widgets_values": [
+        0.7
+      ],
+      "widgets_values_named": {
+        "value": 0.7
+      }
+    },
+    {
+      "id": 7,
+      "type": "ComfyMathExpression",
+      "pos": [
+        780,
+        0
+      ],
+      "size": [
+        370,
+        188
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "inputs": [
+        {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "values.a",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 2
+        },
+        {
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 3
+        },
+        {
+          "name": "values.c",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 4
+        },
+        {
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "left",
+      "widgets_values": [
+        "max(0, round((b - a) - (b - a) * (1 - c)))"
+      ],
+      "widgets_values_named": {
+        "expression": "max(0, round((b - a) - (b - a) * (1 - c)))"
+      }
+    },
+    {
+      "id": 8,
+      "type": "ComfyMathExpression",
+      "pos": [
+        780,
+        480
+      ],
+      "size": [
+        370,
+        188
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "inputs": [
+        {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "values.a",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 5
+        },
+        {
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 6
+        },
+        {
+          "name": "values.c",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 7
+        },
+        {
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            16
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "top",
+      "widgets_values": [
+        "max(0, round((b - a) - (b - a) * (1 - c)))"
+      ],
+      "widgets_values_named": {
+        "expression": "max(0, round((b - a) - (b - a) * (1 - c)))"
+      }
+    },
+    {
+      "id": 9,
+      "type": "ComfyMathExpression",
+      "pos": [
+        780,
+        240
+      ],
+      "size": [
+        370,
+        188
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "inputs": [
+        {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "values.a",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 8
+        },
+        {
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 9
+        },
+        {
+          "name": "values.c",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 10
+        },
+        {
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            17
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "right",
+      "widgets_values": [
+        "max(0, (b - a) - round((b - a) - (b - a) * (1 - c)))"
+      ],
+      "widgets_values_named": {
+        "expression": "max(0, (b - a) - round((b - a) - (b - a) * (1 - c)))"
+      }
+    },
+    {
+      "id": 10,
+      "type": "ComfyMathExpression",
+      "pos": [
+        780,
+        720
+      ],
+      "size": [
+        370,
+        188
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "inputs": [
+        {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "values.a",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 11
+        },
+        {
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 12
+        },
+        {
+          "name": "values.c",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 13
+        },
+        {
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "bottom",
+      "widgets_values": [
+        "max(0, (b - a) - round((b - a) - (b - a) * (1 - c)))"
+      ],
+      "widgets_values_named": {
+        "expression": "max(0, (b - a) - round((b - a) - (b - a) * (1 - c)))"
+      }
+    },
+    {
+      "id": 11,
+      "type": "PadImageNode",
+      "pos": [
+        1210,
+        0
+      ],
+      "size": [
+        340,
+        226
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PadImageNode"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "padding_type.left",
+          "type": "INT",
+          "widget": {
+            "name": "padding_type.left"
+          },
+          "link": 15
+        },
+        {
+          "name": "padding_type.top",
+          "type": "INT",
+          "widget": {
+            "name": "padding_type.top"
+          },
+          "link": 16
+        },
+        {
+          "name": "padding_type.right",
+          "type": "INT",
+          "widget": {
+            "name": "padding_type.right"
+          },
+          "link": 17
+        },
+        {
+          "name": "padding_type.bottom",
+          "type": "INT",
+          "widget": {
+            "name": "padding_type.bottom"
+          },
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        "pad dimensions",
+        0,
+        0,
+        0,
+        0,
+        "color",
+        "#ff0000",
+        0
+      ],
+      "widgets_values_named": {
+        "padding_type": "pad dimensions",
+        "padding_type.left": 0,
+        "padding_type.top": 0,
+        "padding_type.right": 0,
+        "padding_type.bottom": 0,
+        "padding_style": "color",
+        "padding_style.color": "#ff0000",
+        "padding_style.feathering": 0
+      }
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [
+        1610,
+        0
+      ],
+      "size": [
+        560,
+        560
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      11,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      7,
+      1,
+      "INT"
+    ],
+    [
+      3,
+      3,
+      0,
+      7,
+      2,
+      "INT"
+    ],
+    [
+      4,
+      5,
+      0,
+      7,
+      3,
+      "FLOAT"
+    ],
+    [
+      5,
+      2,
+      1,
+      8,
+      1,
+      "INT"
+    ],
+    [
+      6,
+      4,
+      0,
+      8,
+      2,
+      "INT"
+    ],
+    [
+      7,
+      6,
+      0,
+      8,
+      3,
+      "FLOAT"
+    ],
+    [
+      8,
+      2,
+      0,
+      9,
+      1,
+      "INT"
+    ],
+    [
+      9,
+      3,
+      0,
+      9,
+      2,
+      "INT"
+    ],
+    [
+      10,
+      5,
+      0,
+      9,
+      3,
+      "FLOAT"
+    ],
+    [
+      11,
+      2,
+      1,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      12,
+      4,
+      0,
+      10,
+      2,
+      "INT"
+    ],
+    [
+      13,
+      6,
+      0,
+      10,
+      3,
+      "FLOAT"
+    ],
+    [
+      14,
+      1,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      7,
+      1,
+      11,
+      1,
+      "INT"
+    ],
+    [
+      16,
+      8,
+      1,
+      11,
+      2,
+      "INT"
+    ],
+    [
+      17,
+      9,
+      1,
+      11,
+      3,
+      "INT"
+    ],
+    [
+      18,
+      10,
+      1,
+      11,
+      4,
+      "INT"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8372093023255814,
+      "offset": [
+        368.33333333333326,
+        511
+      ]
+    },
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}
