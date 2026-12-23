@@ -41,7 +41,8 @@ async function setup(type, beforeQueued = true, failure, serializationFailure) {
     const result = {};
     const serializations = [];
     const draws = [];
-    app.canvas = { draw() { draws.push(control.value); } };
+    app.graph = { _nodes: [] };
+    app.canvas = { setDirty() {}, draw() { draws.push(control.value); } };
     app.graphToPrompt = function (...args) {
         serializations.push({ receiver: this, args, policy: control.value });
         if (serializationFailure) throw serializationFailure;

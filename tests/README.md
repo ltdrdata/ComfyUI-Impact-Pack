@@ -317,6 +317,12 @@ python3 -m pytest tests/test_e2e_wildcard_cache.py -v
 python3 -m pytest tests/test_e2e_wildcard_tutorials.py -k native -v
 ```
 
+`tests/wildcard_folder_list.test.mjs` checks the `Select to add Wildcard` list of
+every node that has it: Nodes 2.0 gets the wildcards as file paths, the canvas and a
+frontend before 1.61.3 get their names, and a pick adds `__name__` to the text in each.
+`python3 -m pytest tests/test_e2e_wildcard_folder_list.py` opens the list in Chrome
+with both renderers, enters and leaves a folder, and picks the same wildcard twice.
+
 Run CPU hook/cache checks and real SD1.5 conditioning/LoRA comparisons separately:
 
 ```bash

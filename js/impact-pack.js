@@ -120,10 +120,40 @@ export function is_wildcard_label(value) {
 	       value === "Select Wildcard 🟢 Full Cache";
 }
 
-Promise.all([load_wildcards(), load_wildcard_status()]);
+const wildcard_widgets = new WeakMap();
+let shown_wildcards;
+
+async function refresh_wildcards() {
+	await Promise.all([load_wildcards(), load_wildcard_status()]);
+	const now = [get_wildcard_label(), ...wildcards_list].join();
+	if (now === shown_wildcards) return;
+	shown_wildcards = now;
+	if (!app.canvas) return;
+
+	for (const node of nodes_with_those_in_subgraphs(app.graph)) {
+		const widget = wildcard_widgets.get(node);
+		// Nodes 2.0 draws a copy of the options, which stays the same when only the results of the getters change.
+		if (widget)
+			widget.options = Object.defineProperties({}, Object.getOwnPropertyDescriptors(widget.options));
+	}
+	app.canvas.setDirty(true);
+}
+
+refresh_wildcards();
 
 export function get_wildcards_list() {
 	return wildcards_list;
+}
+
+// Since frontend 1.61.3 a list of Nodes 2.0 opens as folders, but only for values that look like file paths.
+const is_folder_list = () => LiteGraph.vueNodesMode && !isBeforeFrontendVersion('1.61.3');
+
+function wildcard_to_path(wildcard) {
+	return wildcard.replace(/^__(.+)__$/, '$1.txt');
+}
+
+function path_to_wildcard(path) {
+	return path.replace(/^(.+)\.txt$/, '__$1__');
 }
 
 export { load_wildcard_status };
@@ -344,11 +374,8 @@ api.addEventListener("latent-send", latentSendHandler);
 api.addEventListener("executed", progressExecuteHandler);
 
 api.addEventListener("executed", async (event) => {
-	if (wildcard_status.on_demand_mode) {
-		await load_wildcard_status();
-		await load_wildcards();
-		app.canvas.setDirty(true);
-	}
+	if (wildcard_status.on_demand_mode)
+		await refresh_wildcards();
 });
 
 app.registerExtension({
@@ -367,7 +394,7 @@ app.registerExtension({
 			label: 'Impact: Refresh Wildcard',
 			function: async () => {
 				await api.fetchApi('/impact/wildcards/refresh');
-				await Promise.all([load_wildcards(), load_wildcard_status()]);
+				await refresh_wildcards();
 				app.extensionManager.toast.add({
 					severity: 'info',
 					summary: 'Refreshed!',
@@ -958,18 +985,29 @@ app.registerExtension({
 
 						node.widgets[tbox_id].value += node._wildcard_value;
 
-						if (wildcard_status.on_demand_mode) {
-							await load_wildcard_status();
-							await load_wildcards();
-							app.canvas.setDirty(true);
-						}
+						if (wildcard_status.on_demand_mode)
+							await refresh_wildcards();
 					}
 			}
+
+			// Nodes 2.0 shows the value kept by the widget class instead of the label from the getter below.
+			const wildcard_widget = node.widgets[combo_id+1];
+			wildcard_widgets.set(node, wildcard_widget);
+			const show_wildcard_placeholder = () => Reflect.set(Object.getPrototypeOf(wildcard_widget), "value", "", wildcard_widget);
+
+			Object.defineProperty(wildcard_widget.options, "placeholder", { get: get_wildcard_label, enumerable: true });
+
+			const onAdded = node.onAdded;
+			node.onAdded = function () {
+				onAdded?.apply(this, arguments);
+				show_wildcard_placeholder();
+			};
 
 			Object.defineProperty(node.widgets[combo_id+1], "value", {
 				set: (value) => {
 				if (!is_wildcard_label(value))
-					node._wildcard_value = value;
+					node._wildcard_value = path_to_wildcard(value);
+				show_wildcard_placeholder();
 				},
 				get: () => { return get_wildcard_label(); }
 			});
@@ -977,7 +1015,7 @@ app.registerExtension({
 			Object.defineProperty(node.widgets[combo_id+1].options, "values", {
 				set: (x) => {},
 				get: () => {
-					return wildcards_list;
+					return is_folder_list() ? wildcards_list.map(wildcard_to_path) : wildcards_list;
 				}
 			});
 
