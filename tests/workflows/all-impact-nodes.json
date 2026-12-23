@@ -1,7 +1,7 @@
 {
   "id": "79741589-67f9-4713-89de-5c22075bb6a9",
   "revision": 0,
-  "last_node_id": 213,
+  "last_node_id": 214,
   "last_link_id": 0,
   "nodes": [
     {
@@ -10889,6 +10889,53 @@
       "properties": {
         "Node name for S&R": "ImpactIsNotEmptyMask"
       }
+    },
+    {
+      "id": 214,
+      "type": "SAMDetectorPoints",
+      "pos": [
+        10081.67242770725,
+        8785.555555555555
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 212,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sam_model",
+          "type": "SAM_MODEL",
+          "link": null
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SAMDetectorPoints"
+      },
+      "widgets_values": [
+        "",
+        "",
+        0.7
+      ],
+      "widgets_values_named": {
+        "positive_coords": "",
+        "negative_coords": "",
+        "threshold": 0.7
+      }
     }
   ],
   "links": [],
@@ -10898,8 +10945,8 @@
     "ds": {
       "scale": 1,
       "offset": [
-        -10510.807986789281,
-        -8535.555555555555
+        -9831.67242770725,
+        -8595.555555555555
       ]
     },
     "frontendVersion": "1.59.15"

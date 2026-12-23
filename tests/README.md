@@ -77,6 +77,9 @@ IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_sam_masks.py test
 
 They check detection grouping, threshold/fallback rules, combined pixels,
 empty predictions, hint layouts, downstream masks and device cleanup.
+`SAMDetector (points)` must give the mask that `mask-points` gives for the same
+points, one mask for each image of a batch, an empty mask without points, and an
+error with a right example for text that is no list of points.
 
 From the Impact Pack root, select the files explicitly:
 `python3 -m pytest tests/wildcards/test_config.py tests/wildcards/test_populate_regression.py tests/wildcards/test_seed_regression.py tests/wildcards/test_wildcard_encoding_strict.py tests/wildcards/test_lora_wildcard_source.py`.

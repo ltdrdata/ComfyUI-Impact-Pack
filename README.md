@@ -74,7 +74,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
         hf download Comfy-Org/sam3.1 checkpoints/sam3.1_multiplex_fp16.safetensors --local-dir models
         ```
       * The model is under the [SAM License](https://huggingface.co/Comfy-Org/sam3.1/blob/main/LICENSE).
-      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it, and the SAM editor uses it when `sam_editor_model` or the SAM Detector settings name it. `SAM2 Video Detector (SEGS)` does not take it.
+      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `SAMDetector (points)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it, and the SAM editor uses it when `sam_editor_model` or the SAM Detector settings name it. `SAM2 Video Detector (SEGS)` does not take it.
       * SAM3 returns one mask for a prompt, without a score, so the `threshold` of a SAM detector and the Confidence of the SAM editor do not apply to it. `device_mode` does not apply either: ComfyUI's model management places the model.
   * `ONNXDetectorProvider` - Loads the ONNX model to provide BBOX_DETECTOR.
     * It takes a model in one of two formats, and stops with an error for a model in another format.
@@ -88,6 +88,8 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `SAMDetector (combined)` - Utilizes the SAM technology to extract the segment at the location indicated by the input SEGS on the input image and outputs it as a unified mask.
   * `SAMDetector (segmented)` - It is similar to `SAMDetector (combined)`, but it also outputs the detected segments separately.
     * It outputs the `combined_mask`, which is a unified mask, and `batch_masks`, which holds the mask of each SEG in batch form. With `mask-points` it holds a single mask for all of them.
+  * `SAMDetector (points)` - Makes a mask from points on the image, without opening the SAM Detector window. `positive_coords` holds the points to include and `negative_coords` the points to leave out, as text in pixels of the image: `[{"x": 590, "y": 330}, {"x": 610, "y": 400}]`. ComfyUI's `SAM3 Detect` takes the same format.
+    * A batch of images gives one mask for each image, from the same points. How much a point of `negative_coords` removes depends on the model. An ESAM model takes no points.
   * `Simple Detector (SEGS)` - Operating primarily with `BBOX_DETECTOR`, and with the additional provision of `SAM_MODEL` or `SEGM_DETECTOR`, this node internally generates improved SEGS through mask operations on both *bbox* and *silhouette*. It serves as a convenient tool to simplify a somewhat intricate workflow.
   * `Simple Detector for Video (SEGS)` – Performs detection on videos composed of image frames. Instead of using a single mask, it performs detection individually on each image frame and generates a SEGS object with a batch of masks. 
   * `SAM2 Video Detector (SEGS)` – Similar to `Simple Detector for Video (SEGS)`, but utilizes SAM2’s video tracking technology to generate a SEGS object with a batch of masks. 

@@ -1490,6 +1490,37 @@
             }
         }
     },
+    "SAMDetectorPoints": {
+        "description": "与 SAM Detector 窗口一样，用图像上的点通过 SAM（Segment Anything）生成遮罩。\n输入一批图像时，用相同的点为每张图像生成一个遮罩，并作为一批遮罩输出。",
+        "display_name": "SAM 检测器 (点)",
+        "inputs": {
+            "sam_model": {
+                "name": "SAM 模型",
+                "tooltip": "用于轮廓检测的 Segment Anything 模型。\n请务必使用通过“SAM 加载器 (Impact)”节点加载的 SAM_MODEL 作为输入。\nESAM 模型不接受点。"
+            },
+            "image": {
+                "name": "图像",
+                "tooltip": "点所在的图像。"
+            },
+            "positive_coords": {
+                "name": "positive_coords",
+                "tooltip": "positive_coords：要包含在遮罩中的点，以 JSON 填写图像的像素坐标：[{\"x\": 590, \"y\": 330}, ...]\n与 ComfyUI 的 SAM3 Detect 格式相同。"
+            },
+            "negative_coords": {
+                "name": "negative_coords",
+                "tooltip": "negative_coords：要从遮罩中排除的点，格式与 positive_coords 相同，可以留空。\n一个点能排除多少取决于模型。"
+            },
+            "threshold": {
+                "name": "阈值",
+                "tooltip": "SAM（Segment Anything）会为一个区域给出多个带分数的遮罩。分数不低于此值的遮罩会被合并；如果没有，则使用分数最高的遮罩。\n值越高，遮罩越窄。对于人物，可能只选中衣服而不是整个人。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "遮罩"
+            }
+        }
+    },
     "ImpactSimpleDetectorSEGS": {
         "description": "主要使用 BBOX 检测器运行，可选添加 SAM 模型或 SEGM 检测器来生成改进的 SEGS。",
         "display_name": "简单检测器 (SEGS)",
