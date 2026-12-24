@@ -829,7 +829,7 @@
             },
             "detailer_hook": {
                 "name": "Detailer hook",
-                "tooltip": "连接一个hook，可以在该节点执行的中间阶段执行各种功能。"
+                "tooltip": "如果 hook 带有采样器（例如自定义采样器 hook），则使用该采样器代替“采样器名称”。预览 hook 会在处理完每个区域后显示第一帧。hook 的其他功能不会应用于此节点。"
             },
             "refiner_basic_pipe_opt": {
                 "name": "Refiner 基本管道",

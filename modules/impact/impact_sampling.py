@@ -1,3 +1,4 @@
+import copy
 import inspect
 import logging
 
@@ -104,6 +105,15 @@ def ksampler(sampler_name, total_sigmas, extra_options={}, inpaint_options={}):
     return samplers.KSAMPLER(sampler_function, extra_options, inpaint_options)
 
 
+def with_noise_of_the_whole_schedule(sampler, total_sigmas):
+    sampler_function = getattr(sampler, 'sampler_function', None)
+    for sampler_name in WHOLE_SCHEDULE_NOISE_SAMPLERS:
+        if sampler_function is getattr(k_diffusion_sampling, f"sample_{sampler_name}"):
+            sampler = copy.copy(sampler)
+            sampler.sampler_function = ksampler(sampler_name, total_sigmas).sampler_function
+    return sampler
+
+
 PREVIEW_WINDOW = "impact_preview_window"
 DISPLAY_ID_OF_NO_NODE = "impact_preview_window"
 
@@ -198,7 +208,7 @@ def sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, s
 
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
                      latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
-                     span_part=None):
+                     span_part=None, refiner_start_at_step=None):
 
     total_sigmas = sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, scheduler_func)
     sigmas = total_sigmas
@@ -229,6 +239,8 @@ def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler
 
     if sampler_opt is None:
         impact_sampler = ksampler(sampler_name, total_sigmas)
+    elif refiner_start_at_step is not None and refiner_start_at_step < len(total_sigmas) - 1:
+        impact_sampler = with_noise_of_the_whole_schedule(sampler_opt, total_sigmas)
     else:
         impact_sampler = sampler_opt
 
@@ -267,16 +279,17 @@ def ksampler_wrapper(model, seed, steps, cfg, sampler_name, scheduler, positive,
         start_at_step = advanced_steps - steps
         end_at_step = start_at_step + math.floor(steps * (1.0 - refiner_ratio))
 
+        # Both parts have the same seed. An SDE sampler that made its noise for each part alone would add the same noise twice.
         temp_latent = separated_sample(model, True, seed, advanced_steps, cfg, sampler_name, scheduler,
                                        positive, negative, latent_image, start_at_step, end_at_step, True,
-                                       sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func)
+                                       sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func, refiner_start_at_step=end_at_step)
 
         if 'noise_mask' in latent_image:
             temp_latent = composite_masked(latent_image, temp_latent, latent_image['noise_mask'])
 
         refined_latent = separated_sample(refiner_model, False, seed, advanced_steps, cfg, sampler_name, scheduler,
                                           refiner_positive, refiner_negative, temp_latent, end_at_step, advanced_steps + 1, False,
-                                          sigma_ratio=sigma_factor, sampler_opt=sampler_opt, scheduler_func=scheduler_func)
+                                          sigma_ratio=sigma_factor, sampler_opt=sampler_opt, scheduler_func=scheduler_func, refiner_start_at_step=end_at_step)
 
     return refined_latent
 
