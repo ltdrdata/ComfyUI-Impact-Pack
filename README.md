@@ -74,7 +74,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
         hf download Comfy-Org/sam3.1 checkpoints/sam3.1_multiplex_fp16.safetensors --local-dir models
         ```
       * The model is under the [SAM License](https://huggingface.co/Comfy-Org/sam3.1/blob/main/LICENSE).
-      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it, and the SAM editor uses it when `sam_editor_model` or the SAM Detector settings name it. `SAM2 Video Detector (SEGS)` does not take it.
+      * It works where a `SAM_MODEL` is used on an image: `SAMDetector (combined)`, `SAMDetector (segmented)`, `SAMDetector (points)`, `Simple Detector (SEGS)` and the `sam_model_opt` of the detailers. `SAM3 Video Detector (SEGS)` tracks with it, and the SAM editor uses it when `sam_editor_model` or the SAM Detector settings name it. `SAM2 Video Detector (SEGS)` does not take it.
       * SAM3 returns one mask for a prompt, without a score, so the `threshold` of a SAM detector and the Confidence of the SAM editor do not apply to it. `device_mode` does not apply either: ComfyUI's model management places the model.
   * `ONNXDetectorProvider` - Loads the ONNX model to provide BBOX_DETECTOR.
     * It takes a model in one of two formats, and stops with an error for a model in another format.
@@ -88,6 +88,8 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `SAMDetector (combined)` - Utilizes the SAM technology to extract the segment at the location indicated by the input SEGS on the input image and outputs it as a unified mask.
   * `SAMDetector (segmented)` - It is similar to `SAMDetector (combined)`, but it also outputs the detected segments separately.
     * It outputs the `combined_mask`, which is a unified mask, and `batch_masks`, which holds the mask of each SEG in batch form. With `mask-points` it holds a single mask for all of them.
+  * `SAMDetector (points)` - Makes a mask from points on the image, without opening the SAM Detector window. `positive_coords` holds the points to include and `negative_coords` the points to leave out, as text in pixels of the image: `[{"x": 590, "y": 330}, {"x": 610, "y": 400}]`. ComfyUI's `SAM3 Detect` takes the same format.
+    * A batch of images gives one mask for each image, from the same points. How much a point of `negative_coords` removes depends on the model. An ESAM model takes no points.
   * `Simple Detector (SEGS)` - Operating primarily with `BBOX_DETECTOR`, and with the additional provision of `SAM_MODEL` or `SEGM_DETECTOR`, this node internally generates improved SEGS through mask operations on both *bbox* and *silhouette*. It serves as a convenient tool to simplify a somewhat intricate workflow.
   * `Simple Detector for Video (SEGS)` – Performs detection on videos composed of image frames. Instead of using a single mask, it performs detection individually on each image frame and generates a SEGS object with a batch of masks. 
   * `SAM2 Video Detector (SEGS)` – Similar to `Simple Detector for Video (SEGS)`, but utilizes SAM2’s video tracking technology to generate a SEGS object with a batch of masks. 
@@ -233,7 +235,8 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `PreviewDetailerHook` - Connecting this hook node helps provide assistance for viewing previews whenever SEGS Detailing tasks are completed. When working with a large number of SEGS, such as Make Tile SEGS, it allows for monitoring the situation as improvements progress incrementally.
     * Since this is the hook applied when pasting onto the original image, it has no effect on nodes like `SEGSDetailer`.
   * `VariationNoiseDetailerHookProvider` - Apply variation seed to the detailer. It can be applied in multiple stages through combine.
-  * `CustomSamplerDetailerHookProvider` - Provides a hook that makes the Detailer nodes sample with the given sampler. When hooks are joined by `DetailerHookCombine`, the sampler of the first hook that has one is used.
+  * `CustomSamplerDetailerHookProvider` - Provides a hook that makes the Detailer nodes sample with the given sampler in place of their `sampler_name`. When hooks are joined by `DetailerHookCombine`, the sampler of the first hook that has one is used.
+    * `Detailer For Video (SEGS/pipe)` uses the sampler of a hook and the preview of `PreviewDetailerHook`. The other effects of a hook are not applied there. `SEGSDetailer` and `SEGSDetailer For Video (SEGS/pipe)` have no hook input.
   * `LamaRemoverDetailerHookProvider` – Applies Lama Remover to the upscaled image during the detailing stage. If `skip_sampling` is set to True, Lama Remover can be used alone without the detailing stage, allowing it to simply remove detected regions.
       * Not applicable for **AnimateDiff** detailers. When using `DetailerHookCombine`, `skip_sampling` is only applied if it is set to `True` for all processing hooks. Advanced-options hooks are neutral for this decision.
       * To use this node, the node pack at [Layer-norm/comfyui-lama-remover](https://github.com/Layer-norm/comfyui-lama-remover) must be installed.
@@ -291,6 +294,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * Wildcard files can be used by placing `.txt` or `.yaml` files under either `ComfyUI-Impact-Pack/wildcards` or `ComfyUI-Impact-Pack/custom_wildcards` paths.
     * You can download and use [Wildcard YAML](https://civitai.com/models/138970/billions-of-wildcards-all-in-one) files in this format.
     * After the first execution, you can change the custom wildcards path in the `custom_wildcards` entry within the `ComfyUI-Impact-Pack/impact-pack.ini` file created.
+    * `Select to add Wildcard` adds the picked wildcard to the text. With Nodes 2.0 its list opens as folders (ComfyUI frontend 1.61.3 or later). Every name in them ends in `.txt`, also that of a wildcard from a `.yaml` file.
   * `ImpactWildcardProcessor` - The text is generated by processing the wildcard in the Text. If the mode is set to "populate", a dynamic prompt is generated with each execution and the input is filled in the second textbox. If the mode is set to "fixed", the content of the second textbox remains unchanged.
     * When an image is generated with the "fixed" mode, the prompt used for that particular generation is stored in the metadata.
   * `ImpactWildcardEncode` - Similar to ImpactWildcardProcessor, this provides the loading functionality of LoRAs (e.g. `<lora:some_awesome_lora:0.7:1.2>`). Populated prompts are encoded using the clip after all the lora loading is done.

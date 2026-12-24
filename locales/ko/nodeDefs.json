@@ -784,7 +784,7 @@
             },
             "detailer_hook": {
                 "name": "디테일러 후크",
-                "tooltip": "이 노드의 실행 중간단계에서 여러가지 기능을 수행할 수 있는 후크를 연결합니다."
+                "tooltip": "커스텀 샘플러 후크처럼 후크가 샘플러를 가지고 있으면 '샘플러 이름' 대신 그 샘플러를 사용합니다. 미리보기 후크는 각 영역을 처리할 때마다 첫 프레임을 보여줍니다. 후크의 다른 기능은 이 노드에 적용되지 않습니다."
             },
             "refiner_basic_pipe_opt": {
                 "name": "리파이너 기본 파이프",
@@ -1377,6 +1377,37 @@
             },
             "1": {
                 "name": "마스크 배치"
+            }
+        }
+    },
+    "SAMDetectorPoints": {
+        "description": "SAM Detector 창처럼, 이미지 위의 점으로 SAM(Segment Anything) 마스크를 만듭니다.\n이미지 배치를 넣으면 같은 점으로 이미지마다 마스크를 하나씩 만들어 마스크 배치로 출력합니다.",
+        "display_name": "SAM 감지기 (점)",
+        "inputs": {
+            "sam_model": {
+                "name": "sam 모델",
+                "tooltip": "실루엣 감지를 위한 Segment Anything 모델입니다.\n반드시 'SAMLoader (Impact)' 노드로 불러온 SAM_MODEL을 입력으로 사용하세요.\nESAM 모델은 점을 받지 못합니다."
+            },
+            "image": {
+                "name": "이미지",
+                "tooltip": "점이 놓인 이미지입니다."
+            },
+            "positive_coords": {
+                "name": "positive_coords",
+                "tooltip": "positive_coords: 마스크에 넣을 점들입니다. 이미지의 픽셀 좌표를 JSON으로 적습니다: [{\"x\": 590, \"y\": 330}, ...]\nComfyUI의 SAM3 Detect와 같은 형식입니다."
+            },
+            "negative_coords": {
+                "name": "negative_coords",
+                "tooltip": "negative_coords: 마스크에서 뺄 점들입니다. 형식은 positive_coords와 같고, 비워 두어도 됩니다.\n점 하나가 얼마나 빼는지는 모델마다 다릅니다."
+            },
+            "threshold": {
+                "name": "감지 임계치",
+                "tooltip": "SAM(Segment Anything)은 한 영역에 대해 점수가 매겨진 마스크 여러 개를 제안합니다. 점수가 이 값 이상인 마스크들을 합치고, 그런 마스크가 없으면 점수가 가장 높은 것을 사용합니다.\n값이 높을수록 더 좁은 마스크가 됩니다. 사람의 경우 전신 대신 옷만 잡힐 수 있습니다."
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "마스크"
             }
         }
     },

@@ -1,3 +1,4 @@
+import json
 import logging
 
 import impact.core as core
@@ -78,6 +79,45 @@ class SAMDetectorSegmented(ImpactNode):
                                                                   threshold, bbox_expansion, mask_hint_threshold,
                                                                   mask_hint_use_negative)
         return io.NodeOutput(combined_mask, batch_masks)
+
+
+class SAMDetectorPoints(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="SAMDetectorPoints",
+            display_name="SAMDetector (points)",
+            category="ImpactPack/Detector",
+            description="Makes a mask from points on the image with SAM (Segment Anything), as the SAM Detector window does.\nA batch of images gives a batch of masks, one for each image, from the same points.",
+            inputs=[
+                io.Custom("SAM_MODEL").Input("sam_model", tooltip=SAM_MODEL_TOOLTIP["tooltip"] + "\nAn ESAM model takes no points."),
+                io.Image.Input("image", tooltip="The image the points lie on."),
+                # a text box of the classic page shows its placeholder in place of its name
+                io.String.Input("positive_coords", multiline=True, default="", placeholder='positive_coords: points to include, such as\n[{"x": 590, "y": 330}]',
+                                tooltip='positive_coords: the points that belong in the mask, as JSON in pixels of the image: [{"x": 590, "y": 330}, ...]\nSAM3 Detect of ComfyUI takes the same format.'),
+                io.String.Input("negative_coords", multiline=True, default="", placeholder='negative_coords: points to leave out, such as\n[{"x": 638, "y": 125}]',
+                                tooltip="negative_coords: the points to leave out of the mask, in the format of positive_coords. It can stay empty.\nHow much a point removes depends on the model."),
+                io.Float.Input("threshold", default=0.70, min=0.0, max=1.0, step=0.01, tooltip=SAM_THRESHOLD_TOOLTIP),
+            ],
+            outputs=[io.Mask.Output()],
+        )
+
+    @staticmethod
+    def parse_points(name, text):
+        try:
+            points = json.loads(text) if text.strip() else []
+            if not isinstance(points, list):
+                raise TypeError("not a list")
+            return [(float(point["x"]), float(point["y"])) for point in points]
+        except (ValueError, KeyError, TypeError) as e:
+            raise ValueError(f'[Impact Pack] SAMDetector (points): {name} must be a JSON list of points such as [{{"x": 590, "y": 330}}], but it is: {text}') from e
+
+    @classmethod
+    def execute(cls, sam_model, image, positive_coords, negative_coords, threshold):
+        positive = cls.parse_points("positive_coords", positive_coords)
+        negative = cls.parse_points("negative_coords", negative_coords)
+        plabs = [1] * len(positive) + [0] * len(negative)
+        return io.NodeOutput(core.make_sam_mask_from_points(sam_model, image, positive + negative, plabs, threshold))
 
 
 class BboxDetectorForEach:

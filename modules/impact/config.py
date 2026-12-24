@@ -33,14 +33,20 @@ def write_config():
                             'gpu_gaussian_blur': str(get_config()['gpu_gaussian_blur']),
                             'wildcard_cache_limit_mb': str(get_config()['wildcard_cache_limit_mb']),
                         }
-    with open(config_path, 'w') as configfile:
+    with open(config_path, 'w', encoding='utf-8') as configfile:
         config.write(configfile)
 
 
 def read_config():
     try:
         config = configparser.ConfigParser()
-        config.read(config_path)
+        try:
+            # utf-8-sig also accepts a file saved as "UTF-8 with BOM" by Windows editors
+            config.read(config_path, encoding='utf-8-sig')
+        except UnicodeDecodeError:
+            # an impact-pack.ini written before the encoding was fixed uses the locale encoding
+            config = configparser.ConfigParser()
+            config.read(config_path)
         default_conf = config['default']
 
         custom_wildcards_path = default_conf.get('custom_wildcards', '').strip('\'"')

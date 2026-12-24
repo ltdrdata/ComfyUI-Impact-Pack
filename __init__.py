@@ -52,7 +52,7 @@ from .modules.impact.impact_pack import (
     LatentSender, LatentReceiver, ImpactWildcardProcessor, ImpactWildcardEncode, ImpactSchedulerAdapter, CropRegionXYFactorDetailerHookProvider,
 )
 from .modules.impact.detectors import (
-    SAMDetectorCombined, SAMDetectorSegmented, BboxDetectorForEach, SegmDetectorForEach, SimpleDetectorForAnimateDiff, SAM2VideoDetectorSEGS,
+    SAMDetectorCombined, SAMDetectorSegmented, SAMDetectorPoints, BboxDetectorForEach, SegmDetectorForEach, SimpleDetectorForAnimateDiff, SAM2VideoDetectorSEGS,
     SAM3VideoDetectorSEGS, SimpleDetectorForEach, SimpleDetectorForEachPipe, BboxDetectorCombined, SegmDetectorCombined,
 )
 from .modules.impact.pipe import (
@@ -123,6 +123,7 @@ NODE_CLASS_MAPPINGS = {
 
     "SAMDetectorCombined": SAMDetectorCombined,
     "SAMDetectorSegmented": SAMDetectorSegmented,
+    "SAMDetectorPoints": SAMDetectorPoints,
 
     "FaceDetailer": FaceDetailer,
     "FaceDetailerPipe": FaceDetailerPipe,
@@ -397,6 +398,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
     "SAMDetectorCombined": "SAMDetector (combined)",
     "SAMDetectorSegmented": "SAMDetector (segmented)",
+    "SAMDetectorPoints": "SAMDetector (points)",
     "FaceDetailerPipe": "FaceDetailer (pipe)",
     "MaskDetailerPipe": "MaskDetailer (pipe)",
 

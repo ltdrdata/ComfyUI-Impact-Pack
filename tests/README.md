@@ -77,6 +77,9 @@ IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_sam_masks.py test
 
 They check detection grouping, threshold/fallback rules, combined pixels,
 empty predictions, hint layouts, downstream masks and device cleanup.
+`SAMDetector (points)` must give the mask that `mask-points` gives for the same
+points, one mask for each image of a batch, an empty mask without points, and an
+error with a right example for text that is no list of points.
 
 From the Impact Pack root, select the files explicitly:
 `python3 -m pytest tests/wildcards/test_config.py tests/wildcards/test_populate_regression.py tests/wildcards/test_seed_regression.py tests/wildcards/test_wildcard_encoding_strict.py tests/wildcards/test_lora_wildcard_source.py`.
@@ -133,6 +136,14 @@ Checks preserve tensors, pixels, dtype, frame order, hooks and tutorial node
 paths while bounding mask/latent concatenation allocations before sampling.
 Learned-model operations and HTTP registration are controlled; no model weights,
 GPU or server are required, and full AnimateDiff inference is not tested.
+`Detailer For Video (SEGS/pipe)` also runs the real sampling with an exact denoiser: the sampler
+of its hook must draw every region of every frame, alone, joined with the CoreML, Preview and
+VariationNoise hooks, and in the steps of the refiner. `sampler_name` must then change nothing,
+and a hook without a sampler must leave the frames as they are without a hook.
+With a refiner, an SDE sampler in the hook must draw the same frames as that sampler in
+`sampler_name`, here and in `Detailer (SEGS/pipe)`, so that the refiner does not add the noise
+of the first steps again. Without a refiner, or with one that gets no step, it must draw what the
+sampler itself draws. A sampler function or class of another pack must be called as it is given.
 
 Against an isolated server, run
 `IMPACT_TUTORIALS_DIR=/path/to/ComfyUI-extension-tutorials python tests/e2e_animatediff_tutorials.py --base-url http://127.0.0.1:18188 --artifacts /tmp/impact-animatediff-tutorials`
@@ -300,9 +311,6 @@ assert the actual POSTed seed, since backend history can normalize it after popu
 Native promoted widgets retain core identity and bookkeeping. These cases cover
 fixed queues and manual invalidation; the frontend's populate/before projection
 recreation behavior belongs in a separate core reproducer, not this fix's tests.
-`tests/test_wildcard_cache_artifacts.py` checks that the original prompt POST is
-saved before output/preview assertions, including when either assertion fails.
-It imports the Playwright harness but does not launch Chrome or a server.
 
 Fixed also pauses automatic variation of choices in `populated_text`, even if the
 selected policy is randomize. Use populate with the expression in `wildcard_text`
@@ -316,6 +324,12 @@ Run the Chrome checks against an isolated server:
 python3 -m pytest tests/test_e2e_wildcard_cache.py -v
 python3 -m pytest tests/test_e2e_wildcard_tutorials.py -k native -v
 ```
+
+`tests/wildcard_folder_list.test.mjs` checks the `Select to add Wildcard` list of
+every node that has it: Nodes 2.0 gets the wildcards as file paths, the canvas and a
+frontend before 1.61.3 get their names, and a pick adds `__name__` to the text in each.
+`python3 -m pytest tests/test_e2e_wildcard_folder_list.py` opens the list in Chrome
+with both renderers, enters and leaves a folder, and picks the same wildcard twice.
 
 Run CPU hook/cache checks and real SD1.5 conditioning/LoRA comparisons separately:
 

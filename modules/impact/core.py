@@ -1024,6 +1024,31 @@ def make_sam_mask(sam, segs, image, detection_hint, dilation,
     return mask
 
 
+def make_sam_mask_from_points(sam, images, points, plabs, threshold):
+    sam_obj = sam_wrapper_of(sam)
+    if isinstance(sam_obj, ESAMWrapper):
+        raise ValueError("[Impact Pack] SAMDetector (points): an ESAM model takes boxes, not points. Load a SAM, SAM2 or SAM3 model in 'SAMLoader (Impact)'.")
+
+    masks = torch.zeros(images.shape[:3], dtype=torch.float32, device="cpu")
+    if not points:
+        return masks
+
+    sam_obj.prepare_device()
+
+    try:
+        for i, image in enumerate(images):
+            comfy.model_management.throw_exception_if_processing_interrupted()
+            image = np.clip(255. * image[..., :3].cpu().numpy(), 0, 255).astype(np.uint8)
+            mask = utils.combine_masks2(sam_obj.predict(image, points, plabs, None, threshold))
+            if mask is not None:
+                masks[i] = mask
+
+    finally:
+        sam_obj.release_device()
+
+    return masks
+
+
 def generate_detection_hints(image, seg, center, detection_hint, dilated_bbox, mask_hint_threshold, use_small_negative,
                              mask_hint_use_negative):
     [x1, y1, x2, y2] = dilated_bbox

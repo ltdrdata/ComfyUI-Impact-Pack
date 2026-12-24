@@ -46,11 +46,5 @@ def test_a_latent_reaches_the_receiver_whatever_the_preview_method(sender, shape
     assert torch.equal(sender.send(latent, method), latent)
 
 
-def test_a_latent_that_the_preview_method_fits_reaches_the_receiver(sender):
-    latent = torch.randn(1, 4, 8, 8)
-
-    assert torch.equal(sender.send(latent, "Latent2RGB-SD15"), latent)
-
-
 def test_the_new_methods_stand_behind_the_existing_ones(sender):
     assert sender.methods == METHODS

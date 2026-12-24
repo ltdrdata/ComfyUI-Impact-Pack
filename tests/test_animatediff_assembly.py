@@ -1,3 +1,4 @@
+import functools
 import importlib
 import os
 from pathlib import Path
@@ -360,3 +361,210 @@ def test_tutorial_segs_to_detailer_to_paste(core, detailer_nodes, monkeypatch, s
         torch.testing.assert_close(torch.as_tensor(seg.cropped_mask), mask, rtol=0, atol=0)
     if source == "tiles-control":
         torch.testing.assert_close(control_image, control_before, rtol=0, atol=0)
+
+
+class ExactDenoiserOfUnitGaussianLatents(torch.nn.Module):
+    dtype = torch.float32
+
+    def __init__(self, sigma):
+        super().__init__()
+        self.sigma = sigma
+
+    def forward(self, x, timesteps, **kwargs):
+        sigma = self.sigma(timesteps).reshape(-1, 1, 1, 1)
+        return x * sigma / torch.sqrt(sigma ** 2 + 1)
+
+
+@pytest.fixture
+def video(core, detailer_nodes, monkeypatch, tmp_path):
+    import comfy.latent_formats
+    import comfy.model_base
+    import comfy.model_patcher
+    import comfy.supported_models_base
+    from comfy_extras.nodes_mask import LatentCompositeMasked
+    from impact import hooks
+    from impact.impact_pack import DetailerForEachPipe
+    from server import PromptServer
+
+    monkeypatch.setitem(core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
+    monkeypatch.setattr(hooks.folder_paths, "get_temp_directory", lambda: str(tmp_path))
+    shown = Mock()
+    monkeypatch.setattr(PromptServer.instance, "send_sync", shown, raising=False)
+
+    def model():
+        config = comfy.supported_models_base.BASE({"disable_unet_model_creation": True})
+        config.latent_format = comfy.latent_formats.LatentFormat()
+        base = comfy.model_base.BaseModel(config, model_type=comfy.model_base.ModelType.EPS)
+        base.diffusion_model = ExactDenoiserOfUnitGaussianLatents(base.model_sampling.sigma)
+        return comfy.model_patcher.ModelPatcher(base, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
+
+    vae = SimpleNamespace(encode=lambda image: torch.nn.functional.interpolate(image.movedim(-1, 1), scale_factor=1 / 8).repeat(1, 2, 1, 1)[:, :4],
+                          decode=lambda latent: torch.nn.functional.interpolate(latent[:, :3], scale_factor=8).movedim(1, -1),
+                          spacial_compression_encode=lambda: 8)
+    cond = [[torch.zeros(1, 1, 8), {}]]
+    regions = [core.SEG(None, np.ones((64, 64), np.float32), 1.0, box, box, "tile") for box in ((0, 0, 64, 64), (64, 0, 128, 64))]
+
+    def detail(hook=None, sampler_name="euler", refiner_ratio=None, picture=False, scheduler_func=None):
+        pipe = model(), object(), vae, cond, cond
+        refiner = None if refiner_ratio is None else (model(), object(), vae, cond, cond)
+        if picture:
+            return DetailerForEachPipe().doit(
+                torch.full((1, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, 5, 1.0, sampler_name, "normal", 0.5, 0, True, True, pipe, "",
+                refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, scheduler_func_opt=scheduler_func)[0]
+        return detailer_nodes[0].DetailerForEachPipeForAnimateDiff.doit(
+            torch.full((3, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, 5, 1.0, sampler_name, "normal", 0.5, 0, pipe,
+            refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, scheduler_func_opt=scheduler_func)[0]
+
+    other_hooks = {"CoreML": hooks.CoreMLHook("512x512"), "Preview": hooks.PreviewDetailerHook("1", 95),
+                   "VariationNoise": hooks.VariationNoiseDetailerHookProvider(3, 0.5)}
+    return SimpleNamespace(detail=detail, hooks=hooks, other_hooks=other_hooks, shown=shown)
+
+
+def painter(value):
+    import comfy.samplers
+    calls = []
+
+    def paint(model, x, sigmas, **kwargs):
+        calls.append(sigmas.tolist())
+        return torch.full_like(x, value)
+
+    return comfy.samplers.KSAMPLER(paint), calls
+
+
+@pytest.mark.parametrize("before,after", [
+    ([], []), ([], ["CoreML"]), (["CoreML"], []), ([], ["Preview"]), (["VariationNoise"], []), (["Preview", "CoreML"], ["VariationNoise"]),
+], ids=["alone", "before CoreML", "after CoreML", "before Preview", "after VariationNoise", "between three"])
+def test_the_video_detailer_draws_every_region_of_every_frame_with_the_sampler_of_its_hook(video, before, after):
+    sampler, calls = painter(0.75)
+    hook = video.hooks.CustomSamplerDetailerHookProvider(sampler)
+    for name in before:
+        hook = video.hooks.DetailerHookCombine(video.other_hooks[name], hook)
+    for name in after:
+        hook = video.hooks.DetailerHookCombine(hook, video.other_hooks[name])
+
+    frames = video.detail(hook)
+
+    torch.testing.assert_close(frames, torch.full((3, 64, 128, 3), 0.75), rtol=0, atol=1 / 255)
+    assert len(calls) == 2
+    assert video.shown.call_count == (2 if "Preview" in before + after else 0)
+
+
+def test_the_refiner_of_the_video_detailer_samples_its_steps_with_the_sampler_of_the_hook_too(video):
+    sampler, calls = painter(0.75)
+
+    video.detail(video.hooks.CustomSamplerDetailerHookProvider(sampler), refiner_ratio=0.4)
+
+    assert [len(sigmas) - 1 for sigmas in calls] == [3, 2, 3, 2]
+
+
+def test_the_sampler_name_of_the_video_detailer_changes_nothing_with_a_sampler_in_the_hook(video):
+    given = []
+    for sampler_name in ("euler", "dpm_2"):
+        sampler, calls = painter(0.75)
+        video.detail(video.hooks.CustomSamplerDetailerHookProvider(sampler), sampler_name)
+        given.append(calls)
+
+    assert len(given[0]) == 2 and given[0] == given[1]
+
+
+@pytest.mark.parametrize("name", ["CoreML", "Preview", "VariationNoise"])
+def test_a_hook_without_a_sampler_leaves_the_frames_of_the_video_detailer_as_they_are_without_a_hook(video, name):
+    assert torch.equal(video.detail(video.other_hooks[name]), video.detail())
+
+
+SDE_SAMPLERS = ["dpmpp_sde", "dpmpp_sde_gpu", "dpmpp_2m_sde", "dpmpp_2m_sde_gpu", "dpmpp_3m_sde", "dpmpp_3m_sde_gpu"]
+
+
+def sampler_hook(video, sampler_name, **options):
+    import comfy.samplers
+    return video.hooks.CustomSamplerDetailerHookProvider(comfy.samplers.ksampler(sampler_name, options))
+
+
+def hook_of_the_bare_sampler(video, sampler_name, **options):
+    import comfy.samplers
+    from comfy.k_diffusion import sampling
+    return video.hooks.CustomSamplerDetailerHookProvider(
+        comfy.samplers.KSAMPLER(lambda *args, **kwargs: getattr(sampling, f"sample_{sampler_name}")(*args, **options, **kwargs)))
+
+
+@pytest.mark.parametrize("picture", [False, True], ids=["video", "picture"])
+@pytest.mark.parametrize("refiner_ratio", [0.2, 0.4], ids=["refiner of 1 step", "refiner of 2 steps"])
+@pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
+def test_an_sde_sampler_in_the_hook_draws_with_a_refiner_what_it_draws_as_the_sampler_name(video, sampler_name, refiner_ratio, picture):
+    by_name = video.detail(sampler_name=sampler_name, refiner_ratio=refiner_ratio, picture=picture)
+
+    assert torch.equal(video.detail(sampler_hook(video, sampler_name), refiner_ratio=refiner_ratio, picture=picture), by_name)
+
+
+def test_an_sde_sampler_in_the_hook_keeps_its_options_with_a_refiner(video):
+    without_noise = video.detail(sampler_hook(video, "dpmpp_sde", eta=0.0), refiner_ratio=0.4)
+
+    assert torch.equal(without_noise, video.detail(hook_of_the_bare_sampler(video, "dpmpp_sde", eta=0.0), refiner_ratio=0.4))
+
+
+@pytest.mark.parametrize("picture", [False, True], ids=["video", "picture"])
+@pytest.mark.parametrize("sampler_name", SDE_SAMPLERS)
+def test_an_sde_sampler_in_the_hook_draws_without_a_refiner_as_the_sampler_itself_does(video, sampler_name, picture):
+    frames = video.detail(sampler_hook(video, sampler_name), picture=picture)
+
+    assert torch.equal(frames, video.detail(hook_of_the_bare_sampler(video, sampler_name), picture=picture))
+
+
+@pytest.mark.parametrize("picture", [False, True], ids=["video", "picture"])
+@pytest.mark.parametrize("refiner_ratio,steps_of_the_schedule", [(0.0, 10), (0.4, 8)], ids=["ratio 0", "schedule that ends before the refiner"])
+@pytest.mark.parametrize("sampler_name", ["dpmpp_sde", "dpmpp_2m_sde", "dpmpp_3m_sde"])
+def test_a_refiner_without_a_step_leaves_the_frames_of_an_sde_sampler_in_the_hook_as_they_are_without_a_refiner(video, sampler_name, refiner_ratio, steps_of_the_schedule, picture):
+    def schedule(model, sampler_name, steps):
+        import comfy.samplers
+        return comfy.samplers.calculate_sigmas(model.get_model_object("model_sampling"), "normal", steps_of_the_schedule)
+
+    frames = video.detail(sampler_hook(video, sampler_name), refiner_ratio=refiner_ratio, picture=picture, scheduler_func=schedule)
+
+    assert torch.equal(frames, video.detail(sampler_hook(video, sampler_name), picture=picture, scheduler_func=schedule))
+
+
+@pytest.mark.parametrize("around", [False, True], ids=["of its own", "around the one of ComfyUI"])
+def test_a_function_of_another_pack_with_the_name_of_an_sde_sampler_is_called_with_a_refiner_and_given_no_noise(video, around):
+    import comfy.samplers
+    from comfy.k_diffusion import sampling
+    calls = []
+
+    def sample_dpmpp_2m_sde(model, x, sigmas, extra_args=None, callback=None, disable=None, **others):
+        calls.append(others)
+        return torch.full_like(x, 0.75)
+
+    function = functools.wraps(sampling.sample_dpmpp_2m_sde)(sample_dpmpp_2m_sde) if around else sample_dpmpp_2m_sde
+    frames = video.detail(video.hooks.CustomSamplerDetailerHookProvider(comfy.samplers.KSAMPLER(function)), refiner_ratio=0.4)
+
+    assert calls == [{}] * 4
+    torch.testing.assert_close(frames, torch.full((3, 64, 128, 3), 0.75), rtol=0, atol=1 / 255)
+
+
+def test_a_sampler_class_of_another_pack_with_an_sde_sampler_samples_with_a_refiner_and_keeps_its_options(video):
+    import comfy.samplers
+    from comfy.k_diffusion import sampling
+    seen = []
+
+    class Sampler(comfy.samplers.KSAMPLER):
+        def sample(self, *args, **kwargs):
+            seen.append((self.extra_options, self.inpaint_options))
+            return super().sample(*args, **kwargs)
+
+    sampler = Sampler(sampling.sample_dpmpp_2m_sde, {"s_noise": 0.5}, {"random": True})
+    frames = video.detail(video.hooks.CustomSamplerDetailerHookProvider(sampler), refiner_ratio=0.4)
+
+    assert seen == [({"s_noise": 0.5}, {"random": True})] * 4
+    assert torch.equal(frames, video.detail(sampler_hook(video, "dpmpp_2m_sde", s_noise=0.5), refiner_ratio=0.4))
+    assert sampler.sampler_function is sampling.sample_dpmpp_2m_sde
+
+
+def test_a_sampler_without_a_sampler_function_samples_with_a_refiner(video):
+    import comfy.samplers
+
+    class Sampler(comfy.samplers.Sampler):
+        def sample(self, model_wrap, sigmas, extra_args, callback, noise, latent_image=None, denoise_mask=None, disable_pbar=False):
+            return torch.full_like(noise, 0.75)
+
+    frames = video.detail(video.hooks.CustomSamplerDetailerHookProvider(Sampler()), refiner_ratio=0.4)
+
+    torch.testing.assert_close(frames, torch.full((3, 64, 128, 3), 0.75), rtol=0, atol=1 / 255)
