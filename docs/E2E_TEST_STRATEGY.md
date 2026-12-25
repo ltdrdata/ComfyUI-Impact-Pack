@@ -79,6 +79,7 @@ report as many cases as the single command above, with none skipped.
 | `tests/test_e2e_sam_masks.py` | Upload a subject image, import the prepared SAM graph, Run, native Export/import and Run again | Real ViT-B batch count/order/pixels, combined masks and downstream per-SEGS masks match raw SAM predictions for three score regimes; fresh files, browser previews and saved widget mappings survive both restoration modes |
 | `tests/test_e2e_sam_tutorials.py` | Load original detector PNG and Mask Pointer JSON; native Export/import in both restoration modes; Run the detector PNG | Original SAM/mask widget names, order and values survive; real BBOX/SAM previews stay identical after reload. Mask Pointer checks loading only, without diffusion execution |
 | `tests/test_e2e_lora_wildcard_source.py` | Search for the node, select non-default values, native Export and file import | Delayed creation responses cannot overwrite saved widget names/order/values or category options in either restoration mode |
+| `tests/test_e2e_lora_wildcard_selector.py` | Place the node, choose a category and each control of the dropdown, click Run; native Export/reload; refresh the node definitions | The entry on screen is the one submitted and the control moves to the expected entry of the category, also after a refresh; widget names, order and values survive both restoration modes |
 | `tests/e2e_lora_wildcard_inference.py` | Import a prepared graph, choose modes, Run, native Export and reload | Real SD1.5 LoRA loading and BREAK conditioning match core-node reference images pixel-for-pixel; four modes preserve output count/order/text and native saved widgets |
 | `tests/test_e2e_legacy_sam.py` | Open the legacy SAM dialog from a node and Clipspace, detect twice, save/paste, export and reload | No removed imports, one Clipspace button after reopening/refresh, real detector pixels in saved masks, unchanged RGB, widget names/order/values in both restoration modes |
 | `tests/test_sam_api.py` | Upload an image and send preparation requests over HTTP, without launching Chrome | Valid requests succeed before/after repeated invalid type/path rejection; rejected requests are not cached as successful |
@@ -301,7 +302,7 @@ This checks browser/server RGB pixels, exact Main parity and the saved seed.
 To repeat the wildcard UI test in on-demand mode, set the limit to `0.0001`
 and restart the test server. Both modes use the same UI assertions.
 
-For `tests/test_e2e_lora_wildcard_source.py`, instead set `custom_wildcards` to
+For `tests/test_e2e_lora_wildcard_source.py` and `tests/test_e2e_lora_wildcard_selector.py`, instead set `custom_wildcards` to
 the test copy's `tests/wildcards/lora_samples` directory and restart. The two
 categories have no model dependencies: this suite checks native workflow
 restoration without inference. It delays real `/impact/get_items` responses so
@@ -315,7 +316,7 @@ an older response for that same category must preserve all saved widget values.
 ```bash
 IMPACT_E2E_BASE_URL=http://127.0.0.1:18188 \
 IMPACT_E2E_ARTIFACTS=/tmp/impact-lora-source-e2e \
-python -m pytest tests/test_e2e_lora_wildcard_source.py -v
+python -m pytest tests/test_e2e_lora_wildcard_source.py tests/test_e2e_lora_wildcard_selector.py -v
 node --test tests/lora_wildcard_source.test.mjs
 ```
 
@@ -363,7 +364,8 @@ tests separately cover path separators, reserved filename characters and the
 empty-name fallback.
 
 The input-validation integration check runs on CPU and needs ComfyUI but no
-model files or running server. It calls the real core validator with a
+model files or running server. It covers Lora Wildcard Source / Modes and Lora
+Wildcard Selector. It calls the real core validator with a
 substituted MODEL/CLIP input provider and unused route registration. Valid modes,
 numeric boundaries, category aliases and saved choices pass; invalid literal
 modes, numeric ranges/types and incompatible links fail with the corresponding

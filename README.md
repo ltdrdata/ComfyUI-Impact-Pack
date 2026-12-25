@@ -303,6 +303,7 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
     * `<lora:chunli:1.0:1.0:LBW=B11:0,0,0,0,0,0,0,0,0,0,A,0,0,0,0,0,0;A=0.;>`, `<lora:chunli:1.0:1.0:LBW=0,0,0,0,0,0,0,0,0,0,A,B,0,0,0,0,0;A=0.5;B=0.2;>`, `<lora:chunli:1.0:1.0:LBW=SD-MIDD;>`
   * `LoraWildcardSource` - Select LoRA entries from `.txt` categories in the configured custom wildcard directory, apply their LoRAs and encode the prompt. Supports `fixed`, `random`, `sequential`, and `batch` modes. Optional samples are kept outside the scanned directories to preserve existing wildcards. (See [Detailed Documentation](docs/LORA_WILDCARD_SOURCE.md))
   * `TextWildcardSource` - Use the lines of a `.txt` category in the configured custom wildcard directory as prompt presets: pick one from a dropdown, step through them in order with the seed, pick one at random or output all of them. Supports `fixed`, `random`, `sequential`, and `batch` modes. (See [Detailed Documentation](docs/TEXT_WILDCARD_SOURCE.md))
+  * `LoraWildcardSelector` - Improved version of `LoraWildcardSource` with simpler controls: it applies the LoRA entry shown in the dropdown and encodes the prompt. The dropdown has ComfyUI's own *control after generate*, which keeps the entry, steps through the list or picks one at random for the next run, so there is no mode or seed. `all_entries` runs the whole category. (See [Detailed Documentation](docs/LORA_WILDCARD_SELECTOR.md))
 
 
 

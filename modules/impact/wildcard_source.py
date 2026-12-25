@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import random
@@ -195,6 +196,37 @@ def nome_arquivo_limpo(nome, fallback="no_lora"):
     return n or fallback
 
 
+def find_lora_entry(entries, category, label):
+    entry = next((entry for entry in entries if entry[0] == label), None)
+    if entry is None:
+        raise ValueError(f"LoRA wildcard '{label}' not found in category '{category}'")
+    return entry
+
+
+def encode_base_prompt(model, clip, category, base_prompt):
+    loras, text = [], base_prompt
+    if _LORA_RE.search(base_prompt):
+        loras, text = extrair_e_limpar_loras(base_prompt)
+    result_model, result_clip, conditioning = aplicar_loras_e_codificar(model, clip, loras, text)
+    return ([result_model], [result_clip], [conditioning], [text], ["no_lora"], [f"no_{category}"])
+
+
+def encode_lora_entries(model, clip, entries, strength, base_prompt):
+    outputs = tuple([] for _ in range(6))
+    for label, entry, name in entries:
+        parts = []
+        if base_prompt and base_prompt.strip():
+            parts.append(base_prompt.strip().rstrip(","))
+        parts.append(entry_with_strength(entry, strength))
+        prompt = ", ".join(parts)
+        loras, text = extrair_e_limpar_loras(prompt)
+        result_model, result_clip, conditioning = aplicar_loras_e_codificar(model, clip, loras, text)
+        values = (result_model, result_clip, conditioning, text, nome_arquivo_limpo(name), label)
+        for output, value in zip(outputs, values):
+            output.append(value)
+    return outputs
+
+
 @PromptServer.instance.routes.get("/impact/get_items")
 async def get_items_handler(request):
     category = request.query.get("category", request.query.get("categoria", ""))
@@ -254,11 +286,7 @@ class LoraWildcardSource:
         if mode in ("random", "sequential", "batch") or not any(entry[0] == lora_wildcard for entry in entries):
             entries = [entry for entry in entries if _LEGACY_LORA_RE.search(entry[1])]
         if not entries:
-            loras, text = [], base_prompt
-            if _LORA_RE.search(base_prompt):
-                loras, text = extrair_e_limpar_loras(base_prompt)
-            result_model, result_clip, conditioning = aplicar_loras_e_codificar(model, clip, loras, text)
-            return ([result_model], [result_clip], [conditioning], [text], ["no_lora"], [f"no_{category}"])
+            return encode_base_prompt(model, clip, category, base_prompt)
         if mode == "batch":
             selected = entries
         elif mode == "random":
@@ -266,24 +294,65 @@ class LoraWildcardSource:
         elif mode == "sequential":
             selected = [entries[seed % len(entries)]]
         else:
-            entry = next((entry for entry in entries if entry[0] == lora_wildcard), None)
-            if entry is None:
-                raise ValueError(f"LoRA wildcard '{lora_wildcard}' not found in category '{category}'")
-            selected = [entry]
+            selected = [find_lora_entry(entries, category, lora_wildcard)]
+        return encode_lora_entries(model, clip, selected, strength, base_prompt)
 
-        outputs = tuple([] for _ in self.RETURN_TYPES)
-        for label, entry, name in selected:
-            parts = []
-            if base_prompt and base_prompt.strip():
-                parts.append(base_prompt.strip().rstrip(","))
-            parts.append(entry_with_strength(entry, strength))
-            prompt = ", ".join(parts)
-            loras, text = extrair_e_limpar_loras(prompt)
-            result_model, result_clip, conditioning = aplicar_loras_e_codificar(model, clip, loras, text)
-            values = (result_model, result_clip, conditioning, text, nome_arquivo_limpo(name), label)
-            for output, value in zip(outputs, values):
-                output.append(value)
-        return outputs
+
+class LoraWildcardSelector:
+    @classmethod
+    def INPUT_TYPES(cls):
+        categories = listar_categorias_wildcard()
+        entries = parse_linhas_wildcard(achar_arquivo_wildcard(categories[0] + ".txt"))
+        labels = [entry[0] for entry in entries] or [f"({categories[0]}.txt not found)"]
+        return {
+            "required": {
+                "model": ("MODEL",),
+                "clip": ("CLIP",),
+                "category": (categories, {"tooltip": "Wildcard text file whose LoRA entries are listed below."}),
+                "lora_wildcard": (labels, {
+                    "control_after_generate": "fixed",
+                    "tooltip": "The LoRA entry to apply. Its control keeps it, steps through the list or "
+                               "picks one at random for the next run.",
+                }),
+                "all_entries": ("BOOLEAN", {
+                    "default": False,
+                    "tooltip": "Run every entry of the category in one go, ignoring the selected one.",
+                }),
+                "strength": ("FLOAT", {"default": 0.8, "min": 0.0, "max": 2.0, "step": 0.05}),
+                "base_prompt": ("STRING", {
+                    "multiline": True,
+                    "default": "masterpiece, best quality, very aesthetic, absurdres, 1girl",
+                }),
+            },
+        }
+
+    RETURN_TYPES = LoraWildcardSource.RETURN_TYPES
+    RETURN_NAMES = LoraWildcardSource.RETURN_NAMES
+    OUTPUT_IS_LIST = LoraWildcardSource.OUTPUT_IS_LIST
+    FUNCTION = "build"
+    CATEGORY = "Impact Pack/Wildcard"
+    DESCRIPTION = ("Applies the LoRA entry shown in the dropdown and encodes the prompt. "
+                   "The control of the dropdown (fixed / increment / increment-wrap / decrement / randomize) "
+                   "chooses the entry of the next run, so no mode or seed is needed.")
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, category, lora_wildcard):
+        # The dropdown follows the category, so its choices differ from INPUT_TYPES.
+        return True
+
+    @classmethod
+    def IS_CHANGED(cls, category, **kwargs):
+        categories = listar_categorias_wildcard() if category is None else [category]
+        entries = "\n".join(f"{name}: {entry}" for name in categories
+                            for _, entry, _ in parse_linhas_wildcard(achar_arquivo_wildcard(f"{name}.txt")))
+        return hashlib.sha256(entries.encode()).hexdigest()
+
+    def build(self, model, clip, category, lora_wildcard, all_entries, strength, base_prompt):
+        entries = parse_linhas_wildcard(achar_arquivo_wildcard(f"{category}.txt"))
+        if not entries:
+            return encode_base_prompt(model, clip, category, base_prompt)
+        selected = entries if all_entries else [find_lora_entry(entries, category, lora_wildcard)]
+        return encode_lora_entries(model, clip, selected, strength, base_prompt)
 
 
 class TextWildcardSource:

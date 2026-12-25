@@ -98,7 +98,7 @@ from .modules.impact.hook_nodes import (
 from .modules.impact.animatediff_nodes import (
     DetailerForEachPipeForAnimateDiff, SEGSPaste, SEGSDetailerForAnimateDiff,
 )
-from .modules.impact.wildcard_source import LoraWildcardSource, TextWildcardSource
+from .modules.impact.wildcard_source import LoraWildcardSelector, LoraWildcardSource, TextWildcardSource
 
 import threading
 
@@ -261,6 +261,7 @@ NODE_CLASS_MAPPINGS = {
     "ImpactWildcardEncode": ImpactWildcardEncode,
     "LoraWildcardSource": LoraWildcardSource,
     "TextWildcardSource": TextWildcardSource,
+    "LoraWildcardSelector": LoraWildcardSelector,
 
     "SEGSUpscaler": SEGSUpscaler,
     "SEGSUpscalerPipe": SEGSUpscalerPipe,
@@ -512,7 +513,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GITSSchedulerFuncProvider": "GITSScheduler Func Provider",
     "ImpactNegativeConditioningPlaceholder": "Negative Cond Placeholder",
     "LoraWildcardSource": "Lora Wildcard Source / Modes",
-    "TextWildcardSource": "Text Wildcard Source / Modes"
+    "TextWildcardSource": "Text Wildcard Source / Modes",
+    "LoraWildcardSelector": "Lora Wildcard Selector"
 }
 
 

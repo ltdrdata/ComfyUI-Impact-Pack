@@ -432,7 +432,8 @@ that the input models retain no patches. Only unused HTTP route registration
 is substituted; model operations are real.
 
 `python3 tests/integration_lora_wildcard_validation.py --comfy-root /path/to/ComfyUI`
-uses the real ComfyUI input validator on CPU without loading models. Dynamic
+uses the real ComfyUI input validator on CPU without loading models, for
+Lora Wildcard Source / Modes and Lora Wildcard Selector. Dynamic
 category aliases and saved choices remain accepted; invalid literal modes and numbers,
 invalid numeric strings and incompatible links are rejected with the expected
 input-specific error. Only the MODEL/CLIP input provider and unused HTTP route
