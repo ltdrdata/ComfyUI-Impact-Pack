@@ -167,6 +167,23 @@ def test_mixed_channels_keep_progressive_truncation(runtime):
         torch.testing.assert_close(image, original, rtol=0, atol=0)
 
 
+def test_make_image_batch_joins_rgb_and_rgba(runtime):
+    rgb = torch.tensor([0.5, 0.75, 1.0]).expand(1, 4, 8, 3).clone()
+    rgba = torch.tensor([0.25, 0.5, 0.75, 1.0]).expand(2, 4, 8, 4).clone()
+    result = runtime.util.MakeImageBatch().doit(image1=rgb, image2=rgba)[0]
+    torch.testing.assert_close(result, torch.cat((rgb, rgba[..., :3])), rtol=0, atol=0)
+    result = runtime.util.MakeImageBatch().doit(image1=rgba, image2=rgb)[0]
+    torch.testing.assert_close(result, torch.cat((rgba[..., :3], rgb)), rtol=0, atol=0)
+
+
+def test_make_image_batch_keeps_resizing_to_the_first_image(runtime):
+    first = torch.rand(2, 4, 6, 3)
+    wide = torch.rand(1, 8, 20, 3)
+    result = runtime.util.MakeImageBatch().doit(image1=first, image2=wide, image3=first)[0]
+    resized = runtime.util.comfy.utils.common_upscale(wide.movedim(-1, 1), 6, 4, "lanczos", "center").movedim(1, -1)
+    torch.testing.assert_close(result, torch.cat((first, resized, first)), rtol=0, atol=0)
+
+
 def test_mixed_dtypes_keep_sequential_promotion_rounding(runtime):
     images = [torch.zeros(1, 2, 4, 3, dtype=torch.float16),
               torch.full((1, 2, 4, 3), 2049, dtype=torch.int64),

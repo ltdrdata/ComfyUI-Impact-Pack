@@ -530,17 +530,7 @@ class MakeImageBatch:
     CATEGORY = "ImpactPack/Util"
 
     def doit(self, **kwargs):
-        images = [value for value in kwargs.values()]
-
-        if len(images) == 1:
-            return (images[0],)
-        else:
-            image1 = images[0]
-            for image2 in images[1:]:
-                if image1.shape[1:] != image2.shape[1:]:
-                    image2 = comfy.utils.common_upscale(image2.movedim(-1, 1), image1.shape[2], image1.shape[1], "lanczos", "center").movedim(1, -1)
-                image1 = torch.cat((image1, image2), dim=0)
-            return (image1,)
+        return ImageListToImageBatch().doit(list(kwargs.values()))
 
 
 class MakeMaskBatch:
