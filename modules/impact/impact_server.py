@@ -348,21 +348,6 @@ async def view_validate(request):
     return web.Response(status=400)
 
 
-@PromptServer.instance.routes.get("/impact/validate/pb_id_image")
-async def view_pb_id_image(request):
-    if "id" in request.rel_url.query:
-        pb_id = request.rel_url.query["id"]
-
-        if pb_id not in core.preview_bridge_image_id_map:
-            return web.Response(status=400)
-
-        file = core.preview_bridge_image_id_map[pb_id]
-        if os.path.isfile(file):
-            return web.Response(status=200)
-
-    return web.Response(status=400)
-
-
 @PromptServer.instance.routes.get("/impact/set/pb_id_image")
 async def set_previewbridge_image(request):
     try:
@@ -427,21 +412,6 @@ async def view_previewbridge_alpha_preview(request):
     data = BytesIO()
     Image.fromarray(np.clip(255. * picture[0].cpu().numpy(), 0, 255).astype(np.uint8)).save(data, "PNG", compress_level=1)
     return web.Response(body=data.getvalue(), content_type="image/png", headers={"Cache-Control": "no-store"})
-
-
-@PromptServer.instance.routes.get("/impact/view/pb_id_image")
-async def view_previewbridge_image(request):
-    if "id" in request.rel_url.query:
-        pb_id = request.rel_url.query["id"]
-
-        if pb_id in core.preview_bridge_image_id_map:
-            file = core.preview_bridge_image_id_map[pb_id]
-
-            with Image.open(file):
-                filename = os.path.basename(file)
-                return web.FileResponse(file, headers={"Content-Disposition": f"filename=\"{filename}\""})
-
-    return web.Response(status=400)
 
 
 def onprompt_for_switch(json_data):
