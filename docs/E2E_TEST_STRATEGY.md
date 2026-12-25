@@ -364,7 +364,8 @@ tests separately cover path separators, reserved filename characters and the
 empty-name fallback.
 
 The input-validation integration check runs on CPU and needs ComfyUI but no
-model files or running server. It calls the real core validator with a
+model files or running server. It covers Lora Wildcard Source / Modes and Lora
+Wildcard Selector. It calls the real core validator with a
 substituted MODEL/CLIP input provider and unused route registration. Valid modes,
 numeric boundaries, category aliases and saved choices pass; invalid literal
 modes, numeric ranges/types and incompatible links fail with the corresponding

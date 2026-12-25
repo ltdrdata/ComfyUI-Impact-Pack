@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import random
@@ -338,6 +339,13 @@ class LoraWildcardSelector:
     def VALIDATE_INPUTS(cls, category, lora_wildcard):
         # The dropdown follows the category, so its choices differ from INPUT_TYPES.
         return True
+
+    @classmethod
+    def IS_CHANGED(cls, category, **kwargs):
+        categories = listar_categorias_wildcard() if category is None else [category]
+        entries = "\n".join(f"{name}: {entry}" for name in categories
+                            for _, entry, _ in parse_linhas_wildcard(achar_arquivo_wildcard(f"{name}.txt")))
+        return hashlib.sha256(entries.encode()).hexdigest()
 
     def build(self, model, clip, category, lora_wildcard, all_entries, strength, base_prompt):
         entries = parse_linhas_wildcard(achar_arquivo_wildcard(f"{category}.txt"))
