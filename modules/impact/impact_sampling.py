@@ -324,10 +324,12 @@ class KSamplerAdvancedWrapper:
 
     def sigma_at(self, steps, step):
         model, _, sampler_name, scheduler, _, _, sigma_factor = self.params
-        return sigmas_of_the_schedule(model, sampler_name, scheduler, steps, self.sampler_opt, self.scheduler_func)[step] * sigma_factor
+        sigmas = sigmas_of_the_schedule(model, sampler_name, scheduler, steps, self.sampler_opt, self.scheduler_func)
+        # LTXV[default], beta and a scheduler_func may give fewer sigmas than steps
+        return sigmas[min(step, len(sigmas) - 1)] * sigma_factor
 
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, hook=None,
-                        recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None):
+                        recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None, callback=None):
 
         model, cfg, sampler_name, scheduler, positive, negative, sigma_factor = self.params
 
@@ -355,7 +357,7 @@ class KSamplerAdvancedWrapper:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler,
                                                 positive, negative, latent_image, start_at_step, end_at_step,
                                                 return_with_leftover_noise, sigma_ratio=(1.0 if divide_the_step else sigma_ratio) * sigma_factor,
-                                                sampler_opt=self.sampler_opt, noise=noise, scheduler_func=self.scheduler_func,
+                                                sampler_opt=self.sampler_opt, noise=noise, callback=callback, scheduler_func=self.scheduler_func,
                                                 span_part=(0.0, sigma_ratio) if divide_the_step else None)
         except ValueError as e:
             if str(e) == 'sigma_min and sigma_max must not be 0':
@@ -381,7 +383,7 @@ class KSamplerAdvancedWrapper:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, recovery_sampler, scheduler,
                                                 positive, negative, latent_image, start_at_step-compensate, end_at_step, return_with_leftover_noise,
                                                 sigma_ratio=(1.0 if divide_the_step else recovery_sigma_ratio) * sigma_factor, sampler_opt=self.sampler_opt,
-                                                noise=noise_outside_the_mask, scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
+                                                noise=noise_outside_the_mask, callback=callback, scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
             except ValueError as e:
                 if str(e) == 'sigma_min and sigma_max must not be 0':
                     logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")
