@@ -14,11 +14,12 @@
   }
  },
  "change": {
-  "commit": "13671dfd14d4966f50d50d44c80103897453d17a",
+  "commit": "ad692c8e3aa9073520e80fefb962379b89b744f5",
   "files": {
    "modules/impact/impact_sampling.py": "a29c7ae9d22bb79974072b39865a375d0ec265ae",
-   "modules/impact/special_samplers.py": "ff2c1bcc925ba637efd2d5445ea09ec873284d73"
+   "modules/impact/special_samplers.py": "952eb3cc2995cbad6b9ebc075150a3ac42406f02"
   }
  },
- "files": "the files of modules/impact that differ between the base and the change, with their git blobs"
+ "files": "the files of modules/impact that differ between the base and the change, with their git blobs",
+ "pictures": "The pictures of 9.7 were taken on its commit, and so were the three of 9.6.1. The pictures of this PR were taken on its code before one line that only acts when a RegionalSamplerAdvanced goes on from another node; no scene here does. One picture of every scene was taken again at the commit: 11 of 11 are the same file. The tables of the exact denoiser and the tests ran at the commit."
 }

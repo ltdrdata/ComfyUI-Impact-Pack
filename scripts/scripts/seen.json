@@ -1,202 +1,162 @@
 {
- "how": "one person looked at every picture and knew which code it came from. box, taxi: drawn as a clean picture. car: can be recognised as a car, also when it is out of focus. pattern: a noise pattern in the region of the car. third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem",
+ "how": [
+  "One reader looked at every picture and knew which code it came from. A count is filed under the hash of the pixels, so it holds for exactly the picture that was looked at.",
+  "shards or noise in the rest: the area of the base sampler is a pattern of shards or noise. head and clothes flat: the two regions have no texture, as a poster has none. box, taxi: drawn as a clean picture.",
+  "car: can be recognised as a car, also out of focus or in part. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus. pattern: a noise pattern in the region of the car.",
+  "marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side. Of issue77 on this PR: a faint trace, one pale dot beside the robots in seed 3, without colour. On 9.7 all around these regions is noise, so it was not counted there.",
+  "third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem. region-only: other prompts, made on this PR only.",
+  "Not counted: in the person scene on this PR, seed 2, the hands at the pockets are drawn small and out of shape."
+ ],
  "pictures": {
+  "46dc6b0d37c324c8": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": true
+  },
+  "1de541fbdff3f04e": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": true
+  },
+  "02ac3683f8a7a1f1": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": true
+  },
+  "6622ec3e2d544a78": {
+   "shards or noise in the rest": true
+  },
+  "897f381902c85b87": {
+   "shards or noise in the rest": true
+  },
+  "1e4f80456b04ee5c": {
+   "shards or noise in the rest": true
+  },
+  "2081a9f815d9f6c9": {
+   "shards or noise in the rest": true,
+   "head and clothes flat": false
+  },
+  "5831122e177b75f2": {
+   "shards or noise in the rest": true,
+   "head and clothes flat": false
+  },
+  "0c7bd3c67516ad83": {
+   "shards or noise in the rest": true,
+   "head and clothes flat": false
+  },
   "74976401d96a5547": {
    "box": true,
    "taxi": true
-  },
-  "3ab50675ed0c2018": {
-   "box": true,
-   "taxi": false
-  },
-  "7dd7b12188c52dcd": {
-   "box": false,
-   "taxi": true
-  },
-  "19d07d0f0670c9be": {
-   "box": true,
-   "taxi": true
-  },
-  "312bc20989786b85": {
-   "car": true
-  },
-  "bb56cbd7437f1a3d": {
-   "car": false
-  },
-  "b0e38fe4e857710e": {
-   "car": true
   },
   "48441780260bf09a": {
    "box": true,
    "taxi": true
   },
-  "81469d278a27b2f0": {
-   "box": true,
-   "taxi": false
-  },
-  "28581102888656ff": {
-   "box": false,
-   "taxi": true
-  },
-  "bef9de3b21f83742": {
-   "box": true,
-   "taxi": true
-  },
-  "a3e3badfc981d81d": {
-   "car": true
-  },
-  "bdb7f58a995d6656": {
-   "car": true
-  },
-  "67246f8172c376a8": {
-   "car": true
-  },
   "12d155b1f0ed6a61": {
    "box": true,
    "taxi": true
-  },
-  "31f9ed032241c5e0": {
-   "box": true,
-   "taxi": false
-  },
-  "9849dcd3c6ead3fb": {
-   "box": false,
-   "taxi": true
-  },
-  "18630043142a23ba": {
-   "box": true,
-   "taxi": true
-  },
-  "71c010868e4414b9": {
-   "car": true
-  },
-  "d10cd93be6e6285f": {
-   "car": false
-  },
-  "364b233321f7bb7b": {
-   "car": false
   },
   "2e2439159a6a8e29": {
    "box": true,
    "taxi": true
   },
-  "4c73a8a55b3bf786": {
-   "box": true,
-   "taxi": false
-  },
-  "f0980b78c8e39a6f": {
-   "box": false,
-   "taxi": true
-  },
-  "a8055f0eadcff7b2": {
-   "box": true,
-   "taxi": true
-  },
-  "cbaea023408c38fb": {
-   "car": true
-  },
-  "dca775405cfc1417": {
-   "car": false
-  },
-  "317bed8a5585621d": {
-   "car": true
-  },
   "edb107a228028a7a": {
    "box": true,
    "taxi": true
-  },
-  "ff8f8703b690d036": {
-   "box": true,
-   "taxi": false
-  },
-  "6ad5e1011ff26180": {
-   "box": false,
-   "taxi": true
-  },
-  "443a1b8aa8e773bb": {
-   "box": true,
-   "taxi": true
-  },
-  "ab18fe7f06e66445": {
-   "car": true
-  },
-  "95d6a0715e5ee799": {
-   "car": false
-  },
-  "bd81abdc0b9e1f89": {
-   "car": true
   },
   "4757c04237179281": {
    "box": true,
    "taxi": true
   },
-  "010b1f85de6328c0": {
-   "box": true,
-   "taxi": false
+  "7dd7b12188c52dcd": {
+   "box": false,
+   "taxi": true
+  },
+  "28581102888656ff": {
+   "box": false,
+   "taxi": true
+  },
+  "9849dcd3c6ead3fb": {
+   "box": false,
+   "taxi": true
+  },
+  "f0980b78c8e39a6f": {
+   "box": false,
+   "taxi": true
+  },
+  "6ad5e1011ff26180": {
+   "box": false,
+   "taxi": true
   },
   "1ccfc245e2d73eab": {
    "box": false,
    "taxi": true
   },
-  "cf78b6ae66cee22b": {
-   "box": true,
-   "taxi": true
+  "4680ae87c899ee37": {
+   "shards or noise in the rest": true
   },
-  "7ae1f9ec8c6494b7": {
+  "2d72cbb8258f1ee4": {
+   "shards or noise in the rest": true
+  },
+  "06f2c3324e0fd3ed": {
+   "shards or noise in the rest": true
+  },
+  "db29d7eeda5470d2": {
+   "shards or noise in the rest": true
+  },
+  "bac7bd48e7a41f5d": {
+   "shards or noise in the rest": true
+  },
+  "80fd0ee2b11249a3": {
+   "shards or noise in the rest": true
+  },
+  "c3887e3022529643": {
+   "shards or noise in the rest": true
+  },
+  "6465072d51c6bf0e": {
+   "shards or noise in the rest": true
+  },
+  "ec5b36a327682251": {
+   "shards or noise in the rest": true
+  },
+  "d8238e979e019e52": {
+   "marks in the band": true
+  },
+  "faebe830b754375a": {
+   "marks in the band": true
+  },
+  "315187e6bd981f05": {
+   "marks in the band": true
+  },
+  "bb56cbd7437f1a3d": {
+   "car": false
+  },
+  "bdb7f58a995d6656": {
    "car": true
+  },
+  "d10cd93be6e6285f": {
+   "car": false
+  },
+  "dca775405cfc1417": {
+   "car": false
+  },
+  "95d6a0715e5ee799": {
+   "car": false
   },
   "9b0b177d64646311": {
    "car": false
   },
-  "4bc365e52f879db4": {
-   "car": true
-  },
   "38e3eae634df46c6": {
    "pattern": true
   },
-  "ddd1029c555a1885": {
-   "pattern": false
-  },
   "0bfc80993cfae6a6": {
-   "pattern": false
-  },
-  "f2adcd193bb60f09": {
    "pattern": false
   },
   "8bb02edfae0ff1d3": {
    "pattern": true
   },
-  "e4847932ed243fbf": {
-   "pattern": false
-  },
   "97eef192db3eb8e0": {
    "pattern": true
   },
-  "6d7f1823a7e00366": {
-   "pattern": false
-  },
-  "199a8362fffd987e": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
   "3394fbbc835735d4": {
    "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "652a3c1ae3bd6663": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "106f208b51a1679a": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
-  "a6949c5319141587": {
-   "third arm": false,
    "new bag": true,
    "yellow skirt": true
   },
@@ -205,39 +165,9 @@
    "new bag": true,
    "yellow skirt": true
   },
-  "639168e583ce3fa3": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "a2dcd901cd4058f6": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
-  "ab9dc2ed01cafe8e": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
   "bc488862258df4da": {
    "third arm": false,
    "new bag": true,
-   "yellow skirt": true
-  },
-  "e3450dde1d158a41": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "7a4135d36b7900b1": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "520d32d4d95adc4f": {
-   "third arm": false,
-   "new bag": false,
    "yellow skirt": true
   },
   "55da83187f4e62f9": {
@@ -245,39 +175,9 @@
    "new bag": true,
    "yellow skirt": true
   },
-  "5d4da87ceb7caf29": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "13eaf2bbc52af6a6": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "491bf6023c6b442c": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
   "706a210a91eaaf01": {
    "third arm": true,
    "new bag": true,
-   "yellow skirt": true
-  },
-  "f9932bce730805f4": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "a10b069c2a0ca96d": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "29a38faa855847a1": {
-   "third arm": false,
-   "new bag": false,
    "yellow skirt": true
   },
   "12e605852918ef68": {
@@ -285,12 +185,179 @@
    "new bag": true,
    "yellow skirt": false
   },
-  "3d7ec87a257829bf": {
+  "d1a4978e630bacd2": {
+   "shards or noise in the rest": false
+  },
+  "24e41d9635224bc3": {
+   "shards or noise in the rest": false
+  },
+  "81daba0c9857cfa0": {
+   "shards or noise in the rest": false
+  },
+  "3a1edacee0f65be6": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": false
+  },
+  "d6c13edef1d17af5": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": false
+  },
+  "98034864814e7f95": {
+   "shards or noise in the rest": false,
+   "head and clothes flat": false
+  },
+  "f3297d9391f3deb1": {
+   "box": true,
+   "taxi": true
+  },
+  "b9d929d67e2c6403": {
+   "box": true,
+   "taxi": true
+  },
+  "f4507eaf11115976": {
+   "box": true,
+   "taxi": true
+  },
+  "7f24ce8372fd4f2c": {
+   "box": true,
+   "taxi": true
+  },
+  "d464e6d9642699a1": {
+   "box": true,
+   "taxi": true
+  },
+  "9af24471af31ccd3": {
+   "box": true,
+   "taxi": true
+  },
+  "a7ab81a6c2ca8069": {
+   "shards or noise in the rest": false
+  },
+  "6ede506760dd76bc": {
+   "shards or noise in the rest": false
+  },
+  "97777b0485282b9c": {
+   "shards or noise in the rest": false
+  },
+  "222400e0ae26ba19": {
+   "shards or noise in the rest": false
+  },
+  "e9f300dc6ad3fd36": {
+   "shards or noise in the rest": false
+  },
+  "a2a3193c8d0bfd3a": {
+   "shards or noise in the rest": false
+  },
+  "3ee359ba4ca384ee": {
+   "shards or noise in the rest": false,
+   "coloured shards in the band": false,
+   "marks in the band": false
+  },
+  "3c88df4cc67d6480": {
+   "shards or noise in the rest": false,
+   "coloured shards in the band": false,
+   "marks in the band": false
+  },
+  "72745ea440054d58": {
+   "shards or noise in the rest": false,
+   "coloured shards in the band": false,
+   "marks in the band": true
+  },
+  "eb3cdf3b14a3277f": {
+   "marks in the band": false
+  },
+  "644fb168de4d53ea": {
+   "marks in the band": false
+  },
+  "eedbc6dce516062b": {
+   "marks in the band": false
+  },
+  "a233780408ca7921": {
+   "car": true
+  },
+  "7fb15793178164e1": {
+   "car": true
+  },
+  "2d2b6fcce1071327": {
+   "car": true
+  },
+  "2cbfa7d74792e7a2": {
+   "car": true
+  },
+  "f05eb8858c7ca61f": {
+   "car": true
+  },
+  "cd1076d2a6207f2e": {
+   "car": true
+  },
+  "c1497318ebc403b0": {
+   "pattern": false
+  },
+  "a8f780ecab4aae53": {
+   "pattern": false
+  },
+  "edf8605efadd7812": {
+   "pattern": false
+  },
+  "cc8c203bd0aba568": {
+   "pattern": false
+  },
+  "10a7fe0ee1cbb76c": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "c71cea306a68cdc7": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "cb91dd188fe83665": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "c1592bb00a5483e6": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "39c5dbf46d6a1891": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "bcbab16fd34cf8c1": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "c481c306c4a6c4e7": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "88451120eb6b963a": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "d334511d4c003514": {
    "third arm": false,
    "new bag": true,
    "yellow skirt": false
   },
-  "582caf208b218734": {
+  "e0526427ed2d6b3b": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "a3f734a7fdd19456": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "773fc538aedf2503": {
    "third arm": false,
    "new bag": false,
    "yellow skirt": false

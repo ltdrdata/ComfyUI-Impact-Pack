@@ -33,7 +33,7 @@ test_mask_rect_area_defaults.py: 5 passed|
 test_mask_to_segs.py: 48 passed|
 test_mask_units.py: 3 passed|
 test_mediapipe_facemesh_to_segs.py: 3 passed|
-test_node_inputs.py: 125 passed|
+test_node_inputs.py: 149 passed|
 test_onnx_detector_hook.py: 5 passed|
 test_onnx_model_formats.py: 20 passed|
 test_pixelwise_mask_shapes.py: 17 passed|
@@ -78,4 +78,4 @@ js: ℹ tests 259
 js: ℹ pass 259
 js: ℹ fail 0
 js: ℹ skipped 0
-python, all files: {'passed': 3033, 'failed': 0, 'skipped': 7, 'error': 4}
+python, all files: {'passed': 3057, 'failed': 0, 'skipped': 7, 'error': 4}

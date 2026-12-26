@@ -1,6 +1,7 @@
+The node code is the one of the pull request; tests/test_node_inputs.py beside it was an earlier state, which this file does not read.
 tests/test_e2e_widget_catalog.py::test_catalog_contains_every_registered_node PASSED
 tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[positional] PASSED
-tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] FAILED
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] PASSED
 tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] ERROR
 tests/test_e2e_widget_catalog.py::test_label_preset_initial_value_and_selection[SEGSLabelFilterDetailerHookProvider] PASSED
 tests/test_e2e_widget_catalog.py::test_label_preset_initial_value_and_selection[ImpactSEGSLabelFilter] PASSED
@@ -14,10 +15,33 @@ tests/test_e2e_widget_catalog.py::test_recorder_publishes_only_after_successful_
 tests/test_e2e_widget_catalog.py::test_recorder_publishes_only_after_successful_session[pageerror] PASSED
 tests/test_e2e_widget_catalog.py::test_recorder_publishes_only_after_successful_session[trace] PASSED
 __ ERROR at teardown of test_all_widgets_survive_native_workflow_load[named] ___
+WARNING  root:e2e_ui.py:209 [Impact Pack E2E] trace failed: Tracing.stop: Target page, context or browser has been closed
+ERROR tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named]
+=================== 14 passed, 1 error
+== again, only those that failed or ended with an error:
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] FAILED
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] ERROR
+__ ERROR at teardown of test_all_widgets_survive_native_workflow_load[named] ___
 WARNING  root:e2e_ui.py:209 [Impact Pack E2E] screenshot failed: Page.screenshot: Target page, context or browser has been closed
 WARNING  root:e2e_ui.py:209 [Impact Pack E2E] trace failed: Tracing.stop: Target page, context or browser has been closed
 ERROR tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named]
-============== 1 failed, 13 passed, 1 error
-== again, only those that failed or ended with an error:
+==================== 1 failed, 1 error
+== the case [named] alone, on a server that was started again, run 1 of 3:
 tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] PASSED
 ======================== 1 passed
+== the case [named] alone, on a server that was started again, run 2 of 3:
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] FAILED
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] ERROR
+__ ERROR at teardown of test_all_widgets_survive_native_workflow_load[named] ___
+WARNING  root:e2e_ui.py:209 [Impact Pack E2E] screenshot failed: Page.screenshot: Target page, context or browser has been closed
+WARNING  root:e2e_ui.py:209 [Impact Pack E2E] trace failed: Tracing.stop: Target page, context or browser has been closed
+ERROR tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named]
+==================== 1 failed, 1 error
+== the case [named] alone, on a server that was started again, run 3 of 3:
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] FAILED
+tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named] ERROR
+__ ERROR at teardown of test_all_widgets_survive_native_workflow_load[named] ___
+WARNING  root:e2e_ui.py:209 [Impact Pack E2E] screenshot failed: Page.screenshot: Target page, context or browser has been closed
+WARNING  root:e2e_ui.py:209 [Impact Pack E2E] trace failed: Tracing.stop: Target page, context or browser has been closed
+ERROR tests/test_e2e_widget_catalog.py::test_all_widgets_survive_native_workflow_load[named]
+==================== 1 failed, 1 error
