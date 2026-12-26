@@ -639,16 +639,158 @@ def test_a_regional_sampler_advanced_that_goes_on_from_another_gives_the_result_
     torch.testing.assert_close(result["samples"], in_one_node["samples"], rtol=0, atol=1e-2)
 
 
-@pytest.mark.parametrize("handed_over_at_step", [2, 10])
-def test_a_regional_sampler_advanced_that_goes_on_from_a_plain_sampler_shows_the_base_sampler_the_region_as_it_is(pack, monkeypatch, ideal_sampler, handed_over_at_step):
-    base, region = ideal_sampler(scheduler="karras"), ideal_sampler(scheduler="karras", sigma_factor=2.0)
-    latent = base.sample_advanced(True, 1, 20, {"samples": torch.zeros(1, 4, 32, 32)}, 0, handed_over_at_step, True)
-    given_base, given_region = ModelInputs(base), ModelInputs(region)
+def mixed_with_cells_around(prediction):
+    return torch.lerp(prediction, torch.nn.functional.avg_pool2d(prediction, 5, stride=1, padding=2, count_include_pad=False), 0.5)
 
-    go_on_with_regions(pack, monkeypatch, latent, base, [(LEFT_HALF, region)], handed_over_at_step)
 
-    for shown, as_it_is in zip(given_base.latents, given_region.latents[-len(given_base.latents):]):
-        torch.testing.assert_close(shown[..., LEFT_HALF], as_it_is[..., LEFT_HALF], rtol=0, atol=1e-4)
+def samplers_whose_models_look_at_cells_around(ideal_sampler, sigma_factors):
+    samplers = [ideal_sampler(scheduler="karras", sigma_factor=sigma_factor) for sigma_factor in (1.0, *sigma_factors)]
+    for sampler in samplers:
+        model, *others = sampler.params
+        model = model.clone()
+        model.set_model_unet_function_wrapper(lambda apply_model, args: mixed_with_cells_around(apply_model(args["input"], args["timestep"], **args["c"])))
+        sampler.params = (model, *others)
+    return samplers
+
+
+with_each_layout_of_regions = pytest.mark.parametrize("columns,sigma_factors,overlap_factor", [
+    ([LEFT_HALF], [2.0], 10), ([LEFT_HALF], [1.1], 0), ([FIRST_QUARTER, SECOND_QUARTER], [1.0, 2.0], 10), ([FIRST_QUARTER, SECOND_QUARTER], [2.0, 1.5], 32),
+    ([slice(0, 8), slice(2, 16)], [2.0, 1.0], 0)],
+    ids=["a region at 2.0", "a region at 1.1", "regions at 1.0 and 2.0", "regions at 2.0 and 1.5 that share cells", "a region at 2.0 under one at 1.0"])
+
+
+@with_each_layout_of_regions
+@pytest.mark.parametrize("stops", [(5,), (5, 12)], ids=["two nodes", "three nodes"])
+def test_a_regional_sampler_advanced_split_into_nodes_gives_the_result_of_one_node(pack, monkeypatch, ideal_sampler, columns, sigma_factors, overlap_factor, stops):
+    base, *of_regions = samplers_whose_models_look_at_cells_around(ideal_sampler, sigma_factors)
+    regions = list(zip(columns, of_regions))
+    in_one_node = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, add_noise=True, overlap_factor=overlap_factor)
+
+    latent = {"samples": torch.zeros(1, 4, 32, 32)}
+    for start, end in zip((0, *stops), (*stops, 20)):
+        latent = go_on_with_regions(pack, monkeypatch, latent, base, regions, start, end, add_noise=start == 0, overlap_factor=overlap_factor)
+
+    torch.testing.assert_close(latent["samples"], in_one_node["samples"], rtol=0, atol=0)
+
+
+@with_each_layout_of_regions
+@pytest.mark.parametrize("stops", [(), (8,)], ids=["one node", "two nodes"])
+def test_a_regional_sampler_split_into_its_base_sampler_and_regional_sampler_advanced_nodes_gives_the_same_result(pack, monkeypatch, ideal_sampler, columns, sigma_factors,
+                                                                                                                 overlap_factor, stops):
+    base, *of_regions = samplers_whose_models_look_at_cells_around(ideal_sampler, sigma_factors)
+    regions = list(zip(columns, of_regions))
+    in_one_node = sample_with_regions(pack, monkeypatch, base, regions, base_only_steps=2, overlap_factor=overlap_factor)
+
+    latent = base.sample_advanced(True, 1, 20, {"samples": torch.zeros(1, 4, 32, 32)}, 0, 2, True)
+    for start, end in zip((2, *stops), (*stops, 20)):
+        latent = go_on_with_regions(pack, monkeypatch, latent, base, regions, start, end, overlap_factor=overlap_factor)
+
+    torch.testing.assert_close(latent["samples"], in_one_node, rtol=0, atol=0)
+
+
+@with_each_layout_of_regions
+def test_a_regional_sampler_without_base_only_steps_gives_the_result_of_a_regional_sampler_advanced_that_adds_the_noise(pack, monkeypatch, ideal_sampler, columns, sigma_factors,
+                                                                                                                      overlap_factor):
+    base, *of_regions = samplers_whose_models_look_at_cells_around(ideal_sampler, sigma_factors)
+    regions = list(zip(columns, of_regions))
+
+    with_regional_sampler = sample_with_regions(pack, monkeypatch, base, regions, base_only_steps=0, overlap_factor=overlap_factor)
+    with_regional_sampler_advanced = sample_with_regions(pack, monkeypatch, base, regions, node="RegionalSamplerAdvanced", overlap_factor=overlap_factor)
+
+    torch.testing.assert_close(with_regional_sampler_advanced, with_regional_sampler, rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("sigma_factor", [2.0, 1.5])
+@pytest.mark.parametrize("handed_over_at_step", [5, 10])
+def test_a_sampler_that_goes_on_from_a_regional_sampler_advanced_is_given_a_region_with_a_sigma_factor_above_one_at_the_noise_it_is_told(pack, monkeypatch, ideal_sampler, sigma_factor,
+                                                                                                                                  handed_over_at_step):
+    import comfy.latent_formats
+    base, sampler_that_goes_on = ideal_sampler(scheduler="karras"), ideal_sampler(scheduler="karras")
+    regions = [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=sigma_factor))]
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, handed_over_at_step, add_noise=True)
+    given = ModelInputs(sampler_that_goes_on)
+
+    result = sampler_that_goes_on.sample_advanced(False, 1, 20, latent, handed_over_at_step, 20, False)["samples"]
+
+    assert_at_the_noise_the_model_is_told_at_first_and_never_above_it(given.noise_levels(LEFT_HALF), first_calls=1)
+    assert (result[..., LEFT_HALF] * comfy.latent_formats.SD15().scale_factor).std().item() == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+@pytest.mark.parametrize("regions_that_go_on", [[(LEFT_HALF, 1.0)], [(LEFT_HALF, 3.0)], [(RIGHT_HALF, 2.0)], [(FIRST_QUARTER, 2.0), (SECOND_QUARTER, 2.0)]],
+                         ids=["with another sigma_factor below", "with another sigma_factor above", "over other cells", "more of them"])
+def test_a_regional_sampler_advanced_that_goes_on_from_another_with_other_regions_gives_no_model_more_noise_than_it_is_told(pack, monkeypatch, ideal_sampler, regions_that_go_on):
+    base = ideal_sampler(scheduler="karras")
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=2.0))], 0, 5,
+                                add_noise=True)
+    regions = [(columns, ideal_sampler(scheduler="karras", sigma_factor=sigma_factor)) for columns, sigma_factor in regions_that_go_on]
+    given = [ModelInputs(sampler) for sampler in (base, *(sampler for _, sampler in regions))]
+
+    go_on_with_regions(pack, monkeypatch, latent, base, regions, 5)
+
+    for given_model in given:
+        for columns in (FIRST_QUARTER, SECOND_QUARTER, RIGHT_HALF):
+            assert max(given_model.noise_levels(columns)) < MOST_OF_THE_TOLD_NOISE, given_model.noise_levels(columns)
+
+
+@pytest.mark.parametrize("sigma_factor", [2.0, 3.0])
+def test_a_regional_sampler_advanced_that_goes_on_after_another_and_a_plain_sampler_gives_the_model_of_a_region_the_noise_it_is_told(pack, monkeypatch, ideal_sampler, sigma_factor):
+    import comfy.latent_formats
+    base, plain = ideal_sampler(scheduler="karras"), ideal_sampler(scheduler="karras")
+    region = ideal_sampler(scheduler="karras", sigma_factor=sigma_factor)
+    regions = [(LEFT_HALF, region)]
+    latent = base.sample_advanced(True, 1, 20, {"samples": torch.zeros(1, 4, 32, 32)}, 0, 2, True)
+    latent = go_on_with_regions(pack, monkeypatch, latent, base, regions, 2, 5)
+    latent = plain.sample_advanced(False, 1, 20, latent, 5, 8, True)
+    given = ModelInputs(region)
+
+    result = go_on_with_regions(pack, monkeypatch, latent, base, regions, 8)["samples"]
+
+    assert_at_the_noise_the_model_is_told(given.noise_levels(LEFT_HALF)[:1])
+    assert (result[..., LEFT_HALF] * comfy.latent_formats.SD15().scale_factor).std().item() == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+def test_a_regional_sampler_advanced_goes_on_from_a_latent_that_another_node_copied_as_from_one_without_the_noise_of_the_regions(pack, monkeypatch, ideal_sampler):
+    base, regions = ideal_sampler(scheduler="karras"), [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=2.0))]
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, 5, add_noise=True)
+    copied = dict(latent, samples=latent["samples"].clone())
+    of_a_plain_sampler = {"samples": latent["samples"].clone()}
+
+    result = go_on_with_regions(pack, monkeypatch, copied, base, regions, 5)["samples"]
+
+    torch.testing.assert_close(result, go_on_with_regions(pack, monkeypatch, of_a_plain_sampler, base, regions, 5)["samples"], rtol=0, atol=0)
+
+
+def test_two_regional_sampler_advanced_nodes_that_go_on_from_the_same_latent_give_the_same_result(pack, monkeypatch, ideal_sampler):
+    base, regions = ideal_sampler(scheduler="karras"), [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=2.0))]
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, 5, add_noise=True)
+
+    first = go_on_with_regions(pack, monkeypatch, latent, base, regions, 5)["samples"]
+    second = go_on_with_regions(pack, monkeypatch, latent, base, regions, 5)["samples"]
+
+    torch.testing.assert_close(second, first, rtol=0, atol=0)
+
+
+def test_a_regional_sampler_advanced_split_into_nodes_after_the_schedule_of_a_region_has_ended_gives_the_result_of_one_node(pack, monkeypatch, ideal_sampler):
+    base, ended, region = (ideal_sampler(scheduler="karras", sigma_factor=sigma_factor) for sigma_factor in (1.0, 1.0, 2.0))
+    ended.scheduler_func = lambda model, sampler_name, steps: pack.impact_sampling.calculate_sigmas(model, sampler_name, "karras", 12)
+    regions = [(FIRST_QUARTER, ended), (SECOND_QUARTER, region)]
+    of_the_base_sampler = base.sample_advanced(True, 1, 20, {"samples": torch.zeros(1, 4, 32, 32)}, 0, 14, True)
+    in_one_node = go_on_with_regions(pack, monkeypatch, of_the_base_sampler, base, regions, 14)
+
+    latent = go_on_with_regions(pack, monkeypatch, of_the_base_sampler, base, regions, 14, 17)
+    result = go_on_with_regions(pack, monkeypatch, latent, base, regions, 17)
+
+    torch.testing.assert_close(result["samples"], in_one_node["samples"], rtol=0, atol=0)
+
+
+def test_a_regional_sampler_advanced_goes_on_from_a_latent_that_another_node_resized(pack, monkeypatch, ideal_sampler):
+    base, regions = ideal_sampler(scheduler="karras"), [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=2.0))]
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, 5, add_noise=True)
+    resized = dict(latent, samples=torch.nn.functional.interpolate(latent["samples"], scale_factor=2))
+
+    result = go_on_with_regions(pack, monkeypatch, resized, base, regions, 5)["samples"]
+
+    assert result.shape == resized["samples"].shape and result.isfinite().all()
 
 
 @pytest.mark.parametrize("node", ["RegionalSampler", "RegionalSamplerAdvanced"])
