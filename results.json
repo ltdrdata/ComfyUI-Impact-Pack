@@ -1,0 +1,2124 @@
+{
+ "pictures": {
+  "cabin/0.7-seed1": {
+   "base": {
+    "sha256": "e37df0847555ebf572ed328a9444cd4f6a34593ccec2facfae430e8b12891255",
+    "roughness": {
+     "rest": 2.14,
+     "cabin": 44.24
+    }
+   },
+   "change": {
+    "sha256": "e37df0847555ebf572ed328a9444cd4f6a34593ccec2facfae430e8b12891255",
+    "roughness": {
+     "rest": 2.14,
+     "cabin": 44.24
+    }
+   }
+  },
+  "cabin/0.7-seed2": {
+   "base": {
+    "sha256": "0464caa01b5b9cc8fbe097806efd9f54a0c4a07f46def4040be2ae66bfd47a1d",
+    "roughness": {
+     "rest": 1.81,
+     "cabin": 54.79
+    }
+   },
+   "change": {
+    "sha256": "0464caa01b5b9cc8fbe097806efd9f54a0c4a07f46def4040be2ae66bfd47a1d",
+    "roughness": {
+     "rest": 1.81,
+     "cabin": 54.79
+    }
+   }
+  },
+  "cabin/0.7-seed3": {
+   "base": {
+    "sha256": "47fb0aec020e0bcdfbee9ecef2092c063f10f3741ad5f80c90884cf7ba478e61",
+    "roughness": {
+     "rest": 1.7,
+     "cabin": 47.69
+    }
+   },
+   "change": {
+    "sha256": "47fb0aec020e0bcdfbee9ecef2092c063f10f3741ad5f80c90884cf7ba478e61",
+    "roughness": {
+     "rest": 1.7,
+     "cabin": 47.69
+    }
+   }
+  },
+  "cabin/1.0-seed1": {
+   "base": {
+    "sha256": "5252689259c1d8827bd8e5abf12ec728894cae8004a9803996803d870b8ffebd",
+    "roughness": {
+     "rest": 2.86,
+     "cabin": 6.29
+    }
+   },
+   "change": {
+    "sha256": "5252689259c1d8827bd8e5abf12ec728894cae8004a9803996803d870b8ffebd",
+    "roughness": {
+     "rest": 2.86,
+     "cabin": 6.29
+    }
+   }
+  },
+  "cabin/1.0-seed2": {
+   "base": {
+    "sha256": "0a3ecc448c5a419c405d82405ccea09c7435caae930df1cd7fb3f748d3e58c33",
+    "roughness": {
+     "rest": 1.88,
+     "cabin": 6.64
+    }
+   },
+   "change": {
+    "sha256": "0a3ecc448c5a419c405d82405ccea09c7435caae930df1cd7fb3f748d3e58c33",
+    "roughness": {
+     "rest": 1.88,
+     "cabin": 6.64
+    }
+   }
+  },
+  "cabin/1.0-seed3": {
+   "base": {
+    "sha256": "b8e5664b262523aa6209a62cb6ccb52ad39e77fbcbb9b7e08bc7f7808310177e",
+    "roughness": {
+     "rest": 2.13,
+     "cabin": 6.55
+    }
+   },
+   "change": {
+    "sha256": "b8e5664b262523aa6209a62cb6ccb52ad39e77fbcbb9b7e08bc7f7808310177e",
+    "roughness": {
+     "rest": 2.13,
+     "cabin": 6.55
+    }
+   }
+  },
+  "cabin/2.0-seed1": {
+   "before": {
+    "sha256": "cb81be0afbf2aad20d669bb9b4112c2401ee1a3f611f7e7b99d41e48cee6ca47",
+    "roughness": {
+     "rest": 2.47,
+     "cabin": 2.34
+    }
+   },
+   "base": {
+    "sha256": "6622ec3e2d544a78271b9f81392d0b4a36e1befd80dffb7ee852f9592a3b6a79",
+    "roughness": {
+     "rest": 8.88,
+     "cabin": 5.93
+    }
+   },
+   "change": {
+    "sha256": "4e5700ae2248cf1e11a6f737ccd400a39f3d1ba2f7b76de393c4fe818ac599a3",
+    "roughness": {
+     "rest": 2.33,
+     "cabin": 7.24
+    }
+   }
+  },
+  "cabin/2.0-seed2": {
+   "before": {
+    "sha256": "09555b529cb78df7724283f08e639974b0b0653bf63b171de447ce53549dedd8",
+    "roughness": {
+     "rest": 1.58,
+     "cabin": 2.19
+    }
+   },
+   "base": {
+    "sha256": "897f381902c85b87a38b42e9dbafd63f9a16d3074220917945da756c84d8e3c1",
+    "roughness": {
+     "rest": 7.12,
+     "cabin": 7.04
+    }
+   },
+   "change": {
+    "sha256": "bf97b294d34b55870c070589a3511ed14abfb99de6ad0775e0e90a07706c79ca",
+    "roughness": {
+     "rest": 1.31,
+     "cabin": 7.62
+    }
+   }
+  },
+  "cabin/2.0-seed3": {
+   "before": {
+    "sha256": "5ea285a95200220e120b774b83e5a8b3a8258c5cc62c2b6885440ea94cdf8e62",
+    "roughness": {
+     "rest": 1.44,
+     "cabin": 2.19
+    }
+   },
+   "base": {
+    "sha256": "1e4f80456b04ee5c6a9ac20a232e3ddd1db9f295a4e38396874480e1276bd49a",
+    "roughness": {
+     "rest": 8.18,
+     "cabin": 7.07
+    }
+   },
+   "change": {
+    "sha256": "b58cb3d6f02b9c99f3ca2dec6a509b8ab4c07e44788a6159b80c08c844a50c43",
+    "roughness": {
+     "rest": 2.11,
+     "cabin": 6.92
+    }
+   }
+  },
+  "ways/advanced-2.0-seed1": {
+   "before": {
+    "sha256": "1579873218117041899176dc6d8660dd2af16a175d195f1681145203181f88da",
+    "roughness": {
+     "rest": 3.22,
+     "cabin": 2.14
+    }
+   },
+   "base": {
+    "sha256": "4680ae87c899ee373f7c0a590f2e67da40a12358a28e0971ca139edb25df3bf7",
+    "roughness": {
+     "rest": 13.27,
+     "cabin": 6.28
+    }
+   },
+   "change": {
+    "sha256": "cc0a7ef93b894e800b6b2d2268e3e6b810b7955523e35edc76ca801b2914cea6",
+    "roughness": {
+     "rest": 2.51,
+     "cabin": 7.45
+    }
+   }
+  },
+  "ways/advanced-2.0-seed2": {
+   "before": {
+    "sha256": "ea0702b1384758f543c51f9a4bdd8379f260f4ede71adaec9ec248d7e0aad9d4",
+    "roughness": {
+     "rest": 4.21,
+     "cabin": 2.36
+    }
+   },
+   "base": {
+    "sha256": "2d72cbb8258f1ee4dc0207ecd682d30da525a8cb216afab739c717932c0b5ae0",
+    "roughness": {
+     "rest": 12.02,
+     "cabin": 6.05
+    }
+   },
+   "change": {
+    "sha256": "38d3806ece207ca54573e8c2dfd3cf6703c7aaed4b8d99c30852841e8254415b",
+    "roughness": {
+     "rest": 1.68,
+     "cabin": 7.48
+    }
+   }
+  },
+  "ways/advanced-2.0-seed3": {
+   "before": {
+    "sha256": "f1fb5617297f91973c55bfdcc356c8b51312a3e3f99f193accfa975edb582af2",
+    "roughness": {
+     "rest": 1.96,
+     "cabin": 2.51
+    }
+   },
+   "base": {
+    "sha256": "06f2c3324e0fd3ed15e32b0da9355ba4bc00929d00ac9330dbefbb3f07749e8a",
+    "roughness": {
+     "rest": 13.14,
+     "cabin": 6.64
+    }
+   },
+   "change": {
+    "sha256": "fb816ba9575d5adaeadd9e8ad3fd514fb5e9f125071b78b20788469e36d0040b",
+    "roughness": {
+     "rest": 2.45,
+     "cabin": 6.57
+    }
+   }
+  },
+  "ways/base-only-0-2.0-seed1": {
+   "before": {
+    "sha256": "db29d7eeda5470d204ed53c796e6bf0bdb5e3ba0c03f4a38fc684214e7070fa4",
+    "roughness": {
+     "rest": 13.27,
+     "cabin": 6.28
+    }
+   },
+   "base": {
+    "sha256": "db29d7eeda5470d204ed53c796e6bf0bdb5e3ba0c03f4a38fc684214e7070fa4",
+    "roughness": {
+     "rest": 13.27,
+     "cabin": 6.28
+    }
+   },
+   "change": {
+    "sha256": "84a6b8f6e1d738668f6890bef597ef33eff61b4c6acc4d80329cd82b6a9a8d20",
+    "roughness": {
+     "rest": 2.51,
+     "cabin": 7.44
+    }
+   }
+  },
+  "ways/base-only-0-2.0-seed2": {
+   "before": {
+    "sha256": "bac7bd48e7a41f5dc0e5ef3e4d2f44ed38bf01ee4f8c690e70c652c9f30403c3",
+    "roughness": {
+     "rest": 12.04,
+     "cabin": 6.07
+    }
+   },
+   "base": {
+    "sha256": "bac7bd48e7a41f5dc0e5ef3e4d2f44ed38bf01ee4f8c690e70c652c9f30403c3",
+    "roughness": {
+     "rest": 12.04,
+     "cabin": 6.07
+    }
+   },
+   "change": {
+    "sha256": "6271080ff6491428d6c5fce734c4b1a42ef35bc9d89797b211f1e34056c53e2b",
+    "roughness": {
+     "rest": 1.69,
+     "cabin": 7.47
+    }
+   }
+  },
+  "ways/base-only-0-2.0-seed3": {
+   "before": {
+    "sha256": "80fd0ee2b11249a37e542b6e654db3c5927d43f4474e9d9308c529795f8f43c1",
+    "roughness": {
+     "rest": 13.15,
+     "cabin": 6.65
+    }
+   },
+   "base": {
+    "sha256": "80fd0ee2b11249a37e542b6e654db3c5927d43f4474e9d9308c529795f8f43c1",
+    "roughness": {
+     "rest": 13.15,
+     "cabin": 6.65
+    }
+   },
+   "change": {
+    "sha256": "e5af0ae6308b1986b07a5e208ce77226801b4f3e2df1336230a63fa270a2113a",
+    "roughness": {
+     "rest": 2.45,
+     "cabin": 6.57
+    }
+   }
+  },
+  "issue77/1-1-1-seed1": {
+   "base": {
+    "sha256": "a92a3879750d427152e0d1472724cf96a54fe504ed8d3228977da58bb0e9e4c4",
+    "roughness": {
+     "rest": 3.53,
+     "robots": 10.81,
+     "truck": 10.68,
+     "plane": 1.13
+    }
+   },
+   "change": {
+    "sha256": "c6cd0cb531cb9da3a2c942ac5cae4b9691cfcfeac303b4d000b7623fbcae3fbf",
+    "roughness": {
+     "rest": 3.55,
+     "robots": 10.58,
+     "truck": 10.46,
+     "plane": 1.52
+    }
+   }
+  },
+  "issue77/1-1-1-seed2": {
+   "base": {
+    "sha256": "3afc2600c505f148be5194a49e8ba196ccc1a7d5ef88d5f81f3234c6ae2ceb0e",
+    "roughness": {
+     "rest": 3.77,
+     "robots": 14.66,
+     "truck": 10.65,
+     "plane": 1.32
+    }
+   },
+   "change": {
+    "sha256": "3ecb25b636d79f00f43bd09b1ac8f45f9f9a09431e42e8d8c3a101983eef91be",
+    "roughness": {
+     "rest": 3.81,
+     "robots": 14.78,
+     "truck": 10.66,
+     "plane": 1.3
+    }
+   }
+  },
+  "issue77/1-1-1-seed3": {
+   "base": {
+    "sha256": "108ccc2e84ee7a1e81efff7b9a2921b96358750dfa727a33aeaead8ebabba082",
+    "roughness": {
+     "rest": 3.93,
+     "robots": 9.66,
+     "truck": 9.23,
+     "plane": 1.54
+    }
+   },
+   "change": {
+    "sha256": "b9045e9cb88f0977565ef85ff5b5daaf19f85291fd1a8256bcbca0a21643e4fd",
+    "roughness": {
+     "rest": 3.97,
+     "robots": 9.38,
+     "truck": 9.24,
+     "plane": 1.56
+    }
+   }
+  },
+  "issue77/8-6-8-seed1": {
+   "base": {
+    "sha256": "c3887e3022529643efb4ac5594adaf3ce3d82a49ebd696b69c8a741cf5676381",
+    "roughness": {
+     "rest": 15.38,
+     "robots": 10.04,
+     "truck": 12.98,
+     "plane": 0.04
+    }
+   },
+   "change": {
+    "sha256": "64b7cfbe99e302b9d9c36f45227a585de6cf4c64285f19a3384ff0113521c611",
+    "roughness": {
+     "rest": 2.53,
+     "robots": 9.49,
+     "truck": 11.02,
+     "plane": 0.07
+    }
+   }
+  },
+  "issue77/8-6-8-seed2": {
+   "base": {
+    "sha256": "6465072d51c6bf0e721a82e63d4e81011729def297dfa1e49550ce7dca3b1153",
+    "roughness": {
+     "rest": 17.98,
+     "robots": 10.61,
+     "truck": 11.45,
+     "plane": 1.22
+    }
+   },
+   "change": {
+    "sha256": "8e48d9ab3863af03be1bdd5c8ae5de0288a4ef1daf443bcaa7c7270275a48299",
+    "roughness": {
+     "rest": 3.16,
+     "robots": 9.36,
+     "truck": 11.0,
+     "plane": 2.66
+    }
+   }
+  },
+  "issue77/8-6-8-seed3": {
+   "base": {
+    "sha256": "ec5b36a3276822514501b9c297916993447baee4f481cce61711b312ea7945dc",
+    "roughness": {
+     "rest": 15.29,
+     "robots": 13.33,
+     "truck": 6.33,
+     "plane": 0.04
+    }
+   },
+   "change": {
+    "sha256": "474c64da2e731735f61d620001c7006a32d47a8123fc60866b5b101b4528b4eb",
+    "roughness": {
+     "rest": 2.81,
+     "robots": 11.11,
+     "truck": 8.85,
+     "plane": 0.03
+    }
+   }
+  },
+  "street/1.0-1.0-seed1": {
+   "base": {
+    "sha256": "74976401d96a5547e71d5b1cc8d1a9ab0d36a282b7893afea0b5e971c393dda1",
+    "roughness": {
+     "rest": 11.23,
+     "box": 8.7,
+     "taxi": 8.1
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "74976401d96a5547e71d5b1cc8d1a9ab0d36a282b7893afea0b5e971c393dda1",
+    "roughness": {
+     "rest": 11.23,
+     "box": 8.7,
+     "taxi": 8.1
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-1.0-seed2": {
+   "base": {
+    "sha256": "48441780260bf09a61fc714d16b651a5c41aae0909321f4a92acc06bd6941f38",
+    "roughness": {
+     "rest": 8.6,
+     "box": 9.61,
+     "taxi": 8.78
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "48441780260bf09a61fc714d16b651a5c41aae0909321f4a92acc06bd6941f38",
+    "roughness": {
+     "rest": 8.6,
+     "box": 9.61,
+     "taxi": 8.78
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-1.0-seed3": {
+   "base": {
+    "sha256": "12d155b1f0ed6a618061b1dfe0823ad9a6328184a8d6f85f0ccf37869ce8598a",
+    "roughness": {
+     "rest": 11.38,
+     "box": 10.21,
+     "taxi": 7.21
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "12d155b1f0ed6a618061b1dfe0823ad9a6328184a8d6f85f0ccf37869ce8598a",
+    "roughness": {
+     "rest": 11.38,
+     "box": 10.21,
+     "taxi": 7.21
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-1.0-seed4": {
+   "base": {
+    "sha256": "2e2439159a6a8e29522bc1a869343baca72b7e857a2e0d0090432034d31e5ef3",
+    "roughness": {
+     "rest": 12.19,
+     "box": 8.81,
+     "taxi": 7.88
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "2e2439159a6a8e29522bc1a869343baca72b7e857a2e0d0090432034d31e5ef3",
+    "roughness": {
+     "rest": 12.19,
+     "box": 8.81,
+     "taxi": 7.88
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-1.0-seed5": {
+   "base": {
+    "sha256": "edb107a228028a7a2bfc7993e519873777f81c3875daba68abf28f8e8169c18a",
+    "roughness": {
+     "rest": 8.55,
+     "box": 9.27,
+     "taxi": 8.1
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "edb107a228028a7a2bfc7993e519873777f81c3875daba68abf28f8e8169c18a",
+    "roughness": {
+     "rest": 8.55,
+     "box": 9.27,
+     "taxi": 8.1
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-1.0-seed6": {
+   "base": {
+    "sha256": "4757c04237179281437909263ec89120f970e69d9f9e7fcf5ffab1159160c2b7",
+    "roughness": {
+     "rest": 12.1,
+     "box": 9.88,
+     "taxi": 8.43
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "4757c04237179281437909263ec89120f970e69d9f9e7fcf5ffab1159160c2b7",
+    "roughness": {
+     "rest": 12.1,
+     "box": 9.88,
+     "taxi": 8.43
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed1": {
+   "before": {
+    "sha256": "3ab50675ed0c20181cfa5e44221688a329391a97cd9818e45c7a4d6108f750eb",
+    "roughness": {
+     "rest": 3.56,
+     "box": 7.21,
+     "taxi": 0.68
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "7dd7b12188c52dcd38b88d8ba0515b4ab6b711c87d1e53d4b550779d4c21a847",
+    "roughness": {
+     "rest": 22.18,
+     "box": 20.08,
+     "taxi": 6.37
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "19d07d0f0670c9bef1f44d2f9edb9d31b4cd2e1a0ecdd7a358c1c6aacadb83b8",
+    "roughness": {
+     "rest": 8.44,
+     "box": 7.54,
+     "taxi": 6.89
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed2": {
+   "before": {
+    "sha256": "81469d278a27b2f0eeb8a72f38f72b48b22c066e50865930766a41e9008640e1",
+    "roughness": {
+     "rest": 7.12,
+     "box": 7.49,
+     "taxi": 0.51
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "28581102888656ff61c2a4ed98953d4c7585b28ebe2bf280e4d195013944f9f5",
+    "roughness": {
+     "rest": 23.87,
+     "box": 17.33,
+     "taxi": 6.37
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "bef9de3b21f837422488a9eac9716f2accd57707e704cf317928cfa892a9298e",
+    "roughness": {
+     "rest": 12.19,
+     "box": 9.21,
+     "taxi": 6.86
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed3": {
+   "before": {
+    "sha256": "31f9ed032241c5e0edffe7ede16b13fa54ad6b2659568260ed1f3d8d9c96f31e",
+    "roughness": {
+     "rest": 6.98,
+     "box": 8.9,
+     "taxi": 0.66
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "9849dcd3c6ead3fb7ac4ad6c8ba3d1071e69d92b51982759f854c7f3a7a3f7da",
+    "roughness": {
+     "rest": 24.36,
+     "box": 18.6,
+     "taxi": 6.54
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "18630043142a23ba1267ade269561a328cdfe1c757a1a8a3e983d90575463517",
+    "roughness": {
+     "rest": 12.56,
+     "box": 8.62,
+     "taxi": 7.9
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed4": {
+   "before": {
+    "sha256": "4c73a8a55b3bf786499c08164c2eae4b882b56de24905683d6e6dd278b7b096d",
+    "roughness": {
+     "rest": 9.39,
+     "box": 7.2,
+     "taxi": 0.52
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "f0980b78c8e39a6f40d51c1b52ed74aa3eddebd7505c0808964ead6cff099d3c",
+    "roughness": {
+     "rest": 24.34,
+     "box": 21.25,
+     "taxi": 7.08
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "a8055f0eadcff7b2044afdadc66af27317c0ebc7081b01716672227d6771882f",
+    "roughness": {
+     "rest": 8.37,
+     "box": 7.83,
+     "taxi": 9.37
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed5": {
+   "before": {
+    "sha256": "ff8f8703b690d0360846b7bff853b96c00f287c6976751c2ea87fea467ba0576",
+    "roughness": {
+     "rest": 7.36,
+     "box": 8.13,
+     "taxi": 0.23
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "6ad5e1011ff2618078f6e3f720a83dbc460ba98ff666875e86431f7355a24e9b",
+    "roughness": {
+     "rest": 23.41,
+     "box": 19.32,
+     "taxi": 6.95
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "443a1b8aa8e773bbf41810a8d838bbea5dc8195431e751740c94469559ca0444",
+    "roughness": {
+     "rest": 12.12,
+     "box": 9.72,
+     "taxi": 8.94
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "street/1.0-2.0-seed6": {
+   "before": {
+    "sha256": "010b1f85de6328c01431fd20f67a451b2faf0e48c2789520aab21d7c60038595",
+    "roughness": {
+     "rest": 12.48,
+     "box": 9.77,
+     "taxi": 0.51
+    },
+    "seen": {
+     "box": true,
+     "taxi": false
+    }
+   },
+   "base": {
+    "sha256": "1ccfc245e2d73eab6493182d3c75f9c6888ffab1ea1e47666f956cd9460af35f",
+    "roughness": {
+     "rest": 25.42,
+     "box": 22.38,
+     "taxi": 6.73
+    },
+    "seen": {
+     "box": false,
+     "taxi": true
+    }
+   },
+   "change": {
+    "sha256": "cf78b6ae66cee22b23eefff9e631eff8c98a409eb64d7f52884b26a8170a6e95",
+    "roughness": {
+     "rest": 11.06,
+     "box": 9.91,
+     "taxi": 7.53
+    },
+    "seen": {
+     "box": true,
+     "taxi": true
+    }
+   }
+  },
+  "figure/1.0-1.0-seed1": {
+   "before": {
+    "sha256": "65f9d6023198cc2192e7b7402b1502594f54bf1797d3dd5197a56c805b6094be",
+    "roughness": {
+     "rest": 3.03,
+     "head": 7.05,
+     "clothes": 6.26
+    }
+   },
+   "base": {
+    "sha256": "65f9d6023198cc2192e7b7402b1502594f54bf1797d3dd5197a56c805b6094be",
+    "roughness": {
+     "rest": 3.03,
+     "head": 7.05,
+     "clothes": 6.26
+    }
+   },
+   "change": {
+    "sha256": "65f9d6023198cc2192e7b7402b1502594f54bf1797d3dd5197a56c805b6094be",
+    "roughness": {
+     "rest": 3.03,
+     "head": 7.05,
+     "clothes": 6.26
+    }
+   }
+  },
+  "figure/1.0-1.0-seed2": {
+   "before": {
+    "sha256": "8e455c876ee2c12c8814e900e0f6b7f579084e112de1e10386cd747b17404d38",
+    "roughness": {
+     "rest": 4.6,
+     "head": 8.08,
+     "clothes": 6.35
+    }
+   },
+   "base": {
+    "sha256": "8e455c876ee2c12c8814e900e0f6b7f579084e112de1e10386cd747b17404d38",
+    "roughness": {
+     "rest": 4.6,
+     "head": 8.08,
+     "clothes": 6.35
+    }
+   },
+   "change": {
+    "sha256": "8e455c876ee2c12c8814e900e0f6b7f579084e112de1e10386cd747b17404d38",
+    "roughness": {
+     "rest": 4.6,
+     "head": 8.08,
+     "clothes": 6.35
+    }
+   }
+  },
+  "figure/1.0-1.0-seed3": {
+   "before": {
+    "sha256": "07ff331375665ed3489ae9e8706211c14a9b077c79a12dcaf0ac3dc2bedc3539",
+    "roughness": {
+     "rest": 3.6,
+     "head": 4.69,
+     "clothes": 5.41
+    }
+   },
+   "base": {
+    "sha256": "07ff331375665ed3489ae9e8706211c14a9b077c79a12dcaf0ac3dc2bedc3539",
+    "roughness": {
+     "rest": 3.6,
+     "head": 4.69,
+     "clothes": 5.41
+    }
+   },
+   "change": {
+    "sha256": "07ff331375665ed3489ae9e8706211c14a9b077c79a12dcaf0ac3dc2bedc3539",
+    "roughness": {
+     "rest": 3.6,
+     "head": 4.69,
+     "clothes": 5.41
+    }
+   }
+  },
+  "figure/1.5-2.0-seed1": {
+   "before": {
+    "sha256": "e7085a455b7a1ff32c803a2742286f0eaa0253ac16c2412f6d94e5cf9da82aa9",
+    "roughness": {
+     "rest": 2.96,
+     "head": 3.92,
+     "clothes": 3.23
+    }
+   },
+   "base": {
+    "sha256": "50887e904399e4fc144373ade1bb7434cc84dd63facdc442a37e1c0e851a4294",
+    "roughness": {
+     "rest": 7.66,
+     "head": 7.14,
+     "clothes": 5.12
+    }
+   },
+   "change": {
+    "sha256": "43aa9ae878c29208e73b78660944226066a9affa3b2ba91528aa401aad9378e6",
+    "roughness": {
+     "rest": 2.14,
+     "head": 6.13,
+     "clothes": 5.64
+    }
+   }
+  },
+  "figure/1.5-2.0-seed2": {
+   "before": {
+    "sha256": "880cb52f60773f59f8b93578af9951c75012c4d3120b1ff4850675a254d153bc",
+    "roughness": {
+     "rest": 5.75,
+     "head": 2.59,
+     "clothes": 2.77
+    }
+   },
+   "base": {
+    "sha256": "1a9908399c146bbbf2c60f37d8c8524db75a9ec535f989d1038f69d2ba20633c",
+    "roughness": {
+     "rest": 10.54,
+     "head": 6.97,
+     "clothes": 6.55
+    }
+   },
+   "change": {
+    "sha256": "cb544571afc9fb84f617bbfa1880d5c21fb6cd68a1dbe7fb8670ccfa6353ee83",
+    "roughness": {
+     "rest": 3.08,
+     "head": 7.49,
+     "clothes": 6.64
+    }
+   }
+  },
+  "figure/1.5-2.0-seed3": {
+   "before": {
+    "sha256": "adc9af241d077f4843ac950766786272c993838fb31f5df6103bdad209c79a65",
+    "roughness": {
+     "rest": 3.86,
+     "head": 2.04,
+     "clothes": 2.23
+    }
+   },
+   "base": {
+    "sha256": "742e6ebe205f03ff5b37c3e5ca3ef84ab37b62ba8483207ffac38b800b373b9f",
+    "roughness": {
+     "rest": 7.64,
+     "head": 5.4,
+     "clothes": 5.89
+    }
+   },
+   "change": {
+    "sha256": "49da17e6a3633298e680a273a605eb000089a61e8cf581cdc4275eb7482fd9df",
+    "roughness": {
+     "rest": 3.3,
+     "head": 4.51,
+     "clothes": 5.78
+    }
+   }
+  },
+  "sofa/1.0-seed1": {
+   "base": {
+    "sha256": "826ef18c6822dd929d9f70dc04fa3b76187f7801fe69ab8197b23b42d35da25a",
+    "roughness": {
+     "rest": 5.29,
+     "sofa": 5.29
+    }
+   },
+   "change": {
+    "sha256": "826ef18c6822dd929d9f70dc04fa3b76187f7801fe69ab8197b23b42d35da25a",
+    "roughness": {
+     "rest": 5.29,
+     "sofa": 5.29
+    }
+   }
+  },
+  "sofa/1.0-seed2": {
+   "base": {
+    "sha256": "cb88d4e52b7c57be67d000194d04666a4c1931767b6e728009aa46d9721f963b",
+    "roughness": {
+     "rest": 5.46,
+     "sofa": 5.26
+    }
+   },
+   "change": {
+    "sha256": "cb88d4e52b7c57be67d000194d04666a4c1931767b6e728009aa46d9721f963b",
+    "roughness": {
+     "rest": 5.46,
+     "sofa": 5.26
+    }
+   }
+  },
+  "sofa/1.0-seed3": {
+   "base": {
+    "sha256": "f0cd8d171c92093673bdf38d6a74242f0af4beca6076807b22bd5bbe8a42ba07",
+    "roughness": {
+     "rest": 5.41,
+     "sofa": 5.33
+    }
+   },
+   "change": {
+    "sha256": "f0cd8d171c92093673bdf38d6a74242f0af4beca6076807b22bd5bbe8a42ba07",
+    "roughness": {
+     "rest": 5.41,
+     "sofa": 5.33
+    }
+   }
+  },
+  "sofa/4.5-seed1": {
+   "base": {
+    "sha256": "d8238e979e019e526b2a0cab6e7219cc6af7e67a71a06de11afca47067d2048c",
+    "roughness": {
+     "rest": 4.76,
+     "sofa": 6.05
+    }
+   },
+   "change": {
+    "sha256": "e7877c90738119eeca0a03aa75782fb64dace67121aa20fc3e305414108dd8a6",
+    "roughness": {
+     "rest": 5.37,
+     "sofa": 6.07
+    }
+   }
+  },
+  "sofa/4.5-seed2": {
+   "base": {
+    "sha256": "faebe830b754375aac45db4fd6bb81db0a822702f7ac489376e39c0ced010da7",
+    "roughness": {
+     "rest": 4.89,
+     "sofa": 6.23
+    }
+   },
+   "change": {
+    "sha256": "ed208075b94ae4631d88dd252de8f43f11c6f72954595a8cb0dda4ba270ccd2d",
+    "roughness": {
+     "rest": 5.55,
+     "sofa": 6.28
+    }
+   }
+  },
+  "sofa/4.5-seed3": {
+   "base": {
+    "sha256": "315187e6bd981f05235c22fa241ecb9f954b3d7bfcc7bc3837a9ba728cddbe2c",
+    "roughness": {
+     "rest": 4.92,
+     "sofa": 6.23
+    }
+   },
+   "change": {
+    "sha256": "036db8e6cec7ad6f8c161716402f28a14498e83b8fabbed5981ae2115e679ace",
+    "roughness": {
+     "rest": 5.5,
+     "sofa": 6.39
+    }
+   }
+  },
+  "car/1.0-2.0-seed1": {
+   "before": {
+    "sha256": "312bc20989786b8560f15795d3c7cf33e4812213c41033675d2375d73801d31e",
+    "roughness": {
+     "rest": 9.88,
+     "car": 7.43,
+     "horse": 0.73
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "bb56cbd7437f1a3de15f0e0f10e9a02493dfa78ff9a2d92d555cadc59c6c8394",
+    "roughness": {
+     "rest": 1.25,
+     "car": 0.97,
+     "horse": 3.98
+    },
+    "seen": {
+     "car": false
+    }
+   },
+   "change": {
+    "sha256": "b0e38fe4e857710e7005d4c00fba8afb2824ffaac6824d5665a5326f982278bd",
+    "roughness": {
+     "rest": 1.37,
+     "car": 4.18,
+     "horse": 4.0
+    },
+    "seen": {
+     "car": true
+    }
+   }
+  },
+  "car/1.0-2.0-seed2": {
+   "before": {
+    "sha256": "a3e3badfc981d81d224e3eed5a757de9d09c3cb3609d52b4d7685ad6c5b5c377",
+    "roughness": {
+     "rest": 1.52,
+     "car": 4.31,
+     "horse": 0.54
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "bdb7f58a995d665664f71b87dc7fccaf26306e59d2825fa7d36904e1be13047b",
+    "roughness": {
+     "rest": 1.05,
+     "car": 1.04,
+     "horse": 1.87
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "change": {
+    "sha256": "67246f8172c376a87ddfac916d61a09ec0874d711dc38ef837fdc6c58a36009e",
+    "roughness": {
+     "rest": 0.66,
+     "car": 2.65,
+     "horse": 1.33
+    },
+    "seen": {
+     "car": true
+    }
+   }
+  },
+  "car/1.0-2.0-seed3": {
+   "before": {
+    "sha256": "71c010868e4414b93217a354631f6e7e89ed80c7603df2c6e9365b1aaa8ebbab",
+    "roughness": {
+     "rest": 8.53,
+     "car": 9.22,
+     "horse": 1.07
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "d10cd93be6e6285fedf91c54720389e387e16d6776d1047febe0278fca375565",
+    "roughness": {
+     "rest": 2.7,
+     "car": 1.33,
+     "horse": 1.41
+    },
+    "seen": {
+     "car": false
+    }
+   },
+   "change": {
+    "sha256": "364b233321f7bb7b5891fc8474824a2bce2a28306f34acb6a90c7c6c31a20f16",
+    "roughness": {
+     "rest": 1.5,
+     "car": 1.97,
+     "horse": 1.35
+    },
+    "seen": {
+     "car": false
+    }
+   }
+  },
+  "car/1.0-2.0-seed4": {
+   "before": {
+    "sha256": "cbaea023408c38fbc8e422e522368efa5ccdc9ce2a133be43c153267f1dcb050",
+    "roughness": {
+     "rest": 4.35,
+     "car": 5.26,
+     "horse": 0.6
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "dca775405cfc1417ea134c0aecb01bb267585a20052230117d715fb6dff52341",
+    "roughness": {
+     "rest": 3.34,
+     "car": 2.17,
+     "horse": 1.8
+    },
+    "seen": {
+     "car": false
+    }
+   },
+   "change": {
+    "sha256": "317bed8a5585621d23d41e89999b8ad18a829eaaa3636c4f161e4eb022585da6",
+    "roughness": {
+     "rest": 2.88,
+     "car": 2.87,
+     "horse": 1.38
+    },
+    "seen": {
+     "car": true
+    }
+   }
+  },
+  "car/1.0-2.0-seed5": {
+   "before": {
+    "sha256": "ab18fe7f06e66445b725580b49c5bfde826affbc3c54aba3699597e0f4ca3c6e",
+    "roughness": {
+     "rest": 5.26,
+     "car": 3.83,
+     "horse": 0.6
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "95d6a0715e5ee7994f5da6ac7660b56b66a9717e35c29f05d05c18b9985680ee",
+    "roughness": {
+     "rest": 2.68,
+     "car": 1.58,
+     "horse": 5.33
+    },
+    "seen": {
+     "car": false
+    }
+   },
+   "change": {
+    "sha256": "bd81abdc0b9e1f899bc8a40c951db3c1cfc33513e4b8f82e0afd8162267c1321",
+    "roughness": {
+     "rest": 4.02,
+     "car": 1.85,
+     "horse": 2.86
+    },
+    "seen": {
+     "car": true
+    }
+   }
+  },
+  "car/1.0-2.0-seed6": {
+   "before": {
+    "sha256": "7ae1f9ec8c6494b78bde0c5661ed6c324d64f434648357a9ee1a1325b44b30ba",
+    "roughness": {
+     "rest": 2.12,
+     "car": 3.25,
+     "horse": 0.41
+    },
+    "seen": {
+     "car": true
+    }
+   },
+   "base": {
+    "sha256": "9b0b177d64646311c38ec41f6e7fb436f5ef22497b0618f165a85205e5703ceb",
+    "roughness": {
+     "rest": 1.67,
+     "car": 1.09,
+     "horse": 3.07
+    },
+    "seen": {
+     "car": false
+    }
+   },
+   "change": {
+    "sha256": "4bc365e52f879db4c503eeca22ae2fc2d0b8c2b26377332fd4ec785d2018cfb6",
+    "roughness": {
+     "rest": 2.12,
+     "car": 2.35,
+     "horse": 3.56
+    },
+    "seen": {
+     "car": true
+    }
+   }
+  },
+  "below/1.0-1.0-seed1": {
+   "base": {
+    "sha256": "f916c22749999eaf0631ecd4f8e5965e9bf41e1fc89c06b7994aeb630311b55d",
+    "roughness": {
+     "rest": 2.7,
+     "car": 4.97,
+     "horse": 6.83
+    }
+   },
+   "change": {
+    "sha256": "f916c22749999eaf0631ecd4f8e5965e9bf41e1fc89c06b7994aeb630311b55d",
+    "roughness": {
+     "rest": 2.7,
+     "car": 4.97,
+     "horse": 6.83
+    }
+   }
+  },
+  "below/1.0-1.0-seed2": {
+   "base": {
+    "sha256": "30d1f1b0f16e021006b417766d89f4fb894427f29acab19885251112e0072b04",
+    "roughness": {
+     "rest": 6.87,
+     "car": 4.09,
+     "horse": 4.93
+    }
+   },
+   "change": {
+    "sha256": "30d1f1b0f16e021006b417766d89f4fb894427f29acab19885251112e0072b04",
+    "roughness": {
+     "rest": 6.87,
+     "car": 4.09,
+     "horse": 4.93
+    }
+   }
+  },
+  "below/1.0-1.0-seed3": {
+   "base": {
+    "sha256": "7e57e89b99f8871cac11153c0f5dd130087c42e79d92235c3d4c718ea78866c7",
+    "roughness": {
+     "rest": 8.1,
+     "car": 9.15,
+     "horse": 10.05
+    }
+   },
+   "change": {
+    "sha256": "7e57e89b99f8871cac11153c0f5dd130087c42e79d92235c3d4c718ea78866c7",
+    "roughness": {
+     "rest": 8.1,
+     "car": 9.15,
+     "horse": 10.05
+    }
+   }
+  },
+  "below/1.0-1.0-seed6": {
+   "base": {
+    "sha256": "5f2d40714d048cc3ed461d37516da22d53c0c1761fd5cc376a441da175c04610",
+    "roughness": {
+     "rest": 5.37,
+     "car": 5.43,
+     "horse": 2.36
+    }
+   },
+   "change": {
+    "sha256": "5f2d40714d048cc3ed461d37516da22d53c0c1761fd5cc376a441da175c04610",
+    "roughness": {
+     "rest": 5.37,
+     "car": 5.43,
+     "horse": 2.36
+    }
+   }
+  },
+  "below/0.7-1.0-seed1": {
+   "base": {
+    "sha256": "38e3eae634df46c6c5beb0b597d4d10522e7dcdae3330f2b4edd92530d8345a8",
+    "roughness": {
+     "rest": 1.27,
+     "car": 7.26,
+     "horse": 6.28
+    },
+    "seen": {
+     "pattern": true
+    }
+   },
+   "change": {
+    "sha256": "ddd1029c555a1885eec9c63beb768e58fb8bb63be89c64eb8a1ad75226b56a81",
+    "roughness": {
+     "rest": 1.5,
+     "car": 4.39,
+     "horse": 6.23
+    },
+    "seen": {
+     "pattern": false
+    }
+   }
+  },
+  "below/0.7-1.0-seed2": {
+   "base": {
+    "sha256": "0bfc80993cfae6a635c53726fabf295fb778921778091938f6752af1e35a760d",
+    "roughness": {
+     "rest": 2.06,
+     "car": 2.28,
+     "horse": 2.34
+    },
+    "seen": {
+     "pattern": false
+    }
+   },
+   "change": {
+    "sha256": "f2adcd193bb60f096870c9eaface920ff49fa1d39ec673826ab811d5c8c90359",
+    "roughness": {
+     "rest": 3.19,
+     "car": 2.84,
+     "horse": 3.09
+    },
+    "seen": {
+     "pattern": false
+    }
+   }
+  },
+  "below/0.7-1.0-seed3": {
+   "base": {
+    "sha256": "8bb02edfae0ff1d3aa68054e8000cc4402b0a3b2cca67d7d967bab4eee167666",
+    "roughness": {
+     "rest": 2.3,
+     "car": 7.1,
+     "horse": 2.39
+    },
+    "seen": {
+     "pattern": true
+    }
+   },
+   "change": {
+    "sha256": "e4847932ed243fbf95e48eaf75943843d794febbbab16bd6dccac3b0df9320af",
+    "roughness": {
+     "rest": 3.05,
+     "car": 3.52,
+     "horse": 2.99
+    },
+    "seen": {
+     "pattern": false
+    }
+   }
+  },
+  "below/0.7-1.0-seed6": {
+   "base": {
+    "sha256": "97eef192db3eb8e095c61ea1ba21d1a3f4c239d4dac3fe3011db585d4cc5672e",
+    "roughness": {
+     "rest": 2.23,
+     "car": 6.46,
+     "horse": 0.95
+    },
+    "seen": {
+     "pattern": true
+    }
+   },
+   "change": {
+    "sha256": "6d7f1823a7e00366bc8e6b99585fa4fcb69d616632ea897d40ad3eaed33ed37c",
+    "roughness": {
+     "rest": 2.25,
+     "car": 2.06,
+     "horse": 1.02
+    },
+    "seen": {
+     "pattern": false
+    }
+   }
+  },
+  "example/1.0-1.0-seed485099143372646": {
+   "before": {
+    "sha256": "591c83db50b502eb7e12f971e1bbf0abb8e8ded6da3e29f3f7c6d9f3c54be4ac",
+    "roughness": {
+     "rest": 4.09,
+     "head": 7.55,
+     "shirt": 9.39,
+     "lower body": 6.59
+    }
+   },
+   "base": {
+    "sha256": "a0e81fc3cbdd5cf971fa70b771d84e8e15f940f09833bdf45f0c1b96a7c25365",
+    "roughness": {
+     "rest": 2.83,
+     "head": 5.9,
+     "shirt": 8.43,
+     "lower body": 4.89
+    }
+   },
+   "change": {
+    "sha256": "a0e81fc3cbdd5cf971fa70b771d84e8e15f940f09833bdf45f0c1b96a7c25365",
+    "roughness": {
+     "rest": 2.83,
+     "head": 5.9,
+     "shirt": 8.43,
+     "lower body": 4.89
+    }
+   }
+  },
+  "example/1.0-1.0-seed1": {
+   "before": {
+    "sha256": "62cc3c652e7f8b08e89726c18c13261690824aaccd64a3c95767e63fc38de71a",
+    "roughness": {
+     "rest": 4.25,
+     "head": 7.24,
+     "shirt": 9.75,
+     "lower body": 7.03
+    }
+   },
+   "base": {
+    "sha256": "894fdbf3bb3d6d9e5fb9e1b2fe9015e0da32acb62994de326da731346fb7b67c",
+    "roughness": {
+     "rest": 3.14,
+     "head": 5.94,
+     "shirt": 8.03,
+     "lower body": 5.54
+    }
+   },
+   "change": {
+    "sha256": "894fdbf3bb3d6d9e5fb9e1b2fe9015e0da32acb62994de326da731346fb7b67c",
+    "roughness": {
+     "rest": 3.14,
+     "head": 5.94,
+     "shirt": 8.03,
+     "lower body": 5.54
+    }
+   }
+  },
+  "example/1.0-1.0-seed2": {
+   "before": {
+    "sha256": "ce6344e9e43baca24cb024d76b547cfb543dca9f5c8983d05e9af2710862ef42",
+    "roughness": {
+     "rest": 4.3,
+     "head": 7.36,
+     "shirt": 8.74,
+     "lower body": 6.31
+    }
+   },
+   "base": {
+    "sha256": "d522fb9e67640ab1a986a7204075d9d430bbd106794b55e9423ad5480385b9a2",
+    "roughness": {
+     "rest": 3.09,
+     "head": 5.66,
+     "shirt": 8.05,
+     "lower body": 4.88
+    }
+   },
+   "change": {
+    "sha256": "d522fb9e67640ab1a986a7204075d9d430bbd106794b55e9423ad5480385b9a2",
+    "roughness": {
+     "rest": 3.09,
+     "head": 5.66,
+     "shirt": 8.05,
+     "lower body": 4.88
+    }
+   }
+  },
+  "example/4.5-6.5-seed485099143372646": {
+   "before": {
+    "sha256": "199a8362fffd987e5071f8c90be4a25adc07b41cad4259d1ac8befc5c6df8383",
+    "roughness": {
+     "rest": 3.68,
+     "head": 5.71,
+     "shirt": 8.48,
+     "lower body": 3.74
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "3394fbbc835735d4378ca856dee6722ad5553d2be24de45ea35ea5cd181a7b44",
+    "roughness": {
+     "rest": 2.97,
+     "head": 5.56,
+     "shirt": 6.36,
+     "lower body": 5.5
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "change": {
+    "sha256": "652a3c1ae3bd6663dbc5899e1cace0445b68414f0e57b0caad1b75d474332839",
+    "roughness": {
+     "rest": 2.82,
+     "head": 5.5,
+     "shirt": 8.27,
+     "lower body": 5.01
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/4.5-6.5-seed1": {
+   "before": {
+    "sha256": "a6949c53191415870eb7c16e4f34a659bd6e337385d7197cb142e95fe135ed0b",
+    "roughness": {
+     "rest": 3.7,
+     "head": 5.49,
+     "shirt": 8.63,
+     "lower body": 4.25
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "19c9611acbdf1c3cd848c2eb4af13cd68cdfe223846e1c779c751305d66699eb",
+    "roughness": {
+     "rest": 3.15,
+     "head": 6.02,
+     "shirt": 6.62,
+     "lower body": 5.6
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "change": {
+    "sha256": "639168e583ce3fa3da4ea1758da98ccdf55b0c9dd52b472d7f34e086740276de",
+    "roughness": {
+     "rest": 2.93,
+     "head": 5.41,
+     "shirt": 8.52,
+     "lower body": 4.82
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/4.5-6.5-seed2": {
+   "before": {
+    "sha256": "ab9dc2ed01cafe8efba476607c576bd2286dc8a775f0792afbec59780cacfffc",
+    "roughness": {
+     "rest": 3.8,
+     "head": 5.47,
+     "shirt": 7.28,
+     "lower body": 3.58
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "bc488862258df4da842c6441b92dd3e7e2a272111463e0eb24028c67195e641b",
+    "roughness": {
+     "rest": 2.63,
+     "head": 5.72,
+     "shirt": 4.37,
+     "lower body": 4.24
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "change": {
+    "sha256": "e3450dde1d158a4170f323423ef6a198834b5d85dd845f42ac04ebad9e458485",
+    "roughness": {
+     "rest": 2.71,
+     "head": 4.64,
+     "shirt": 6.31,
+     "lower body": 4.52
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-seed485099143372646": {
+   "change": {
+    "sha256": "106f208b51a1679aed5754a8e8e4fc4636c5f8c3323edfbc042836b1cb84e0b6",
+    "roughness": {
+     "rest": 2.84,
+     "head": 5.77,
+     "shirt": 8.43,
+     "lower body": 3.4
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-seed1": {
+   "change": {
+    "sha256": "a2dcd901cd4058f64f6cc3094d066c4fc8c8c20feb62dd8e31c8d62e06d226d5",
+    "roughness": {
+     "rest": 2.89,
+     "head": 5.24,
+     "shirt": 8.27,
+     "lower body": 3.69
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-seed2": {
+   "change": {
+    "sha256": "7a4135d36b7900b126c9666c75260916da0c4b27168c95048d0c881cecd21965",
+    "roughness": {
+     "rest": 2.61,
+     "head": 4.45,
+     "shirt": 6.27,
+     "lower body": 3.63
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": false
+    }
+   }
+  },
+  "example/1.0-1.0-2m-seed485099143372646": {
+   "before": {
+    "sha256": "a7d84e315287ebef649c2e9302be9cfedb3f08d1b0c4eae097f4a6a7b390d4ff",
+    "roughness": {
+     "rest": 3.02,
+     "head": 5.84,
+     "shirt": 8.24,
+     "lower body": 5.24
+    }
+   },
+   "base": {
+    "sha256": "a7d84e315287ebef649c2e9302be9cfedb3f08d1b0c4eae097f4a6a7b390d4ff",
+    "roughness": {
+     "rest": 3.02,
+     "head": 5.84,
+     "shirt": 8.24,
+     "lower body": 5.24
+    }
+   },
+   "change": {
+    "sha256": "a7d84e315287ebef649c2e9302be9cfedb3f08d1b0c4eae097f4a6a7b390d4ff",
+    "roughness": {
+     "rest": 3.02,
+     "head": 5.84,
+     "shirt": 8.24,
+     "lower body": 5.24
+    }
+   }
+  },
+  "example/1.0-1.0-2m-seed1": {
+   "before": {
+    "sha256": "cae69b3ad56003155873a45e0d69d65d4bc6d9cbd54435497cc91ecdda4f7f46",
+    "roughness": {
+     "rest": 3.31,
+     "head": 5.9,
+     "shirt": 8.56,
+     "lower body": 5.47
+    }
+   },
+   "base": {
+    "sha256": "cae69b3ad56003155873a45e0d69d65d4bc6d9cbd54435497cc91ecdda4f7f46",
+    "roughness": {
+     "rest": 3.31,
+     "head": 5.9,
+     "shirt": 8.56,
+     "lower body": 5.47
+    }
+   },
+   "change": {
+    "sha256": "cae69b3ad56003155873a45e0d69d65d4bc6d9cbd54435497cc91ecdda4f7f46",
+    "roughness": {
+     "rest": 3.31,
+     "head": 5.9,
+     "shirt": 8.56,
+     "lower body": 5.47
+    }
+   }
+  },
+  "example/1.0-1.0-2m-seed2": {
+   "before": {
+    "sha256": "d472f9e927a0c6958456e497d7adca5c8a2a7af45f1acf6b74e97e16bfdb6637",
+    "roughness": {
+     "rest": 3.34,
+     "head": 5.92,
+     "shirt": 8.18,
+     "lower body": 5.03
+    }
+   },
+   "base": {
+    "sha256": "d472f9e927a0c6958456e497d7adca5c8a2a7af45f1acf6b74e97e16bfdb6637",
+    "roughness": {
+     "rest": 3.34,
+     "head": 5.92,
+     "shirt": 8.18,
+     "lower body": 5.03
+    }
+   },
+   "change": {
+    "sha256": "d472f9e927a0c6958456e497d7adca5c8a2a7af45f1acf6b74e97e16bfdb6637",
+    "roughness": {
+     "rest": 3.34,
+     "head": 5.92,
+     "shirt": 8.18,
+     "lower body": 5.03
+    }
+   }
+  },
+  "example/4.5-6.5-2m-seed485099143372646": {
+   "before": {
+    "sha256": "520d32d4d95adc4f42986fce70e198881aaefc227be02fb96b8eeeeb12541553",
+    "roughness": {
+     "rest": 2.89,
+     "head": 4.82,
+     "shirt": 7.67,
+     "lower body": 2.12
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "55da83187f4e62f9ee9941387c38d3dce05a9f55ee21bfdbc1ea6ae960ff56b3",
+    "roughness": {
+     "rest": 2.9,
+     "head": 4.98,
+     "shirt": 6.61,
+     "lower body": 4.8
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "change": {
+    "sha256": "5d4da87ceb7caf2906d087999ba785f45fa70c7a10821be6a83e7a26b1294bb1",
+    "roughness": {
+     "rest": 2.74,
+     "head": 5.01,
+     "shirt": 7.59,
+     "lower body": 4.6
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/4.5-6.5-2m-seed1": {
+   "before": {
+    "sha256": "491bf6023c6b442cd960a115582e04c6d6c1b26752a62c2b509d9cd8f6b18e80",
+    "roughness": {
+     "rest": 3.22,
+     "head": 4.75,
+     "shirt": 7.94,
+     "lower body": 2.35
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "706a210a91eaaf015e735601a350b802dbd00f91dbd6a4d0b28f431732c5d929",
+    "roughness": {
+     "rest": 3.39,
+     "head": 6.72,
+     "shirt": 7.43,
+     "lower body": 5.2
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   },
+   "change": {
+    "sha256": "f9932bce730805f49079e4b2c2cf89c3fdc984ae47e6655534d3718889d992f6",
+    "roughness": {
+     "rest": 3.19,
+     "head": 6.01,
+     "shirt": 8.57,
+     "lower body": 4.73
+    },
+    "seen": {
+     "third arm": true,
+     "new bag": true,
+     "yellow skirt": true
+    }
+   }
+  },
+  "example/4.5-6.5-2m-seed2": {
+   "before": {
+    "sha256": "29a38faa855847a14f7735c1a285e782414363b96f536e3d9bd32fb6ec6d5c32",
+    "roughness": {
+     "rest": 3.2,
+     "head": 4.38,
+     "shirt": 7.55,
+     "lower body": 2.13
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": true
+    }
+   },
+   "base": {
+    "sha256": "12e605852918ef68307d38c59c2a93a3a2b2e7ab6225ad5f3d64aaafead78806",
+    "roughness": {
+     "rest": 3.28,
+     "head": 6.24,
+     "shirt": 6.15,
+     "lower body": 5.27
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": false
+    }
+   },
+   "change": {
+    "sha256": "3d7ec87a257829bf9d06522a2c693289be9243dfbb82ffebb1b57e11d4909141",
+    "roughness": {
+     "rest": 3.13,
+     "head": 5.81,
+     "shirt": 7.02,
+     "lower body": 5.2
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": true,
+     "yellow skirt": false
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-2m-seed485099143372646": {
+   "change": {
+    "sha256": "13eaf2bbc52af6a6e8a0a1657a1524ffd3b590c131558ec63db8cdabaa078e5a",
+    "roughness": {
+     "rest": 2.85,
+     "head": 5.01,
+     "shirt": 8.15,
+     "lower body": 3.81
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": false
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-2m-seed1": {
+   "change": {
+    "sha256": "a10b069c2a0ca96da6d4a1c294b7c8fdc708bd53b5f383b9595323230b17c438",
+    "roughness": {
+     "rest": 3.03,
+     "head": 5.64,
+     "shirt": 7.6,
+     "lower body": 4.22
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": false
+    }
+   }
+  },
+  "example/region-only-4.5-4.75-2m-seed2": {
+   "change": {
+    "sha256": "582caf208b2187347039272a74b73613e933632a4f93af25f48bd54585a825c1",
+    "roughness": {
+     "rest": 3.02,
+     "head": 4.32,
+     "shirt": 6.76,
+     "lower body": 3.78
+    },
+    "seen": {
+     "third arm": false,
+     "new bag": false,
+     "yellow skirt": false
+    }
+   }
+  }
+ },
+ "levels": {
+  "before": {
+   "one region at 2.0: what the model of the base sampler is given in the region": {
+    "RegionalSampler, as it comes": 1.0,
+    "RegionalSamplerAdvanced, add_noise": 1.0,
+    "RegionalSampler, base_only_steps 0": 2.0,
+    "RegionalSampler, seed_2nd_mode fixed": 1.98,
+    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.03,
+    "RegionalSampler, both at 1.0, the region with the scheduler normal": 1.43
+   },
+   "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {
+    "RegionalSampler, 1.0 beside 2.0": 1.01,
+    "RegionalSampler, 1.5 beside 2.0": 0.68,
+    "RegionalSampler, 0.7 beside 1.0": 1.43,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 0.81,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 0.54,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.15
+   },
+   "the same at its first step, when the higher one has not sampled yet": {
+    "RegionalSampler, 1.0 beside 2.0": 1.01,
+    "RegionalSampler, 1.5 beside 2.0": 0.68,
+    "RegionalSampler, 0.7 beside 1.0": 1.43,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 0.81,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 0.54,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.16
+   },
+   "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {
+    "one node": 1.15,
+    "two nodes, cut at step 5": 1.44,
+    "a node for each step": null
+   },
+   "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {
+    "overlap_factor 0, columns 28 to 31 (the region ends at 31)": 0.77,
+    "overlap_factor 0, columns 32 to 32 (the region ends at 31)": 1.01,
+    "overlap_factor 0, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 0, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 10, columns 28 to 31 (the region ends at 31)": 0.77,
+    "overlap_factor 10, columns 32 to 32 (the region ends at 31)": 0.34,
+    "overlap_factor 10, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 10, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 32, columns 28 to 31 (the region ends at 31)": 0.77,
+    "overlap_factor 32, columns 32 to 32 (the region ends at 31)": 0.34,
+    "overlap_factor 32, columns 33 to 33 (the region ends at 31)": 0.33,
+    "overlap_factor 32, columns 34 to 39 (the region ends at 31)": 0.95
+   },
+   "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {
+    "in the region": 1.32,
+    "in the rest": 0.93
+   }
+  },
+  "base": {
+   "one region at 2.0: what the model of the base sampler is given in the region": {
+    "RegionalSampler, as it comes": 2.01,
+    "RegionalSamplerAdvanced, add_noise": 2.0,
+    "RegionalSampler, base_only_steps 0": 2.0,
+    "RegionalSampler, seed_2nd_mode fixed": 1.98,
+    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.28,
+    "RegionalSampler, both at 1.0, the region with the scheduler normal": 1.43
+   },
+   "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {
+    "RegionalSampler, 1.0 beside 2.0": 2.0,
+    "RegionalSampler, 1.5 beside 2.0": 1.34,
+    "RegionalSampler, 0.7 beside 1.0": 1.43,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 2.02,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.35,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.44
+   },
+   "the same at its first step, when the higher one has not sampled yet": {
+    "RegionalSampler, 1.0 beside 2.0": 1.01,
+    "RegionalSampler, 1.5 beside 2.0": 0.68,
+    "RegionalSampler, 0.7 beside 1.0": 1.43,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
+   },
+   "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {
+    "one node": 1.44,
+    "two nodes, cut at step 5": 1.44,
+    "a node for each step": 1.44
+   },
+   "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {
+    "overlap_factor 0, columns 28 to 31 (the region ends at 31)": 1.38,
+    "overlap_factor 0, columns 32 to 32 (the region ends at 31)": 1.01,
+    "overlap_factor 0, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 0, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 10, columns 28 to 31 (the region ends at 31)": 1.38,
+    "overlap_factor 10, columns 32 to 32 (the region ends at 31)": 0.54,
+    "overlap_factor 10, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 10, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 32, columns 28 to 31 (the region ends at 31)": 1.38,
+    "overlap_factor 32, columns 32 to 32 (the region ends at 31)": 0.54,
+    "overlap_factor 32, columns 33 to 33 (the region ends at 31)": 0.62,
+    "overlap_factor 32, columns 34 to 39 (the region ends at 31)": 0.95
+   },
+   "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {
+    "in the region": 1.32,
+    "in the rest": 0.93
+   }
+  },
+  "change": {
+   "one region at 2.0: what the model of the base sampler is given in the region": {
+    "RegionalSampler, as it comes": 1.01,
+    "RegionalSamplerAdvanced, add_noise": 1.0,
+    "RegionalSampler, base_only_steps 0": 1.0,
+    "RegionalSampler, seed_2nd_mode fixed": 1.0,
+    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.01,
+    "RegionalSampler, both at 1.0, the region with the scheduler normal": 1.14
+   },
+   "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {
+    "RegionalSampler, 1.0 beside 2.0": 1.0,
+    "RegionalSampler, 1.5 beside 2.0": 1.01,
+    "RegionalSampler, 0.7 beside 1.0": 1.01,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
+   },
+   "the same at its first step, when the higher one has not sampled yet": {
+    "RegionalSampler, 1.0 beside 2.0": 1.01,
+    "RegionalSampler, 1.5 beside 2.0": 0.68,
+    "RegionalSampler, 0.7 beside 1.0": 1.43,
+    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
+    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
+   },
+   "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {
+    "one node": 1.01,
+    "two nodes, cut at step 5": 1.41,
+    "a node for each step": 1.44
+   },
+   "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {
+    "overlap_factor 0, columns 28 to 31 (the region ends at 31)": 0.94,
+    "overlap_factor 0, columns 32 to 32 (the region ends at 31)": 1.01,
+    "overlap_factor 0, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 0, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 10, columns 28 to 31 (the region ends at 31)": 0.94,
+    "overlap_factor 10, columns 32 to 32 (the region ends at 31)": 0.54,
+    "overlap_factor 10, columns 33 to 33 (the region ends at 31)": 0.97,
+    "overlap_factor 10, columns 34 to 39 (the region ends at 31)": 0.95,
+    "overlap_factor 32, columns 28 to 31 (the region ends at 31)": 0.94,
+    "overlap_factor 32, columns 32 to 32 (the region ends at 31)": 0.54,
+    "overlap_factor 32, columns 33 to 33 (the region ends at 31)": 0.62,
+    "overlap_factor 32, columns 34 to 39 (the region ends at 31)": 0.95
+   },
+   "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {
+    "in the region": 1.32,
+    "in the rest": 0.93
+   }
+  }
+ }
+}

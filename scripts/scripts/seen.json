@@ -1,0 +1,299 @@
+{
+ "how": "one person looked at every picture and knew which code it came from. box, taxi: drawn as a clean picture. car: can be recognised as a car, also when it is out of focus. pattern: a noise pattern in the region of the car. third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem",
+ "pictures": {
+  "74976401d96a5547": {
+   "box": true,
+   "taxi": true
+  },
+  "3ab50675ed0c2018": {
+   "box": true,
+   "taxi": false
+  },
+  "7dd7b12188c52dcd": {
+   "box": false,
+   "taxi": true
+  },
+  "19d07d0f0670c9be": {
+   "box": true,
+   "taxi": true
+  },
+  "312bc20989786b85": {
+   "car": true
+  },
+  "bb56cbd7437f1a3d": {
+   "car": false
+  },
+  "b0e38fe4e857710e": {
+   "car": true
+  },
+  "48441780260bf09a": {
+   "box": true,
+   "taxi": true
+  },
+  "81469d278a27b2f0": {
+   "box": true,
+   "taxi": false
+  },
+  "28581102888656ff": {
+   "box": false,
+   "taxi": true
+  },
+  "bef9de3b21f83742": {
+   "box": true,
+   "taxi": true
+  },
+  "a3e3badfc981d81d": {
+   "car": true
+  },
+  "bdb7f58a995d6656": {
+   "car": true
+  },
+  "67246f8172c376a8": {
+   "car": true
+  },
+  "12d155b1f0ed6a61": {
+   "box": true,
+   "taxi": true
+  },
+  "31f9ed032241c5e0": {
+   "box": true,
+   "taxi": false
+  },
+  "9849dcd3c6ead3fb": {
+   "box": false,
+   "taxi": true
+  },
+  "18630043142a23ba": {
+   "box": true,
+   "taxi": true
+  },
+  "71c010868e4414b9": {
+   "car": true
+  },
+  "d10cd93be6e6285f": {
+   "car": false
+  },
+  "364b233321f7bb7b": {
+   "car": false
+  },
+  "2e2439159a6a8e29": {
+   "box": true,
+   "taxi": true
+  },
+  "4c73a8a55b3bf786": {
+   "box": true,
+   "taxi": false
+  },
+  "f0980b78c8e39a6f": {
+   "box": false,
+   "taxi": true
+  },
+  "a8055f0eadcff7b2": {
+   "box": true,
+   "taxi": true
+  },
+  "cbaea023408c38fb": {
+   "car": true
+  },
+  "dca775405cfc1417": {
+   "car": false
+  },
+  "317bed8a5585621d": {
+   "car": true
+  },
+  "edb107a228028a7a": {
+   "box": true,
+   "taxi": true
+  },
+  "ff8f8703b690d036": {
+   "box": true,
+   "taxi": false
+  },
+  "6ad5e1011ff26180": {
+   "box": false,
+   "taxi": true
+  },
+  "443a1b8aa8e773bb": {
+   "box": true,
+   "taxi": true
+  },
+  "ab18fe7f06e66445": {
+   "car": true
+  },
+  "95d6a0715e5ee799": {
+   "car": false
+  },
+  "bd81abdc0b9e1f89": {
+   "car": true
+  },
+  "4757c04237179281": {
+   "box": true,
+   "taxi": true
+  },
+  "010b1f85de6328c0": {
+   "box": true,
+   "taxi": false
+  },
+  "1ccfc245e2d73eab": {
+   "box": false,
+   "taxi": true
+  },
+  "cf78b6ae66cee22b": {
+   "box": true,
+   "taxi": true
+  },
+  "7ae1f9ec8c6494b7": {
+   "car": true
+  },
+  "9b0b177d64646311": {
+   "car": false
+  },
+  "4bc365e52f879db4": {
+   "car": true
+  },
+  "38e3eae634df46c6": {
+   "pattern": true
+  },
+  "ddd1029c555a1885": {
+   "pattern": false
+  },
+  "0bfc80993cfae6a6": {
+   "pattern": false
+  },
+  "f2adcd193bb60f09": {
+   "pattern": false
+  },
+  "8bb02edfae0ff1d3": {
+   "pattern": true
+  },
+  "e4847932ed243fbf": {
+   "pattern": false
+  },
+  "97eef192db3eb8e0": {
+   "pattern": true
+  },
+  "6d7f1823a7e00366": {
+   "pattern": false
+  },
+  "199a8362fffd987e": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "3394fbbc835735d4": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "652a3c1ae3bd6663": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "106f208b51a1679a": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "a6949c5319141587": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "19c9611acbdf1c3c": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "639168e583ce3fa3": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "a2dcd901cd4058f6": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "ab9dc2ed01cafe8e": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "bc488862258df4da": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "e3450dde1d158a41": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "7a4135d36b7900b1": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "520d32d4d95adc4f": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "55da83187f4e62f9": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "5d4da87ceb7caf29": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "13eaf2bbc52af6a6": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "491bf6023c6b442c": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "706a210a91eaaf01": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "f9932bce730805f4": {
+   "third arm": true,
+   "new bag": true,
+   "yellow skirt": true
+  },
+  "a10b069c2a0ca96d": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  },
+  "29a38faa855847a1": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": true
+  },
+  "12e605852918ef68": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": false
+  },
+  "3d7ec87a257829bf": {
+   "third arm": false,
+   "new bag": true,
+   "yellow skirt": false
+  },
+  "582caf208b218734": {
+   "third arm": false,
+   "new bag": false,
+   "yellow skirt": false
+  }
+ }
+}

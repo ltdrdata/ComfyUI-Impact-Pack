@@ -1,0 +1,24 @@
+{
+ "before": {
+  "commit": "483697e04e8656925994c08257c0d5cbe4fd59cf",
+  "files": {
+   "modules/impact/impact_sampling.py": "5a53fcbe9fd3729f4ad82055fd7d4b536fa0d21b",
+   "modules/impact/special_samplers.py": "3ad6e0c01ae736cd4506a9e3f5abab887b6cd474"
+  }
+ },
+ "base": {
+  "commit": "05383c9237dc675b6754277928ff5716ae6fb4c5",
+  "files": {
+   "modules/impact/impact_sampling.py": "fe7c811ad0fff900289af713dc24ed9f0a544b2c",
+   "modules/impact/special_samplers.py": "59ab1f7b5e30f39bc338ac25ae1befcc1b1ce616"
+  }
+ },
+ "change": {
+  "commit": "13671dfd14d4966f50d50d44c80103897453d17a",
+  "files": {
+   "modules/impact/impact_sampling.py": "a29c7ae9d22bb79974072b39865a375d0ec265ae",
+   "modules/impact/special_samplers.py": "ff2c1bcc925ba637efd2d5445ea09ec873284d73"
+  }
+ },
+ "files": "the files of modules/impact that differ between the base and the change, with their git blobs"
+}

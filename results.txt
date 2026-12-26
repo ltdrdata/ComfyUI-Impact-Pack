@@ -1,0 +1,346 @@
+roughness: the mean absolute difference between a picture and its blur (gaussian, 2 px), 0 to 255, in the area of the base sampler ("rest") and in each region, 48 px away from a border between areas
+and 16 px away from the edge of the picture. Noise raises it and a blur lowers it, but so does the content: read it beside the picture with every sigma_factor at 1.0.
+sha256: of the pixels (RGB, 8 bit, row by row).
+seen: what was counted by eye, from seen.json. It is filed under the sha256 of the pixels, so a picture that changes loses it.
+
+9.6.1: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
+9.7: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
+change: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
+
+cabin
+            sigma_factor             seed    code |       rest      cabin | pixels
+                     0.7                1     9.7 |       2.14      44.24 | e37df0847555ebf5
+                     0.7                1  change |       2.14      44.24 | e37df0847555ebf5 the same as 9.7
+                     0.7                2     9.7 |       1.81      54.79 | 0464caa01b5b9cc8
+                     0.7                2  change |       1.81      54.79 | 0464caa01b5b9cc8 the same as 9.7
+                     0.7                3     9.7 |       1.70      47.69 | 47fb0aec020e0bcd
+                     0.7                3  change |       1.70      47.69 | 47fb0aec020e0bcd the same as 9.7
+                     1.0                1     9.7 |       2.86       6.29 | 5252689259c1d882
+                     1.0                1  change |       2.86       6.29 | 5252689259c1d882 the same as 9.7
+                     1.0                2     9.7 |       1.88       6.64 | 0a3ecc448c5a419c
+                     1.0                2  change |       1.88       6.64 | 0a3ecc448c5a419c the same as 9.7
+                     1.0                3     9.7 |       2.13       6.55 | b8e5664b262523aa
+                     1.0                3  change |       2.13       6.55 | b8e5664b262523aa the same as 9.7
+                     2.0                1   9.6.1 |       2.47       2.34 | cb81be0afbf2aad2
+                     2.0                1     9.7 |       8.88       5.93 | 6622ec3e2d544a78
+                     2.0                1  change |       2.33       7.24 | 4e5700ae2248cf1e
+                     2.0                2   9.6.1 |       1.58       2.19 | 09555b529cb78df7
+                     2.0                2     9.7 |       7.12       7.04 | 897f381902c85b87
+                     2.0                2  change |       1.31       7.62 | bf97b294d34b5587
+                     2.0                3   9.6.1 |       1.44       2.19 | 5ea285a95200220e
+                     2.0                3     9.7 |       8.18       7.07 | 1e4f80456b04ee5c
+                     2.0                3  change |       2.11       6.92 | b58cb3d6f02b9c99
+
+ways
+            sigma_factor             seed    code |       rest      cabin | pixels
+            advanced-2.0                1   9.6.1 |       3.22       2.14 | 1579873218117041
+            advanced-2.0                1     9.7 |      13.27       6.28 | 4680ae87c899ee37
+            advanced-2.0                1  change |       2.51       7.45 | cc0a7ef93b894e80
+            advanced-2.0                2   9.6.1 |       4.21       2.36 | ea0702b1384758f5
+            advanced-2.0                2     9.7 |      12.02       6.05 | 2d72cbb8258f1ee4
+            advanced-2.0                2  change |       1.68       7.48 | 38d3806ece207ca5
+            advanced-2.0                3   9.6.1 |       1.96       2.51 | f1fb5617297f9197
+            advanced-2.0                3     9.7 |      13.14       6.64 | 06f2c3324e0fd3ed
+            advanced-2.0                3  change |       2.45       6.57 | fb816ba9575d5ada
+         base-only-0-2.0                1   9.6.1 |      13.27       6.28 | db29d7eeda5470d2
+         base-only-0-2.0                1     9.7 |      13.27       6.28 | db29d7eeda5470d2 the same as 9.6.1
+         base-only-0-2.0                1  change |       2.51       7.44 | 84a6b8f6e1d73866
+         base-only-0-2.0                2   9.6.1 |      12.04       6.07 | bac7bd48e7a41f5d
+         base-only-0-2.0                2     9.7 |      12.04       6.07 | bac7bd48e7a41f5d the same as 9.6.1
+         base-only-0-2.0                2  change |       1.69       7.47 | 6271080ff6491428
+         base-only-0-2.0                3   9.6.1 |      13.15       6.65 | 80fd0ee2b11249a3
+         base-only-0-2.0                3     9.7 |      13.15       6.65 | 80fd0ee2b11249a3 the same as 9.6.1
+         base-only-0-2.0                3  change |       2.45       6.57 | e5af0ae6308b1986
+
+issue77, the picture it starts from is the same on every code: True
+            sigma_factor             seed    code |       rest     robots      truck      plane | pixels
+                   1-1-1                1     9.7 |       3.53      10.81      10.68       1.13 | a92a3879750d4271
+                   1-1-1                1  change |       3.55      10.58      10.46       1.52 | c6cd0cb531cb9da3
+                   1-1-1                2     9.7 |       3.77      14.66      10.65       1.32 | 3afc2600c505f148
+                   1-1-1                2  change |       3.81      14.78      10.66       1.30 | 3ecb25b636d79f00
+                   1-1-1                3     9.7 |       3.93       9.66       9.23       1.54 | 108ccc2e84ee7a1e
+                   1-1-1                3  change |       3.97       9.38       9.24       1.56 | b9045e9cb88f0977
+                   8-6-8                1     9.7 |      15.38      10.04      12.98       0.04 | c3887e3022529643
+                   8-6-8                1  change |       2.53       9.49      11.02       0.07 | 64b7cfbe99e302b9
+                   8-6-8                2     9.7 |      17.98      10.61      11.45       1.22 | 6465072d51c6bf0e
+                   8-6-8                2  change |       3.16       9.36      11.00       2.66 | 8e48d9ab3863af03
+                   8-6-8                3     9.7 |      15.29      13.33       6.33       0.04 | ec5b36a327682251
+                   8-6-8                3  change |       2.81      11.11       8.85       0.03 | 474c64da2e731735
+
+street
+            sigma_factor             seed    code |       rest        box       taxi | pixels
+                 1.0-1.0                1     9.7 |      11.23       8.70       8.10 | 74976401d96a5547 | {'box': True, 'taxi': True}
+                 1.0-1.0                1  change |      11.23       8.70       8.10 | 74976401d96a5547 the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-1.0                2     9.7 |       8.60       9.61       8.78 | 48441780260bf09a | {'box': True, 'taxi': True}
+                 1.0-1.0                2  change |       8.60       9.61       8.78 | 48441780260bf09a the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-1.0                3     9.7 |      11.38      10.21       7.21 | 12d155b1f0ed6a61 | {'box': True, 'taxi': True}
+                 1.0-1.0                3  change |      11.38      10.21       7.21 | 12d155b1f0ed6a61 the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-1.0                4     9.7 |      12.19       8.81       7.88 | 2e2439159a6a8e29 | {'box': True, 'taxi': True}
+                 1.0-1.0                4  change |      12.19       8.81       7.88 | 2e2439159a6a8e29 the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-1.0                5     9.7 |       8.55       9.27       8.10 | edb107a228028a7a | {'box': True, 'taxi': True}
+                 1.0-1.0                5  change |       8.55       9.27       8.10 | edb107a228028a7a the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-1.0                6     9.7 |      12.10       9.88       8.43 | 4757c04237179281 | {'box': True, 'taxi': True}
+                 1.0-1.0                6  change |      12.10       9.88       8.43 | 4757c04237179281 the same as 9.7 | {'box': True, 'taxi': True}
+                 1.0-2.0                1   9.6.1 |       3.56       7.21       0.68 | 3ab50675ed0c2018 | {'box': True, 'taxi': False}
+                 1.0-2.0                1     9.7 |      22.18      20.08       6.37 | 7dd7b12188c52dcd | {'box': False, 'taxi': True}
+                 1.0-2.0                1  change |       8.44       7.54       6.89 | 19d07d0f0670c9be | {'box': True, 'taxi': True}
+                 1.0-2.0                2   9.6.1 |       7.12       7.49       0.51 | 81469d278a27b2f0 | {'box': True, 'taxi': False}
+                 1.0-2.0                2     9.7 |      23.87      17.33       6.37 | 28581102888656ff | {'box': False, 'taxi': True}
+                 1.0-2.0                2  change |      12.19       9.21       6.86 | bef9de3b21f83742 | {'box': True, 'taxi': True}
+                 1.0-2.0                3   9.6.1 |       6.98       8.90       0.66 | 31f9ed032241c5e0 | {'box': True, 'taxi': False}
+                 1.0-2.0                3     9.7 |      24.36      18.60       6.54 | 9849dcd3c6ead3fb | {'box': False, 'taxi': True}
+                 1.0-2.0                3  change |      12.56       8.62       7.90 | 18630043142a23ba | {'box': True, 'taxi': True}
+                 1.0-2.0                4   9.6.1 |       9.39       7.20       0.52 | 4c73a8a55b3bf786 | {'box': True, 'taxi': False}
+                 1.0-2.0                4     9.7 |      24.34      21.25       7.08 | f0980b78c8e39a6f | {'box': False, 'taxi': True}
+                 1.0-2.0                4  change |       8.37       7.83       9.37 | a8055f0eadcff7b2 | {'box': True, 'taxi': True}
+                 1.0-2.0                5   9.6.1 |       7.36       8.13       0.23 | ff8f8703b690d036 | {'box': True, 'taxi': False}
+                 1.0-2.0                5     9.7 |      23.41      19.32       6.95 | 6ad5e1011ff26180 | {'box': False, 'taxi': True}
+                 1.0-2.0                5  change |      12.12       9.72       8.94 | 443a1b8aa8e773bb | {'box': True, 'taxi': True}
+                 1.0-2.0                6   9.6.1 |      12.48       9.77       0.51 | 010b1f85de6328c0 | {'box': True, 'taxi': False}
+                 1.0-2.0                6     9.7 |      25.42      22.38       6.73 | 1ccfc245e2d73eab | {'box': False, 'taxi': True}
+                 1.0-2.0                6  change |      11.06       9.91       7.53 | cf78b6ae66cee22b | {'box': True, 'taxi': True}
+
+figure
+            sigma_factor             seed    code |       rest       head    clothes | pixels
+                 1.0-1.0                1   9.6.1 |       3.03       7.05       6.26 | 65f9d6023198cc21
+                 1.0-1.0                1     9.7 |       3.03       7.05       6.26 | 65f9d6023198cc21 the same as 9.6.1
+                 1.0-1.0                1  change |       3.03       7.05       6.26 | 65f9d6023198cc21 the same as 9.6.1
+                 1.0-1.0                2   9.6.1 |       4.60       8.08       6.35 | 8e455c876ee2c12c
+                 1.0-1.0                2     9.7 |       4.60       8.08       6.35 | 8e455c876ee2c12c the same as 9.6.1
+                 1.0-1.0                2  change |       4.60       8.08       6.35 | 8e455c876ee2c12c the same as 9.6.1
+                 1.0-1.0                3   9.6.1 |       3.60       4.69       5.41 | 07ff331375665ed3
+                 1.0-1.0                3     9.7 |       3.60       4.69       5.41 | 07ff331375665ed3 the same as 9.6.1
+                 1.0-1.0                3  change |       3.60       4.69       5.41 | 07ff331375665ed3 the same as 9.6.1
+                 1.5-2.0                1   9.6.1 |       2.96       3.92       3.23 | e7085a455b7a1ff3
+                 1.5-2.0                1     9.7 |       7.66       7.14       5.12 | 50887e904399e4fc
+                 1.5-2.0                1  change |       2.14       6.13       5.64 | 43aa9ae878c29208
+                 1.5-2.0                2   9.6.1 |       5.75       2.59       2.77 | 880cb52f60773f59
+                 1.5-2.0                2     9.7 |      10.54       6.97       6.55 | 1a9908399c146bbb
+                 1.5-2.0                2  change |       3.08       7.49       6.64 | cb544571afc9fb84
+                 1.5-2.0                3   9.6.1 |       3.86       2.04       2.23 | adc9af241d077f48
+                 1.5-2.0                3     9.7 |       7.64       5.40       5.89 | 742e6ebe205f03ff
+                 1.5-2.0                3  change |       3.30       4.51       5.78 | 49da17e6a3633298
+
+sofa, the picture it starts from is the same on every code: True
+            sigma_factor             seed    code |       rest       sofa | pixels
+                     1.0                1     9.7 |       5.29       5.29 | 826ef18c6822dd92
+                     1.0                1  change |       5.29       5.29 | 826ef18c6822dd92 the same as 9.7
+                     1.0                2     9.7 |       5.46       5.26 | cb88d4e52b7c57be
+                     1.0                2  change |       5.46       5.26 | cb88d4e52b7c57be the same as 9.7
+                     1.0                3     9.7 |       5.41       5.33 | f0cd8d171c920936
+                     1.0                3  change |       5.41       5.33 | f0cd8d171c920936 the same as 9.7
+                     4.5                1     9.7 |       4.76       6.05 | d8238e979e019e52
+                     4.5                1  change |       5.37       6.07 | e7877c90738119ee
+                     4.5                2     9.7 |       4.89       6.23 | faebe830b754375a
+                     4.5                2  change |       5.55       6.28 | ed208075b94ae463
+                     4.5                3     9.7 |       4.92       6.23 | 315187e6bd981f05
+                     4.5                3  change |       5.50       6.39 | 036db8e6cec7ad6f
+
+car
+            sigma_factor             seed    code |       rest        car      horse | pixels
+                 1.0-2.0                1   9.6.1 |       9.88       7.43       0.73 | 312bc20989786b85 | {'car': True}
+                 1.0-2.0                1     9.7 |       1.25       0.97       3.98 | bb56cbd7437f1a3d | {'car': False}
+                 1.0-2.0                1  change |       1.37       4.18       4.00 | b0e38fe4e857710e | {'car': True}
+                 1.0-2.0                2   9.6.1 |       1.52       4.31       0.54 | a3e3badfc981d81d | {'car': True}
+                 1.0-2.0                2     9.7 |       1.05       1.04       1.87 | bdb7f58a995d6656 | {'car': True}
+                 1.0-2.0                2  change |       0.66       2.65       1.33 | 67246f8172c376a8 | {'car': True}
+                 1.0-2.0                3   9.6.1 |       8.53       9.22       1.07 | 71c010868e4414b9 | {'car': True}
+                 1.0-2.0                3     9.7 |       2.70       1.33       1.41 | d10cd93be6e6285f | {'car': False}
+                 1.0-2.0                3  change |       1.50       1.97       1.35 | 364b233321f7bb7b | {'car': False}
+                 1.0-2.0                4   9.6.1 |       4.35       5.26       0.60 | cbaea023408c38fb | {'car': True}
+                 1.0-2.0                4     9.7 |       3.34       2.17       1.80 | dca775405cfc1417 | {'car': False}
+                 1.0-2.0                4  change |       2.88       2.87       1.38 | 317bed8a5585621d | {'car': True}
+                 1.0-2.0                5   9.6.1 |       5.26       3.83       0.60 | ab18fe7f06e66445 | {'car': True}
+                 1.0-2.0                5     9.7 |       2.68       1.58       5.33 | 95d6a0715e5ee799 | {'car': False}
+                 1.0-2.0                5  change |       4.02       1.85       2.86 | bd81abdc0b9e1f89 | {'car': True}
+                 1.0-2.0                6   9.6.1 |       2.12       3.25       0.41 | 7ae1f9ec8c6494b7 | {'car': True}
+                 1.0-2.0                6     9.7 |       1.67       1.09       3.07 | 9b0b177d64646311 | {'car': False}
+                 1.0-2.0                6  change |       2.12       2.35       3.56 | 4bc365e52f879db4 | {'car': True}
+
+below
+            sigma_factor             seed    code |       rest        car      horse | pixels
+                 1.0-1.0                1     9.7 |       2.70       4.97       6.83 | f916c22749999eaf
+                 1.0-1.0                1  change |       2.70       4.97       6.83 | f916c22749999eaf the same as 9.7
+                 1.0-1.0                2     9.7 |       6.87       4.09       4.93 | 30d1f1b0f16e0210
+                 1.0-1.0                2  change |       6.87       4.09       4.93 | 30d1f1b0f16e0210 the same as 9.7
+                 1.0-1.0                3     9.7 |       8.10       9.15      10.05 | 7e57e89b99f8871c
+                 1.0-1.0                3  change |       8.10       9.15      10.05 | 7e57e89b99f8871c the same as 9.7
+                 1.0-1.0                6     9.7 |       5.37       5.43       2.36 | 5f2d40714d048cc3
+                 1.0-1.0                6  change |       5.37       5.43       2.36 | 5f2d40714d048cc3 the same as 9.7
+                 0.7-1.0                1     9.7 |       1.27       7.26       6.28 | 38e3eae634df46c6 | {'pattern': True}
+                 0.7-1.0                1  change |       1.50       4.39       6.23 | ddd1029c555a1885 | {'pattern': False}
+                 0.7-1.0                2     9.7 |       2.06       2.28       2.34 | 0bfc80993cfae6a6 | {'pattern': False}
+                 0.7-1.0                2  change |       3.19       2.84       3.09 | f2adcd193bb60f09 | {'pattern': False}
+                 0.7-1.0                3     9.7 |       2.30       7.10       2.39 | 8bb02edfae0ff1d3 | {'pattern': True}
+                 0.7-1.0                3  change |       3.05       3.52       2.99 | e4847932ed243fbf | {'pattern': False}
+                 0.7-1.0                6     9.7 |       2.23       6.46       0.95 | 97eef192db3eb8e0 | {'pattern': True}
+                 0.7-1.0                6  change |       2.25       2.06       1.02 | 6d7f1823a7e00366 | {'pattern': False}
+
+example
+            sigma_factor             seed    code |       rest       head      shirt lower body | pixels
+                 1.0-1.0  485099143372646   9.6.1 |       4.09       7.55       9.39       6.59 | 591c83db50b502eb
+                 1.0-1.0  485099143372646     9.7 |       2.83       5.90       8.43       4.89 | a0e81fc3cbdd5cf9
+                 1.0-1.0  485099143372646  change |       2.83       5.90       8.43       4.89 | a0e81fc3cbdd5cf9 the same as 9.7
+                 1.0-1.0                1   9.6.1 |       4.25       7.24       9.75       7.03 | 62cc3c652e7f8b08
+                 1.0-1.0                1     9.7 |       3.14       5.94       8.03       5.54 | 894fdbf3bb3d6d9e
+                 1.0-1.0                1  change |       3.14       5.94       8.03       5.54 | 894fdbf3bb3d6d9e the same as 9.7
+                 1.0-1.0                2   9.6.1 |       4.30       7.36       8.74       6.31 | ce6344e9e43baca2
+                 1.0-1.0                2     9.7 |       3.09       5.66       8.05       4.88 | d522fb9e67640ab1
+                 1.0-1.0                2  change |       3.09       5.66       8.05       4.88 | d522fb9e67640ab1 the same as 9.7
+                 4.5-6.5  485099143372646   9.6.1 |       3.68       5.71       8.48       3.74 | 199a8362fffd987e | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5  485099143372646     9.7 |       2.97       5.56       6.36       5.50 | 3394fbbc835735d4 | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5  485099143372646  change |       2.82       5.50       8.27       5.01 | 652a3c1ae3bd6663 | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5                1   9.6.1 |       3.70       5.49       8.63       4.25 | a6949c5319141587 | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5                1     9.7 |       3.15       6.02       6.62       5.60 | 19c9611acbdf1c3c | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5                1  change |       2.93       5.41       8.52       4.82 | 639168e583ce3fa3 | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5                2   9.6.1 |       3.80       5.47       7.28       3.58 | ab9dc2ed01cafe8e | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+                 4.5-6.5                2     9.7 |       2.63       5.72       4.37       4.24 | bc488862258df4da | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+                 4.5-6.5                2  change |       2.71       4.64       6.31       4.52 | e3450dde1d158a41 | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+    region-only-4.5-4.75  485099143372646  change |       2.84       5.77       8.43       3.40 | 106f208b51a1679a | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+    region-only-4.5-4.75                1  change |       2.89       5.24       8.27       3.69 | a2dcd901cd4058f6 | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+    region-only-4.5-4.75                2  change |       2.61       4.45       6.27       3.63 | 7a4135d36b7900b1 | {'third arm': False, 'new bag': False, 'yellow skirt': False}
+              1.0-1.0-2m  485099143372646   9.6.1 |       3.02       5.84       8.24       5.24 | a7d84e315287ebef
+              1.0-1.0-2m  485099143372646     9.7 |       3.02       5.84       8.24       5.24 | a7d84e315287ebef the same as 9.6.1
+              1.0-1.0-2m  485099143372646  change |       3.02       5.84       8.24       5.24 | a7d84e315287ebef the same as 9.6.1
+              1.0-1.0-2m                1   9.6.1 |       3.31       5.90       8.56       5.47 | cae69b3ad5600315
+              1.0-1.0-2m                1     9.7 |       3.31       5.90       8.56       5.47 | cae69b3ad5600315 the same as 9.6.1
+              1.0-1.0-2m                1  change |       3.31       5.90       8.56       5.47 | cae69b3ad5600315 the same as 9.6.1
+              1.0-1.0-2m                2   9.6.1 |       3.34       5.92       8.18       5.03 | d472f9e927a0c695
+              1.0-1.0-2m                2     9.7 |       3.34       5.92       8.18       5.03 | d472f9e927a0c695 the same as 9.6.1
+              1.0-1.0-2m                2  change |       3.34       5.92       8.18       5.03 | d472f9e927a0c695 the same as 9.6.1
+              4.5-6.5-2m  485099143372646   9.6.1 |       2.89       4.82       7.67       2.12 | 520d32d4d95adc4f | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+              4.5-6.5-2m  485099143372646     9.7 |       2.90       4.98       6.61       4.80 | 55da83187f4e62f9 | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+              4.5-6.5-2m  485099143372646  change |       2.74       5.01       7.59       4.60 | 5d4da87ceb7caf29 | {'third arm': False, 'new bag': True, 'yellow skirt': True}
+              4.5-6.5-2m                1   9.6.1 |       3.22       4.75       7.94       2.35 | 491bf6023c6b442c | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+              4.5-6.5-2m                1     9.7 |       3.39       6.72       7.43       5.20 | 706a210a91eaaf01 | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+              4.5-6.5-2m                1  change |       3.19       6.01       8.57       4.73 | f9932bce730805f4 | {'third arm': True, 'new bag': True, 'yellow skirt': True}
+              4.5-6.5-2m                2   9.6.1 |       3.20       4.38       7.55       2.13 | 29a38faa855847a1 | {'third arm': False, 'new bag': False, 'yellow skirt': True}
+              4.5-6.5-2m                2     9.7 |       3.28       6.24       6.15       5.27 | 12e605852918ef68 | {'third arm': False, 'new bag': True, 'yellow skirt': False}
+              4.5-6.5-2m                2  change |       3.13       5.81       7.02       5.20 | 3d7ec87a257829bf | {'third arm': False, 'new bag': True, 'yellow skirt': False}
+ region-only-4.5-4.75-2m  485099143372646  change |       2.85       5.01       8.15       3.81 | 13eaf2bbc52af6a6 | {'third arm': False, 'new bag': False, 'yellow skirt': False}
+ region-only-4.5-4.75-2m                1  change |       3.03       5.64       7.60       4.22 | a10b069c2a0ca96d | {'third arm': False, 'new bag': False, 'yellow skirt': False}
+ region-only-4.5-4.75-2m                2  change |       3.02       4.32       6.76       3.78 | 582caf208b218734 | {'third arm': False, 'new bag': False, 'yellow skirt': False}
+
+the same pixels on 9.7 and on the change:
+  cabin 0.7: 3 of 3
+  cabin 1.0: 3 of 3
+  cabin 2.0: 0 of 3
+  ways advanced-2.0: 0 of 3
+  ways base-only-0-2.0: 0 of 3
+  issue77 1-1-1: 0 of 3
+  issue77 8-6-8: 0 of 3
+  street 1.0-1.0: 6 of 6
+  street 1.0-2.0: 0 of 6
+  figure 1.0-1.0: 3 of 3
+  figure 1.5-2.0: 0 of 3
+  sofa 1.0: 3 of 3
+  sofa 4.5: 0 of 3
+  car 1.0-2.0: 0 of 6
+  below 1.0-1.0: 4 of 4
+  below 0.7-1.0: 0 of 4
+  example 1.0-1.0: 3 of 3
+  example 4.5-6.5: 0 of 3
+  example 1.0-1.0-2m: 3 of 3
+  example 4.5-6.5-2m: 0 of 3
+
+roughness on the change / on 9.7, the mean over the seeds (lowest, highest), where the pictures differ:
+  cabin 2.0, rest: 0.23 (0.18, 0.26)
+  cabin 2.0, cabin: 1.09 (0.98, 1.22)
+  ways advanced-2.0, rest: 0.17 (0.14, 0.19)
+  ways advanced-2.0, cabin: 1.14 (0.99, 1.24)
+  ways base-only-0-2.0, rest: 0.17 (0.14, 0.19)
+  ways base-only-0-2.0, cabin: 1.13 (0.99, 1.23)
+  issue77 1-1-1, rest: 1.01 (1.01, 1.01)
+  issue77 1-1-1, robots: 0.99 (0.97, 1.01)
+  issue77 1-1-1, truck: 0.99 (0.98, 1.00)
+  issue77 1-1-1, plane: 1.11 (0.98, 1.35)
+  issue77 8-6-8, rest: 0.17 (0.16, 0.18)
+  issue77 8-6-8, robots: 0.89 (0.83, 0.95)
+  issue77 8-6-8, truck: 1.07 (0.85, 1.40)
+  issue77 8-6-8, plane: 1.56 (0.75, 2.18)
+  street 1.0-2.0, rest: 0.45 (0.34, 0.52)
+  street 1.0-2.0, box: 0.45 (0.37, 0.53)
+  street 1.0-2.0, taxi: 1.18 (1.08, 1.32)
+  figure 1.5-2.0, rest: 0.33 (0.28, 0.43)
+  figure 1.5-2.0, head: 0.92 (0.84, 1.07)
+  figure 1.5-2.0, clothes: 1.03 (0.98, 1.10)
+  sofa 4.5, rest: 1.13 (1.12, 1.13)
+  sofa 4.5, sofa: 1.01 (1.00, 1.03)
+  car 1.0-2.0, rest: 0.99 (0.56, 1.50)
+  car 1.0-2.0, car: 2.16 (1.17, 4.31)
+  car 1.0-2.0, horse: 0.86 (0.54, 1.16)
+  below 0.7-1.0, rest: 1.27 (1.01, 1.55)
+  below 0.7-1.0, car: 0.67 (0.32, 1.25)
+  below 0.7-1.0, horse: 1.16 (0.99, 1.32)
+  example 4.5-6.5, rest: 0.97 (0.93, 1.03)
+  example 4.5-6.5, head: 0.90 (0.81, 0.99)
+  example 4.5-6.5, shirt: 1.34 (1.29, 1.44)
+  example 4.5-6.5, lower body: 0.95 (0.86, 1.07)
+  example 4.5-6.5-2m, rest: 0.95 (0.94, 0.95)
+  example 4.5-6.5-2m, head: 0.94 (0.89, 1.01)
+  example 4.5-6.5-2m, shirt: 1.15 (1.14, 1.15)
+  example 4.5-6.5-2m, lower body: 0.95 (0.91, 0.99)
+
+counted by eye (one person looked at every picture and knew which code it came from. box, taxi: drawn as a clean picture. car: can be recognised as a car, also when it is out of focus. pattern: a noise pattern in the region of the car. third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem):
+  street/1.0-1.0: box: 9.7 6 of 6, change 6 of 6
+  street/1.0-1.0: taxi: 9.7 6 of 6, change 6 of 6
+  street/1.0-2.0: box: 9.6.1 6 of 6, 9.7 0 of 6, change 6 of 6
+  street/1.0-2.0: taxi: 9.6.1 0 of 6, 9.7 6 of 6, change 6 of 6
+  car/1.0-2.0: car: 9.6.1 6 of 6, 9.7 1 of 6, change 5 of 6
+  below/0.7-1.0: pattern: 9.7 3 of 4, change 0 of 4
+  example/4.5-6.5: third arm: 9.6.1 0 of 3, 9.7 2 of 3, change 2 of 3
+  example/4.5-6.5: new bag: 9.6.1 2 of 3, 9.7 3 of 3, change 3 of 3
+  example/4.5-6.5: yellow skirt: 9.6.1 3 of 3, 9.7 3 of 3, change 3 of 3
+  example/region-only-4.5-4.75: third arm: change 0 of 3
+  example/region-only-4.5-4.75: new bag: change 0 of 3
+  example/region-only-4.5-4.75: yellow skirt: change 2 of 3
+  example/4.5-6.5-2m: third arm: 9.6.1 0 of 3, 9.7 1 of 3, change 1 of 3
+  example/4.5-6.5-2m: new bag: 9.6.1 0 of 3, 9.7 3 of 3, change 3 of 3
+  example/4.5-6.5-2m: yellow skirt: 9.6.1 3 of 3, 9.7 2 of 3, change 2 of 3
+  example/region-only-4.5-4.75-2m: third arm: change 0 of 3
+  example/region-only-4.5-4.75-2m: new bag: change 0 of 3
+  example/region-only-4.5-4.75-2m: yellow skirt: change 0 of 3
+
+noise given to a model / noise that its sigma names, with the exact denoiser of levels.py (1.00 is right)
+                                                                                                          9.6.1    9.7 change
+one region at 2.0: what the model of the base sampler is given in the region
+                                                                            RegionalSampler, as it comes   1.00   2.01   1.01
+                                                                      RegionalSamplerAdvanced, add_noise   1.00   2.00   1.00
+                                                                      RegionalSampler, base_only_steps 0   2.00   2.00   1.00
+                                                                    RegionalSampler, seed_2nd_mode fixed   1.98   1.98   1.00
+                                        RegionalSampler, both at 1.0, the region with the scheduler beta   1.03   1.28   1.01
+                                      RegionalSampler, both at 1.0, the region with the scheduler normal   1.43   1.43   1.14
+two regions side by side: what the model of the lower one is given in the higher one, after its first step
+                                                                         RegionalSampler, 1.0 beside 2.0   1.01   2.00   1.00
+                                                                         RegionalSampler, 1.5 beside 2.0   0.68   1.34   1.01
+                                                                         RegionalSampler, 0.7 beside 1.0   1.43   1.43   1.01
+                                                                 RegionalSamplerAdvanced, 1.0 beside 2.0   0.81   2.02   1.01
+                                                                 RegionalSamplerAdvanced, 1.5 beside 2.0   0.54   1.35   1.01
+                                                                 RegionalSamplerAdvanced, 0.7 beside 1.0   1.15   1.44   1.01
+the same at its first step, when the higher one has not sampled yet
+                                                                         RegionalSampler, 1.0 beside 2.0   1.01   1.01   1.01
+                                                                         RegionalSampler, 1.5 beside 2.0   0.68   0.68   0.68
+                                                                         RegionalSampler, 0.7 beside 1.0   1.43   1.43   1.43
+                                                                 RegionalSamplerAdvanced, 1.0 beside 2.0   0.81   1.01   1.01
+                                                                 RegionalSamplerAdvanced, 1.5 beside 2.0   0.54   1.01   1.01
+                                                                 RegionalSamplerAdvanced, 0.7 beside 1.0   1.16   1.01   1.01
+a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node
+                                                                                                one node   1.15   1.44   1.01
+                                                                                two nodes, cut at step 5   1.44   1.44   1.41
+                                                                                    a node for each step      -   1.44   1.44
+the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps
+                                              overlap_factor 0, columns 28 to 31 (the region ends at 31)   0.77   1.38   0.94
+                                              overlap_factor 0, columns 32 to 32 (the region ends at 31)   1.01   1.01   1.01
+                                              overlap_factor 0, columns 33 to 33 (the region ends at 31)   0.97   0.97   0.97
+                                              overlap_factor 0, columns 34 to 39 (the region ends at 31)   0.95   0.95   0.95
+                                             overlap_factor 10, columns 28 to 31 (the region ends at 31)   0.77   1.38   0.94
+                                             overlap_factor 10, columns 32 to 32 (the region ends at 31)   0.34   0.54   0.54
+                                             overlap_factor 10, columns 33 to 33 (the region ends at 31)   0.97   0.97   0.97
+                                             overlap_factor 10, columns 34 to 39 (the region ends at 31)   0.95   0.95   0.95
+                                             overlap_factor 32, columns 28 to 31 (the region ends at 31)   0.77   1.38   0.94
+                                             overlap_factor 32, columns 32 to 32 (the region ends at 31)   0.34   0.54   0.54
+                                             overlap_factor 32, columns 33 to 33 (the region ends at 31)   0.33   0.62   0.62
+                                             overlap_factor 32, columns 34 to 39 (the region ends at 31)   0.95   0.95   0.95
+one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture
+                                                                                           in the region   1.32   1.32   1.32
+                                                                                             in the rest   0.93   0.93   0.93
