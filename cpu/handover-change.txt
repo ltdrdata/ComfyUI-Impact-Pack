@@ -1,0 +1,174 @@
+PLAIN 2.0            euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 2.0            euler/euler        overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0            euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 2.0            euler/euler        overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0            euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 2.0            euler/euler        overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 2.0            dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 2.0            euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0            euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0            euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0            euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0            euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0            euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0            euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 1.0            euler/euler        overlap  0 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 1.0            euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 1.0            euler/euler        overlap 10 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 1.0            euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 1.0            euler/euler        overlap 32 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 1.0            dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 1.0            euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 1.0            euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0            euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 1.0            euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0            euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 1.0            euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0 and 2.0    euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 1.0 and 2.0    euler/euler        overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0 and 2.0    euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 1.0 and 2.0    euler/euler        overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0 and 2.0    euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 1.0 and 2.0    euler/euler        overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.14
+PLAIN 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.12 | finished  5.70
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.23 | finished  6.42   <- above
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 1.0 and 2.0    euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 and 1.5    euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.63
+PLAIN 2.0 and 1.5    euler/euler        overlap  0 at step 10 | given/told  1.05 | finished  5.48
+PLAIN 2.0 and 1.5    euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.63
+PLAIN 2.0 and 1.5    euler/euler        overlap 10 at step 10 | given/told  1.05 | finished  5.48
+PLAIN 2.0 and 1.5    euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.63
+PLAIN 2.0 and 1.5    euler/euler        overlap 32 at step 10 | given/told  1.05 | finished  5.48
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.05 | finished  5.76
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.05 | finished  5.76
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.05 | finished  5.76
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 and 1.5    euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 under 1.0  euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 2.0 under 1.0  euler/euler        overlap  0 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 2.0 under 1.0  euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 2.0 under 1.0  euler/euler        overlap 10 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 2.0 under 1.0  euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.65
+PLAIN 2.0 under 1.0  euler/euler        overlap 32 at step 10 | given/told  1.08 | finished  5.65
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.17
+PLAIN 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.08 | finished  5.94
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 2.0 under 1.0  euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN narrow 3.0     euler/euler        overlap  0 at step  5 | given/told  1.27 | finished  6.44   <- above
+PLAIN narrow 3.0     euler/euler        overlap  0 at step 10 | given/told  1.67 | finished  8.75   <- above
+PLAIN narrow 3.0     euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.65
+PLAIN narrow 3.0     euler/euler        overlap 10 at step 10 | given/told  1.08 | finished  5.65
+PLAIN narrow 3.0     euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.65
+PLAIN narrow 3.0     euler/euler        overlap 32 at step 10 | given/told  1.08 | finished  5.65
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.27 | finished  7.04   <- above
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.67 | finished  9.20   <- above
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.17
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.08 | finished  5.94
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.17
+PLAIN narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.08 | finished  5.94
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.18 | finished  6.01
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap  0 at step 10 | given/told  2.22 | finished 11.61   <- above
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.11 | finished  5.65
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.08 | finished  5.65
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.11 | finished  5.65
+PLAIN narrow 3.0     euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.12 | finished  5.88
+PLAIN 4.5            euler/euler        overlap  0 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 4.5            euler/euler        overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 4.5            euler/euler        overlap 10 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 4.5            euler/euler        overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 4.5            euler/euler        overlap 32 at step  5 | given/told  1.11 | finished  5.62
+PLAIN 4.5            euler/euler        overlap 32 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap  0 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap  0 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap 10 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap 10 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap 32 at step  5 | given/told  1.11 | finished  6.15
+PLAIN 4.5            dpmpp_2m/dpmpp_2m  overlap 32 at step 10 | given/told  1.04 | finished  5.73
+PLAIN 4.5            euler/dpmpp_sde    overlap  0 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 4.5            euler/dpmpp_sde    overlap  0 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 4.5            euler/dpmpp_sde    overlap 10 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 4.5            euler/dpmpp_sde    overlap 10 at step 10 | given/told  1.04 | finished  5.45
+PLAIN 4.5            euler/dpmpp_sde    overlap 32 at step  5 | given/told  1.07 | finished  5.45
+PLAIN 4.5            euler/dpmpp_sde    overlap 32 at step 10 | given/told  1.04 | finished  5.45
+OTHER factor 2.0 -> 1.0      euler/euler        overlap  0 | given/told  1.11 | finished  5.62
+OTHER factor 2.0 -> 1.0      euler/euler        overlap 10 | given/told  1.11 | finished  5.62
+OTHER factor 2.0 -> 1.0      dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.62
+OTHER factor 2.0 -> 1.0      dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.62
+OTHER factor 2.0 -> 3.0      euler/euler        overlap  0 | given/told  1.11 | finished  5.45
+OTHER factor 2.0 -> 3.0      euler/euler        overlap 10 | given/told  1.11 | finished  5.45
+OTHER factor 2.0 -> 3.0      dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.45
+OTHER factor 2.0 -> 3.0      dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.45
+OTHER left -> right half     euler/euler        overlap  0 | given/told  1.11 | finished  5.62
+OTHER left -> right half     euler/euler        overlap 10 | given/told  1.11 | finished  5.62
+OTHER left -> right half     dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.62
+OTHER left -> right half     dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.62
+OTHER left half -> quarter   euler/euler        overlap  0 | given/told  1.11 | finished  5.62
+OTHER left half -> quarter   euler/euler        overlap 10 | given/told  1.11 | finished  5.62
+OTHER left half -> quarter   dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.62
+OTHER left half -> quarter   dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.62
+OTHER one region -> two      euler/euler        overlap  0 | given/told  1.11 | finished  5.47
+OTHER one region -> two      euler/euler        overlap 10 | given/told  1.11 | finished  5.47
+OTHER one region -> two      dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.47
+OTHER one region -> two      dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.47
+MIXED 2.0            euler/euler        overlap  0 | given/told  1.11 | finished  5.45
+MIXED 2.0            euler/euler        overlap 10 | given/told  1.11 | finished  5.45
+MIXED 2.0            dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.59
+MIXED 2.0            dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.59
+MIXED 1.0            euler/euler        overlap  0 | given/told  1.11 | finished  5.65
+MIXED 1.0            euler/euler        overlap 10 | given/told  1.11 | finished  5.65
+MIXED 1.0            dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.79
+MIXED 1.0            dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.79
+MIXED 1.0 and 2.0    euler/euler        overlap  0 | given/told  1.11 | finished  5.45
+MIXED 1.0 and 2.0    euler/euler        overlap 10 | given/told  1.11 | finished  5.45
+MIXED 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.59
+MIXED 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.59
+MIXED 2.0 and 1.5    euler/euler        overlap  0 | given/told  1.11 | finished  5.45
+MIXED 2.0 and 1.5    euler/euler        overlap 10 | given/told  1.11 | finished  5.45
+MIXED 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.59
+MIXED 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.59
+MIXED 2.0 under 1.0  euler/euler        overlap  0 | given/told  1.11 | finished  5.65
+MIXED 2.0 under 1.0  euler/euler        overlap 10 | given/told  1.11 | finished  5.65
+MIXED 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.79
+MIXED 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.79
+MIXED narrow 3.0     euler/euler        overlap  0 | given/told  1.27 | finished  5.96   <- above
+MIXED narrow 3.0     euler/euler        overlap 10 | given/told  1.11 | finished  5.65
+MIXED narrow 3.0     dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.27 | finished  6.11   <- above
+MIXED narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.79
+MIXED 4.5            euler/euler        overlap  0 | given/told  1.11 | finished  5.45
+MIXED 4.5            euler/euler        overlap 10 | given/told  1.11 | finished  5.45
+MIXED 4.5            dpmpp_2m/dpmpp_2m  overlap  0 | given/told  1.11 | finished  5.59
+MIXED 4.5            dpmpp_2m/dpmpp_2m  overlap 10 | given/told  1.11 | finished  5.59

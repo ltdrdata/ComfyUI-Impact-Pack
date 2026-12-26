@@ -1,0 +1,100 @@
+SPLIT 1.0            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.1            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 4.5            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+WORST A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00

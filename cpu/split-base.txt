@@ -1,0 +1,100 @@
+SPLIT 1.0            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT 1.0            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  2.38e-07 B3  2.38e-07 C  1.19e-07   <- differs
+SPLIT 1.0            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  2.38e-07   <- differs
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 1.0            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  2.38e-07   <- differs
+SPLIT 1.0            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT 1.0            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT 1.1            euler/euler        overlap  0 | A  2.15e-06 A3  2.78e-02 B  1.61e+00 B3  1.61e+00 C  1.19e-07   <- differs
+SPLIT 1.1            euler/euler        overlap 10 | A  1.20e-05 A3  1.46e-02 B  1.61e+00 B3  1.61e+00 C  2.38e-07   <- differs
+SPLIT 1.1            euler/euler        overlap 32 | A  1.84e-05 A3  1.23e-02 B  1.61e+00 B3  1.61e+00 C  1.19e-07   <- differs
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap  0 | A  1.97e-06 A3  2.78e-02 B  1.61e+00 B3  1.61e+00 C  0.00e+00   <- differs
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap 10 | A  1.17e-05 A3  1.46e-02 B  1.61e+00 B3  1.61e+00 C  0.00e+00   <- differs
+SPLIT 1.1            dpmpp_2m/dpmpp_2m  overlap 32 | A  1.83e-05 A3  1.23e-02 B  1.61e+00 B3  1.61e+00 C  0.00e+00   <- differs
+SPLIT 1.1            euler/dpmpp_sde    overlap  0 | A  9.48e-06 A3  1.73e-02 B  1.19e-01 B3  1.19e-01 C  2.38e-07   <- differs
+SPLIT 1.1            euler/dpmpp_sde    overlap 10 | A  7.15e-06 A3  1.43e-02 B  1.19e-01 B3  1.19e-01 C  1.19e-07   <- differs
+SPLIT 1.1            euler/dpmpp_sde    overlap 32 | A  1.61e-05 A3  1.40e-02 B  1.19e-01 B3  1.19e-01 C  8.94e-08   <- differs
+SPLIT 2.0            euler/euler        overlap  0 | A  5.93e-06 A3  2.25e-03 B  3.54e+00 B3  3.54e+00 C  2.38e-07   <- differs
+SPLIT 2.0            euler/euler        overlap 10 | A  7.14e-05 A3  1.62e-03 B  3.54e+00 B3  3.54e+00 C  1.19e-07   <- differs
+SPLIT 2.0            euler/euler        overlap 32 | A  8.50e-05 A3  1.24e-03 B  3.54e+00 B3  3.54e+00 C  2.38e-07   <- differs
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap  0 | A  5.54e-06 A3  2.24e-03 B  3.54e+00 B3  3.54e+00 C  0.00e+00   <- differs
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap 10 | A  7.14e-05 A3  1.62e-03 B  3.54e+00 B3  3.54e+00 C  0.00e+00   <- differs
+SPLIT 2.0            dpmpp_2m/dpmpp_2m  overlap 32 | A  8.50e-05 A3  1.24e-03 B  3.54e+00 B3  3.54e+00 C  0.00e+00   <- differs
+SPLIT 2.0            euler/dpmpp_sde    overlap  0 | A  2.01e-05 A3  9.45e-03 B  1.75e-01 B3  1.53e-01 C  2.38e-07   <- differs
+SPLIT 2.0            euler/dpmpp_sde    overlap 10 | A  1.39e-05 A3  6.41e-03 B  1.61e-01 B3  1.53e-01 C  2.38e-07   <- differs
+SPLIT 2.0            euler/dpmpp_sde    overlap 32 | A  2.19e-05 A3  5.80e-03 B  1.88e-01 B3  1.53e-01 C  1.19e-07   <- differs
+SPLIT 4.5            euler/euler        overlap  0 | A  2.86e-06 A3  3.03e-03 B  4.80e+00 B3  4.80e+00 C  2.38e-07   <- differs
+SPLIT 4.5            euler/euler        overlap 10 | A  5.00e-05 A3  1.99e-03 B  4.80e+00 B3  4.80e+00 C  2.38e-07   <- differs
+SPLIT 4.5            euler/euler        overlap 32 | A  5.45e-05 A3  2.48e-03 B  4.80e+00 B3  4.80e+00 C  2.46e-07   <- differs
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap  0 | A  3.04e-06 A3  3.03e-03 B  4.80e+00 B3  4.80e+00 C  0.00e+00   <- differs
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap 10 | A  4.95e-05 A3  1.99e-03 B  4.80e+00 B3  4.80e+00 C  0.00e+00   <- differs
+SPLIT 4.5            dpmpp_2m/dpmpp_2m  overlap 32 | A  5.47e-05 A3  2.48e-03 B  4.80e+00 B3  4.80e+00 C  0.00e+00   <- differs
+SPLIT 4.5            euler/dpmpp_sde    overlap  0 | A  5.63e-01 A3  2.98e-01 B  5.71e-01 B3  8.92e-02 C  1.19e-07   <- differs
+SPLIT 4.5            euler/dpmpp_sde    overlap 10 | A  6.28e-01 A3  2.25e-01 B  6.24e-01 B3  8.92e-02 C  2.38e-07   <- differs
+SPLIT 4.5            euler/dpmpp_sde    overlap 32 | A  4.98e-01 A3  1.81e-01 B  5.07e-01 B3  8.92e-02 C  2.38e-07   <- differs
+SPLIT 0.7            euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  2.38e-07 B3  2.38e-07 C  2.38e-07   <- differs
+SPLIT 0.7            euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  4.77e-07 B3  4.77e-07 C  2.38e-07   <- differs
+SPLIT 0.7            euler/euler        overlap 32 | A  0.00e+00 A3  0.00e+00 B  2.38e-07 B3  2.38e-07 C  2.38e-07   <- differs
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            dpmpp_2m/dpmpp_2m  overlap 32 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT 0.7            euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  2.38e-07   <- differs
+SPLIT 0.7            euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT 0.7            euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT 1.0 and 2.0    euler/euler        overlap  0 | A  5.87e-06 A3  2.24e-03 B  2.60e+00 B3  2.60e+00 C  2.38e-07   <- differs
+SPLIT 1.0 and 2.0    euler/euler        overlap 10 | A  7.15e-05 A3  1.62e-03 B  2.94e+00 B3  2.94e+00 C  2.38e-07   <- differs
+SPLIT 1.0 and 2.0    euler/euler        overlap 32 | A  8.48e-05 A3  1.24e-03 B  3.14e+00 B3  3.14e+00 C  2.38e-07   <- differs
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  5.69e-06 A3  2.24e-03 B  2.60e+00 B3  2.60e+00 C  0.00e+00   <- differs
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  7.15e-05 A3  1.62e-03 B  2.94e+00 B3  2.94e+00 C  0.00e+00   <- differs
+SPLIT 1.0 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  8.49e-05 A3  1.24e-03 B  3.14e+00 B3  3.14e+00 C  0.00e+00   <- differs
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap  0 | A  2.03e-05 A3  1.19e-02 B  2.22e-01 B3  6.99e-02 C  1.19e-07   <- differs
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap 10 | A  1.93e-05 A3  6.41e-03 B  2.23e-01 B3  8.55e-02 C  1.19e-07   <- differs
+SPLIT 1.0 and 2.0    euler/dpmpp_sde    overlap 32 | A  4.42e-05 A3  1.24e-02 B  2.35e-01 B3  9.00e-02 C  2.38e-07   <- differs
+SPLIT 2.0 and 1.5    euler/euler        overlap  0 | A  5.30e-06 A3  1.20e-03 B  3.51e+00 B3  3.51e+00 C  2.38e-07   <- differs
+SPLIT 2.0 and 1.5    euler/euler        overlap 10 | A  4.79e-05 A3  8.95e-04 B  3.51e+00 B3  3.51e+00 C  4.77e-07   <- differs
+SPLIT 2.0 and 1.5    euler/euler        overlap 32 | A  6.33e-05 A3  7.06e-04 B  3.51e+00 B3  3.51e+00 C  2.38e-07   <- differs
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap  0 | A  5.10e-06 A3  1.20e-03 B  3.51e+00 B3  3.51e+00 C  0.00e+00   <- differs
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 10 | A  4.79e-05 A3  8.95e-04 B  3.51e+00 B3  3.51e+00 C  0.00e+00   <- differs
+SPLIT 2.0 and 1.5    dpmpp_2m/dpmpp_2m  overlap 32 | A  6.33e-05 A3  7.06e-04 B  3.51e+00 B3  3.51e+00 C  0.00e+00   <- differs
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap  0 | A  1.26e-05 A3  6.13e-03 B  1.53e-01 B3  1.53e-01 C  1.19e-07   <- differs
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap 10 | A  1.32e-05 A3  3.67e-03 B  1.54e-01 B3  1.54e-01 C  1.19e-07   <- differs
+SPLIT 2.0 and 1.5    euler/dpmpp_sde    overlap 32 | A  1.98e-05 A3  2.79e-03 B  1.54e-01 B3  1.54e-01 C  1.19e-07   <- differs
+SPLIT 1.2 and 2.0    euler/euler        overlap  0 | A  5.90e-06 A3  2.24e-03 B  3.29e+00 B3  3.29e+00 C  2.38e-07   <- differs
+SPLIT 1.2 and 2.0    euler/euler        overlap 10 | A  7.15e-05 A3  1.62e-03 B  3.30e+00 B3  3.30e+00 C  2.38e-07   <- differs
+SPLIT 1.2 and 2.0    euler/euler        overlap 32 | A  8.51e-05 A3  1.24e-03 B  3.29e+00 B3  3.29e+00 C  2.38e-07   <- differs
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  5.69e-06 A3  2.24e-03 B  3.29e+00 B3  3.29e+00 C  0.00e+00   <- differs
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  7.14e-05 A3  1.62e-03 B  3.30e+00 B3  3.30e+00 C  0.00e+00   <- differs
+SPLIT 1.2 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  8.51e-05 A3  1.24e-03 B  3.29e+00 B3  3.29e+00 C  0.00e+00   <- differs
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap  0 | A  2.01e-05 A3  9.45e-03 B  1.78e-01 B3  1.46e-01 C  8.94e-08   <- differs
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap 10 | A  1.41e-05 A3  6.41e-03 B  1.77e-01 B3  1.49e-01 C  1.19e-07   <- differs
+SPLIT 1.2 and 2.0    euler/dpmpp_sde    overlap 32 | A  2.30e-05 A3  1.10e-02 B  2.13e-01 B3  1.49e-01 C  1.19e-07   <- differs
+SPLIT 2.0 under 1.0  euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  2.78e+00 B3  2.78e+00 C  1.19e-07   <- differs
+SPLIT 2.0 under 1.0  euler/euler        overlap 10 | A  0.00e+00 A3  0.00e+00 B  2.57e+00 B3  2.57e+00 C  2.38e-07   <- differs
+SPLIT 2.0 under 1.0  euler/euler        overlap 32 | A  1.26e-01 A3  1.26e-01 B  5.26e-01 B3  5.26e-01 C  5.96e-08   <- differs
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  2.78e+00 B3  2.78e+00 C  0.00e+00   <- differs
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 10 | A  0.00e+00 A3  0.00e+00 B  2.57e+00 B3  2.57e+00 C  0.00e+00   <- differs
+SPLIT 2.0 under 1.0  dpmpp_2m/dpmpp_2m  overlap 32 | A  1.26e-01 A3  1.26e-01 B  5.26e-01 B3  5.26e-01 C  0.00e+00   <- differs
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  1.73e-01 B3  1.06e-01 C  2.38e-07   <- differs
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap 10 | A  0.00e+00 A3  0.00e+00 B  1.49e-01 B3  8.86e-02 C  1.19e-07   <- differs
+SPLIT 2.0 under 1.0  euler/dpmpp_sde    overlap 32 | A  0.00e+00 A3  0.00e+00 B  1.23e-01 B3  1.23e-01 C  1.19e-07   <- differs
+SPLIT narrow 3.0     euler/euler        overlap  0 | A  0.00e+00 A3  0.00e+00 B  2.38e-07 B3  2.38e-07 C  2.38e-07   <- differs
+SPLIT narrow 3.0     euler/euler        overlap 10 | A  1.86e-05 A3  1.87e-03 B  1.49e+00 B3  1.49e+00 C  1.19e-07   <- differs
+SPLIT narrow 3.0     euler/euler        overlap 32 | A  2.44e-05 A3  2.00e-03 B  1.86e+00 B3  1.86e+00 C  1.19e-07   <- differs
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap  0 | A  0.00e+00 A3  0.00e+00 B  0.00e+00 B3  0.00e+00 C  0.00e+00
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 10 | A  1.85e-05 A3  1.87e-03 B  1.49e+00 B3  1.49e+00 C  0.00e+00   <- differs
+SPLIT narrow 3.0     dpmpp_2m/dpmpp_2m  overlap 32 | A  2.48e-05 A3  2.00e-03 B  1.86e+00 B3  1.86e+00 C  0.00e+00   <- differs
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap  0 | A  0.00e+00 A3  0.00e+00 B  1.19e-07 B3  1.19e-07 C  1.19e-07   <- differs
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap 10 | A  3.15e-01 A3  1.14e-01 B  3.03e-01 B3  3.71e-02 C  2.38e-07   <- differs
+SPLIT narrow 3.0     euler/dpmpp_sde    overlap 32 | A  3.00e-01 A3  8.52e-02 B  2.82e-01 B3  5.77e-02 C  1.19e-07   <- differs
+SPLIT 0.7 and 2.0    euler/euler        overlap  0 | A  1.19e-05 A3  2.43e-03 B  2.61e+00 B3  2.61e+00 C  2.38e-07   <- differs
+SPLIT 0.7 and 2.0    euler/euler        overlap 10 | A  8.76e-05 A3  1.67e-03 B  2.88e+00 B3  2.88e+00 C  2.38e-07   <- differs
+SPLIT 0.7 and 2.0    euler/euler        overlap 32 | A  1.58e-04 A3  1.69e-03 B  2.99e+00 B3  2.99e+00 C  2.38e-07   <- differs
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap  0 | A  1.20e-05 A3  2.43e-03 B  2.61e+00 B3  2.61e+00 C  0.00e+00   <- differs
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap 10 | A  8.78e-05 A3  1.67e-03 B  2.88e+00 B3  2.88e+00 C  0.00e+00   <- differs
+SPLIT 0.7 and 2.0    dpmpp_2m/dpmpp_2m  overlap 32 | A  1.59e-04 A3  1.69e-03 B  2.99e+00 B3  2.99e+00 C  0.00e+00   <- differs
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap  0 | A  3.00e-05 A3  1.83e-02 B  3.40e-01 B3  7.02e-02 C  1.19e-07   <- differs
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap 10 | A  3.52e-05 A3  1.07e-02 B  2.59e-01 B3  8.14e-02 C  1.19e-07   <- differs
+SPLIT 0.7 and 2.0    euler/dpmpp_sde    overlap 32 | A  9.54e-05 A3  1.24e-02 B  2.86e-01 B3  7.98e-02 C  1.19e-07   <- differs
+WORST A  6.28e-01 A3  2.98e-01 B  4.80e+00 B3  4.80e+00 C  4.77e-07

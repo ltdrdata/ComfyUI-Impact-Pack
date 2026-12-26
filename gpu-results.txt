@@ -1,0 +1,48 @@
+Main     commit df1c0dd2168f6d15ca7f8c807796c1e77e9b8bea
+this PR  commit b66019610690f528b683807b52dad106e39bfebb
+Model: an SDXL 1.0 checkpoint, a photo finetune with the VAE baked in, named example-sdxl-checkpoint.safetensors in the graphs.
+dpmpp_2m, karras, cfg 6.0, 25 steps, 1216 x 832, overlap_factor 10, restore_latent on. Every other setting is in scripts/gpu/graphs.py.
+ComfyUI 0.49.0, PyTorch 2.10.0+cu128, NVIDIA GeForce RTX 4080.
+The numbers after a scene are the sigma_factor of its regions. The base sampler has 1.0.
+
+Difference: the PNGs are decoded to 8 bit RGB. A pixel differs when one of its channels does. The difference of a pixel is the largest of its channels, 0 to 255.
+largest: over the picture. pixels: how many of the 1,011,712 differ. mean: over all pixels.
+Roughness: the mean absolute difference between the picture and its blur (gaussian, 2 px), 0 to 255, 48 px away from the border of the region. Noise raises it and a blur lowers it, but so does the content.
+
+1. One sampling against the same sampling cut into nodes, each code against itself
+two nodes: RegionalSamplerAdvanced 0 to 8, 8 to 25. three nodes: 0 to 8, 8 to 16, 16 to 25.
+RegionalSampler has base_only_steps 3. Beside it: KSamplerAdvanced 0 to 3 with the settings of the base sampler, then RegionalSamplerAdvanced 3 to 25.
+                                                    Main                     this PR   this PR,
+                               largest    pixels    mean   largest    pixels    mean   final latents
+one node : two nodes
+  cabin 2.0, seed 1                197   921,163    3.58         0         0    0.00   identical
+  cabin 2.0, seed 2                181   972,568    3.34         0         0    0.00   identical
+  street 1.0, 2.0, seed 1          209   950,414    6.32         0         0    0.00   identical
+one node : three nodes
+  cabin 2.0, seed 1                204   918,056    3.55         0         0    0.00   identical
+  cabin 2.0, seed 2                177   969,925    3.32         0         0    0.00   identical
+  street 1.0, 2.0, seed 1          187   951,965    6.34         0         0    0.00   identical
+RegionalSampler : KSamplerAdvanced + RegionalSamplerAdvanced
+  cabin 2.0, seed 1                255 1,011,663   46.95         0         0    0.00   identical
+  cabin 2.0, seed 2                249 1,011,570   43.60         0         0    0.00   identical
+
+2. Main against this PR, one node
+RegionalSampler with a region at 2.0 draws another picture on this PR: the noise that is added to the region after base_only_steps has another seed.
+                               largest    pixels    mean   seen on this PR
+RegionalSamplerAdvanced, 0 to 25
+  cabin 2.0, seed 1                 78   482,867    0.62
+  cabin 2.0, seed 2                 69   464,605    0.62
+  street 1.0, 2.0, seed 1           63   610,212    0.75
+RegionalSampler, base_only_steps 3
+  cabin 2.0, seed 1                248 1,011,283   30.37   clean; a pink cloud begins at the left edge of the region
+  cabin 2.0, seed 2                248 1,010,856   32.89   clean, but a patch of mist cuts the mountain at the upper left edge of the region; Main has no such mark in this seed
+  cabin 1.0, seed 1                  0         0    0.00
+
+3. Handed over with leftover noise: RegionalSamplerAdvanced 0 to 10, then KSamplerAdvanced 10 to 25 with the settings of the base sampler
+Roughness, beside RegionalSamplerAdvanced 0 to 25 on the same code (one node). Seen: one reader, who knew the code.
+                                                in the region             in the rest
+                                         one node handed over    one node handed over   seen
+  cabin 2.0, seed 1            Main          7.47       34.32        2.52        1.89   the region is full of coloured noise, no cabin; faint stains in the sky and the hills
+  cabin 2.0, seed 1            this PR       7.48        6.71        2.53        2.60   clean, no border to be seen; the cabin differs in details from the one node
+  cabin 2.0, seed 2            Main          7.48       35.23        1.67        1.52   the region is full of coloured noise, no cabin; faint stains in the sky and the water
+  cabin 2.0, seed 2            this PR       7.49        7.61        1.68        1.71   clean, no border to be seen; the cabin differs in details from the one node

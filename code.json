@@ -1,0 +1,16 @@
+{
+ "base": {
+  "commit": "df1c0dd2168f6d15ca7f8c807796c1e77e9b8bea",
+  "files": {
+   "modules/impact/special_samplers.py": "9c4df7c855f71cb6233369d44877526a6081897d8c3c8a1b485e00bfa7920081",
+   "tests/test_node_inputs.py": "0a2c78bc9139f451783aaef683b2926e1dd303716fad27c180e3625cef58ce92"
+  }
+ },
+ "change": {
+  "commit": "b66019610690f528b683807b52dad106e39bfebb",
+  "files": {
+   "modules/impact/special_samplers.py": "7ed2dffc09eab3bd069836bdd1c12ed5911553a145bb78edff66691c624f427c",
+   "tests/test_node_inputs.py": "3abc08456faefe4928e3575665775ed5952e004380cc2a7e9cb5792419b547f8"
+  }
+ }
+}

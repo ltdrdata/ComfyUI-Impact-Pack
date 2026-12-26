@@ -1,0 +1,36 @@
+Exact denoiser on the CPU, 20 steps, the real nodes and the real sampling code of ComfyUI. base = Main, change = this PR.
+
+1. One sampling against the same sampling cut into nodes (split.py): combinations of regions, samplers and overlap_factor whose results are not exactly equal, and the largest difference (a finished picture has a spread of about 5)
+   A  RegionalSamplerAdvanced 0..20 against 0..5 + 5..20          A3 against 0..5 + 5..12 + 12..20
+   B  RegionalSampler with base_only_steps 2 against its base sampler 0..2 + RegionalSamplerAdvanced 2..20          B3 against base 0..2 + 2..8 + 8..20
+   C  RegionalSampler with base_only_steps 0 against RegionalSamplerAdvanced with add_noise
+   base    of 99: A 71 (6.28e-01)   A3 71 (2.98e-01)   B 92 (4.80e+00)   B3 92 (4.80e+00)   C 66 (4.77e-07)
+   change  of 99: A  0 (0.00e+00)   A3  0 (0.00e+00)   B  0 (0.00e+00)   B3  0 (0.00e+00)   C  0 (0.00e+00)
+
+2. A RegionalSamplerAdvanced 0..k that returns its leftover noise, finished by one plain sampler (handover_factors.py, sampler euler): the noise that the model of the plain sampler is given in the region in its first call over the noise it is told, and the spread of the finished region (the same region finished by RegionalSamplerAdvanced: about 5.05)
+   sigma_factor, step k                 base           change
+   0.7, 5                        0.71 / 3.61      0.71 / 3.61
+   0.7, 10                       0.81 / 4.24      0.81 / 4.24
+   0.7, 15                       0.92 / 5.01      0.92 / 5.01
+   1.0, 5                        1.00 / 5.07      1.00 / 5.07
+   1.0, 10                       0.97 / 5.07      0.97 / 5.07
+   1.0, 15                       0.93 / 5.07      0.93 / 5.07
+   1.1, 5                        1.09 / 5.55      1.00 / 5.06
+   1.1, 10                       1.02 / 5.37      0.96 / 5.04
+   1.1, 15                       0.93 / 5.08      0.92 / 5.05
+   1.5, 5                        1.48 / 7.51      0.99 / 5.05
+   1.5, 10                       1.27 / 6.65      0.94 / 4.91
+   1.5, 15                       0.94 / 5.17      0.91 / 4.99
+   2.0, 5                        1.96 / 9.98      0.99 / 5.04
+   2.0, 10                       1.60 / 8.39      0.91 / 4.76
+   2.0, 15                       0.97 / 5.32      0.89 / 4.87
+
+3. The same over more regions, samplers and overlap_factor (handover.py): conditions in which a model is given 1.2 times the noise it is told or more, and the largest value
+   PLAIN  finished by a plain sampler     OTHER  finished by a RegionalSamplerAdvanced with other regions     MIXED  RegionalSamplerAdvanced, a plain sampler, RegionalSamplerAdvanced
+   base    PLAIN 103 of 126 (4.91)   OTHER  12 of 20 (2.19)   MIXED  24 of 28 (4.91)
+   change  PLAIN   6 of 126 (2.22)   OTHER   0 of 20 (1.11)   MIXED   2 of 28 (1.27)
+
+4. tests/test_node_inputs.py
+   the test file of the base on the base:     171 passed in 17.86s
+   the test file of the change on the base:   31 failed, 177 passed in 22.53s
+   the test file of the change on the change: 208 passed in 22.33s
