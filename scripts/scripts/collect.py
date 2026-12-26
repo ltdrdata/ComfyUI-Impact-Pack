@@ -15,7 +15,7 @@ import sheets
 run, out, here = Path(sys.argv[1]), Path(sys.argv[2]), Path(__file__).resolve().parent
 shutil.rmtree(out, ignore_errors=True)
 files = {f"{name}.png": run / f"{name}.png" for name in sheets.SHEETS} | {name: run / name for name in ("results.txt", "results.json", "code.json")}
-files |= {f"tests/{f.name}": f for f in sorted((run / "tests").glob("*.txt")) if not f.name.startswith("band-")}
+files |= {f"tests/{f.name}": f for f in sorted((run / "tests").glob("*.txt"))}
 files |= {"scripts/take-all.sh": here.parent / "take-all.sh"} | {f"scripts/scripts/{f.name}": f for f in sorted(here.iterdir()) if f.is_file()}
 files |= {f"pictures/{name.replace('/', '-')}-{side}.png": run / side / f"{name}.png" for name in sheets.ORIGINALS for side in ("base", "change")}
 for name, file in files.items():

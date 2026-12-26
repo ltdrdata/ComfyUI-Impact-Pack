@@ -1,68 +1,19 @@
 {
  "how": [
   "One reader looked at every picture and knew which code it came from. A count is filed under the hash of the pixels, so it holds for exactly the picture that was looked at.",
-  "shards or noise in the rest: the area of the base sampler is a pattern of shards or noise. head and clothes flat: the two regions have no texture, as a poster has none. box, taxi: drawn as a clean picture.",
-  "car: can be recognised as a car, also out of focus or in part. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus. pattern: a noise pattern in the region of the car.",
-  "marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side.",
-  "Not counted: in the person scene on this PR, seed 2, the hands at the pockets are drawn small and out of shape."
+  "shards in the rest: the area of the base sampler is a pattern of shards. box, taxi: drawn as a clean picture. Not counted: on this PR, seed 2, a blurred strip stands at the border of the two regions; on 9.7 it is narrower.",
+  "marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side. On 9.7 on the rug and the wall in every seed. On this PR none there; in seed 1 the pots on the window sill at the upper edge are a blurred strip.",
+  "Not counted: the person on this PR, seed 2, has small hands out of shape at the pockets, with a scrap of embroidery under each."
  ],
  "pictures": {
-  "46dc6b0d37c324c8": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": true
-  },
-  "1de541fbdff3f04e": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": true
-  },
-  "02ac3683f8a7a1f1": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": true
-  },
   "6622ec3e2d544a78": {
-   "shards or noise in the rest": true
+   "shards in the rest": true
   },
   "897f381902c85b87": {
-   "shards or noise in the rest": true
+   "shards in the rest": true
   },
   "1e4f80456b04ee5c": {
-   "shards or noise in the rest": true
-  },
-  "2081a9f815d9f6c9": {
-   "shards or noise in the rest": true,
-   "head and clothes flat": false
-  },
-  "5831122e177b75f2": {
-   "shards or noise in the rest": true,
-   "head and clothes flat": false
-  },
-  "0c7bd3c67516ad83": {
-   "shards or noise in the rest": true,
-   "head and clothes flat": false
-  },
-  "74976401d96a5547": {
-   "box": true,
-   "taxi": true
-  },
-  "48441780260bf09a": {
-   "box": true,
-   "taxi": true
-  },
-  "12d155b1f0ed6a61": {
-   "box": true,
-   "taxi": true
-  },
-  "2e2439159a6a8e29": {
-   "box": true,
-   "taxi": true
-  },
-  "edb107a228028a7a": {
-   "box": true,
-   "taxi": true
-  },
-  "4757c04237179281": {
-   "box": true,
-   "taxi": true
+   "shards in the rest": true
   },
   "7dd7b12188c52dcd": {
    "box": false,
@@ -88,23 +39,14 @@
    "box": false,
    "taxi": true
   },
-  "4680ae87c899ee37": {
-   "shards or noise in the rest": true
+  "2081a9f815d9f6c9": {
+   "shards in the rest": true
   },
-  "2d72cbb8258f1ee4": {
-   "shards or noise in the rest": true
+  "5831122e177b75f2": {
+   "shards in the rest": true
   },
-  "06f2c3324e0fd3ed": {
-   "shards or noise in the rest": true
-  },
-  "db29d7eeda5470d2": {
-   "shards or noise in the rest": true
-  },
-  "bac7bd48e7a41f5d": {
-   "shards or noise in the rest": true
-  },
-  "80fd0ee2b11249a3": {
-   "shards or noise in the rest": true
+  "0c7bd3c67516ad83": {
+   "shards in the rest": true
   },
   "d8238e979e019e52": {
    "marks in the band": true
@@ -115,137 +57,56 @@
   "315187e6bd981f05": {
    "marks in the band": true
   },
-  "bb56cbd7437f1a3d": {
-   "car": false
+  "8ca8f84feeacdb48": {
+   "shards in the rest": false
   },
-  "bdb7f58a995d6656": {
-   "car": true
+  "938876f000a72965": {
+   "shards in the rest": false
   },
-  "d10cd93be6e6285f": {
-   "car": false
+  "5455b957163dbe5c": {
+   "shards in the rest": false
   },
-  "dca775405cfc1417": {
-   "car": false
-  },
-  "95d6a0715e5ee799": {
-   "car": false
-  },
-  "9b0b177d64646311": {
-   "car": false
-  },
-  "38e3eae634df46c6": {
-   "pattern": true
-  },
-  "0bfc80993cfae6a6": {
-   "pattern": false
-  },
-  "8bb02edfae0ff1d3": {
-   "pattern": true
-  },
-  "97eef192db3eb8e0": {
-   "pattern": true
-  },
-  "d1a4978e630bacd2": {
-   "shards or noise in the rest": false
-  },
-  "24e41d9635224bc3": {
-   "shards or noise in the rest": false
-  },
-  "81daba0c9857cfa0": {
-   "shards or noise in the rest": false
-  },
-  "3a1edacee0f65be6": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": false
-  },
-  "d6c13edef1d17af5": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": false
-  },
-  "98034864814e7f95": {
-   "shards or noise in the rest": false,
-   "head and clothes flat": false
-  },
-  "f3297d9391f3deb1": {
+  "0de430d7431dfa54": {
    "box": true,
    "taxi": true
   },
-  "b9d929d67e2c6403": {
+  "9d7b68e5adedb504": {
    "box": true,
    "taxi": true
   },
-  "f4507eaf11115976": {
+  "7abfaad5fb87c483": {
    "box": true,
    "taxi": true
   },
-  "7f24ce8372fd4f2c": {
+  "5c9ef72df2f73d6b": {
    "box": true,
    "taxi": true
   },
-  "d464e6d9642699a1": {
+  "88636c5b0b1775c0": {
    "box": true,
    "taxi": true
   },
-  "9af24471af31ccd3": {
+  "5f94c8f2a6fb11d9": {
    "box": true,
    "taxi": true
   },
-  "a7ab81a6c2ca8069": {
-   "shards or noise in the rest": false
+  "477d4647daed021b": {
+   "shards in the rest": false
   },
-  "6ede506760dd76bc": {
-   "shards or noise in the rest": false
+  "0a92b34e941bc1bb": {
+   "shards in the rest": false
   },
-  "97777b0485282b9c": {
-   "shards or noise in the rest": false
+  "a7e4bcefe9094da1": {
+   "shards in the rest": false
   },
-  "222400e0ae26ba19": {
-   "shards or noise in the rest": false
+  "599773aff8c5164c": {
+   "marks in the band": true
   },
-  "e9f300dc6ad3fd36": {
-   "shards or noise in the rest": false
-  },
-  "a2a3193c8d0bfd3a": {
-   "shards or noise in the rest": false
-  },
-  "eb3cdf3b14a3277f": {
+  "e1df44f2c9e66aeb": {
    "marks in the band": false
   },
-  "644fb168de4d53ea": {
+  "f28ae06a0e68b724": {
    "marks in the band": false
-  },
-  "eedbc6dce516062b": {
-   "marks in the band": false
-  },
-  "a233780408ca7921": {
-   "car": true
-  },
-  "7fb15793178164e1": {
-   "car": true
-  },
-  "2d2b6fcce1071327": {
-   "car": true
-  },
-  "2cbfa7d74792e7a2": {
-   "car": true
-  },
-  "f05eb8858c7ca61f": {
-   "car": true
-  },
-  "cd1076d2a6207f2e": {
-   "car": true
-  },
-  "c1497318ebc403b0": {
-   "pattern": false
-  },
-  "a8f780ecab4aae53": {
-   "pattern": false
-  },
-  "edf8605efadd7812": {
-   "pattern": false
-  },
-  "cc8c203bd0aba568": {
-   "pattern": false
   }
  }
 }

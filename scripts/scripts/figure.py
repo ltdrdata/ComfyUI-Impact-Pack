@@ -16,8 +16,7 @@ SEEN = json.loads((Path(__file__).resolve().parent / "seen.json").read_text())["
 BIG, BOLD, TEXT = (ImageFont.truetype(f"/usr/share/fonts/opentype/noto/NotoSansCJK-{w}.ttc", s, index=1) for w, s in (("Bold", 26), ("Bold", 21), ("Medium", 18)))
 BG, LIGHT, MUTED, RED, GREEN, GOLD = (24, 26, 32), (236, 238, 242), (178, 184, 196), (255, 84, 72), (64, 214, 112), (255, 210, 60)
 GAP = 18
-PAIR = ("base", "change")
-LABEL = {"before": (f"RED   9.6.1   {CODE['before']['commit'][:8]}", RED), "base": (f"RED   9.7   {CODE['base']['commit'][:8]}", RED), "change": (f"GREEN   this PR   {CODE['change']['commit'][:8]}", GREEN)}
+LABEL = {"base": (f"RED   9.7   {CODE['base']['commit'][:8]}", RED), "change": (f"GREEN   this PR   {CODE['change']['commit'][:8]}", GREEN)}
 
 
 def lines_of(text, font, width):
@@ -90,9 +89,9 @@ def one_seed(file, sheet):
     ch = round(cw * boxes[0][3] / boxes[0][2])
     total = 2 * (w + GAP) + GAP
     top = head(sheet, total, 44)
-    notes = max(len(lines_of(f"0  {text}", TEXT, cw)) for side in PAIR for _, text in sheet["notes"][side])
+    notes = max(len(lines_of(f"0  {text}", TEXT, cw)) for side in LABEL for _, text in sheet["notes"][side])
     canvas, draw = start(sheet, (total, top + h + GAP + ch + 12 + notes * 24 + 10))
-    for column, side in enumerate(PAIR):
+    for column, side in enumerate(LABEL):
         x0, picture = GAP + column * (w + GAP), opened(side, name, sheet["variant"], sheet["seed"])
         text, colour = LABEL[side]
         draw.text((x0, top - 36), text, font=BOLD, fill=colour)
@@ -107,24 +106,24 @@ def one_seed(file, sheet):
 
 
 def band(file, sheet):
-    """One seed on both codes, and below, for each place at the edge of a region, both codes and the reference at one scale."""
+    """One seed on both codes, and below, for each place at the edge of a region, both codes at one scale."""
     name, w = sheet["scene"], sheet["width"]
     size = SCENES[name]["size"]
     h, total = round(size[1] * w / size[0]), 2 * (w + GAP) + GAP
-    cw = (total - 4 * GAP) // 3
+    cw = w
     highs = [round(cw * box[3] / box[2]) for _, box, *_ in sheet["places"]]
     top = head(sheet, total, 44)
     canvas, draw = start(sheet, (total, top + h + 58 + sum(high + 66 for high in highs)))
-    for column, side in enumerate(PAIR):
+    for column, side in enumerate(LABEL):
         x0 = GAP + column * (w + GAP)
         text, colour = LABEL[side]
         draw.text((x0, top - 36), f"{text}   seed {sheet['seed']}", font=BOLD, fill=colour)
         canvas.paste(outlined(opened(side, name, sheet["variant"], sheet["seed"]), w / size[0], name, [(i + 1, box, colour) for i, (seed, box, *_) in enumerate(sheet["places"]) if seed == sheet["seed"]]), (x0, top))
     y0 = top + h + 50
-    for i, (text, colour) in enumerate((LABEL["base"], LABEL["change"], (sheet["reference_words"], LIGHT))):
+    for i, (text, colour) in enumerate(LABEL.values()):
         draw.text((GAP + i * (cw + GAP), y0 - 34), text, font=BOLD, fill=colour)
     for number, ((seed, (x, y, a, b), what, base_note, change_note), high) in enumerate(zip(sheet["places"], highs), 1):
-        for i, (side, variant, note, colour) in enumerate((("base", sheet["variant"], base_note, RED), ("change", sheet["variant"], change_note, GREEN), ("change", sheet["reference"], f"{number}  {what}, seed {seed}", MUTED))):
+        for i, (side, variant, note, colour) in enumerate((("base", sheet["variant"], base_note, RED), ("change", sheet["variant"], change_note, GREEN))):
             x0 = GAP + i * (cw + GAP)
             canvas.paste(opened(side, name, variant, seed).crop((x, y, x + a, y + b)).resize((cw, high), Image.LANCZOS), (x0, y0))
             for p, q, r, s in rectangles(SCENES[name]).values():
@@ -136,7 +135,7 @@ def band(file, sheet):
                     if y < line < y + b and p < x + a and x < p + r:
                         at = y0 + round((line - y) * cw / a)
                         draw.line([(x0 - 9, at), (x0, at)], fill=GOLD, width=3)
-            write(draw, (x0, y0 + high + 9), note if i == 2 else f"{number}  {note}", TEXT, colour, cw)
+            write(draw, (x0, y0 + high + 9), f"{number}  {what}, seed {seed}: {note}", TEXT, colour, cw)
         y0 += high + 66
     save(canvas, file)
 
@@ -149,15 +148,13 @@ def table(file, sheet):
     top = head(sheet, total, 66)
     canvas, draw = start(sheet, (total, top + sum(h + foot for h in heights)))
     for column, (side, variant, caption) in enumerate(columns):
-        x0, y0, reference = GAP + column * (w + GAP), top, caption.startswith("reference")
-        text, colour = (sheet.get("reference_words", "both codes, the same pixels"), LIGHT) if reference else LABEL[side]
+        x0, y0 = GAP + column * (w + GAP), top
+        text, colour = LABEL[side]
         draw.text((x0, top - 62), text, font=BOLD, fill=colour)
         draw.text((x0, top - 34), caption, font=TEXT, fill=LIGHT)
         for (name, row_variant, seed), h in zip(rows, heights):
             v = variant or row_variant
             file_of = picture_file(side, name, v, seed)
-            if reference:
-                assert sha256(file_of) == sha256(picture_file("base", name, v, seed)), file_of
             canvas.paste(outlined(opened(side, name, v, seed), w / SCENES[name]["size"][0], name), (x0, y0))
             note = f"seed {seed}" + (f", {sheet['names'][row_variant]}" if "names" in sheet else "")
             for what, value in SEEN.get(sha256(file_of)[:16], {}).items():

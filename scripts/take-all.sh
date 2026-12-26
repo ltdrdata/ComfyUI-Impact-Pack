@@ -7,19 +7,17 @@
 #   PORT           a free port on 127.0.0.1                      NEUTRAL      a folder to make, for the copies of the pack and the servers
 #   CHECKPOINTS    lines of <file name>=<file>, with the file names that graphs.py uses
 #   GPU_LOCK       a file that is locked while a server runs
-#   BEFORE         a third folder of the pack: 9.6.1, for the scene with one person
 #   PRIVATE_WORDS  a regular expression that no published file may match
 # and may export READY (a command that succeeds when there is memory for a server) and PICTURES_NOTE (a sentence for code.json).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); scripts=$here/scripts
 base=$(cd "$1" && pwd); change=$(cd "$2" && pwd); mkdir -p "$3"; out=$(cd "$3" && pwd)
 . "${EVIDENCE_ENV:?names the file with the settings}"
-before=$(cd "$BEFORE" && pwd)
 export PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0 LC_ALL=C.UTF-8 IMPACT_COMFY_ROOT=$COMFY HYPOTHESIS_STORAGE_DIRECTORY=$NEUTRAL/hypothesis
 
-rm -rf "$NEUTRAL"; mkdir -p "$NEUTRAL" "$out/tests" "$out/before" "$out/base" "$out/change"
+rm -rf "$NEUTRAL"; mkdir -p "$NEUTRAL" "$out/tests" "$out/base" "$out/change"
 trap 'rm -rf "$NEUTRAL"' EXIT
-for side in before base change; do
+for side in base change; do
   mkdir "$NEUTRAL/$side"
   if [ -e "${!side}/.git" ]; then
     [ -z "$(git -C "${!side}" status --porcelain --untracked-files=no)" ] || { echo "$side has uncommitted changes" >&2; exit 1; }
@@ -37,15 +35,13 @@ make() { [ -e "$1" ] && { echo "$(basename "$1"): kept"; return; }; echo "== $(b
 # without the GPU: what the models are given, and the tests of the change against the code of both
 cp -r "$NEUTRAL/base" "$NEUTRAL/base-with-the-new-tests"; cp "$NEUTRAL/change/tests/test_node_inputs.py" "$NEUTRAL/base-with-the-new-tests/tests/"
 for side in base change; do make "$out/$side/levels.json" "$PYTHON" -W ignore "$scripts/levels.py" "$NEUTRAL/$side"; done
+for side in base-with-the-new-tests change; do make "$out/${side%%-*}/band.txt" bash "$scripts/printed.sh" "$NEUTRAL/$side" "$scripts/band_levels.py"; done
 make "$out/tests/own-tests-on-main.txt" bash "$scripts/one_test_file.sh" "$NEUTRAL/base" test_node_inputs.py
 make "$out/tests/new-tests-on-main.txt" bash "$scripts/one_test_file.sh" "$NEUTRAL/base-with-the-new-tests" test_node_inputs.py
 make "$out/tests/new-tests-on-pr.txt" bash "$scripts/one_test_file.sh" "$NEUTRAL/change" test_node_inputs.py
-make "$out/tests/band-on-main.txt" bash "$scripts/printed.sh" "$NEUTRAL/base-with-the-new-tests" "$scripts/band_levels.py"
-make "$out/tests/band-on-pr.txt" bash "$scripts/printed.sh" "$NEUTRAL/change" "$scripts/band_levels.py"
 
 # with it: each hold of its lock is a part of the pictures of one code
-for group in sdxl sd15; do for side in change base before; do
-  [ "$side $group" != "before sd15" ] || continue
+for group in sdxl; do for side in change base; do
   [ ! -e "$out/$side/$group.done" ] || { echo "$side $group: kept"; continue; }
   while echo "== $side $group"; code=0; bash "$scripts/session.sh" "$NEUTRAL/$side" "$NEUTRAL/server" "$out/$side" "$group" "$side" || code=$?; [ $code = 3 ]; do :; done
   [ $code = 0 ] || exit $code

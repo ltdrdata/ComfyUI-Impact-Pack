@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 root, code = Path(sys.argv[1]), {}
-for side in ("before", "base", "change"):
+for side in ("base", "change"):
     files = {}
     for file in sorted((root / side / "modules/impact").rglob("*.py")):
         data = file.read_bytes()

@@ -1,148 +1,51 @@
-9.7 = commit 05383c92 (Main). this PR = commit ad692c8e. 9.6.1 = commit 483697e0, in the scene with one person alone.
-The pictures of 9.7 were taken on its commit, and so were the three of 9.6.1. The pictures of this PR were taken on its code before one line that only acts when a RegionalSamplerAdvanced goes on from another node; no scene here does. One picture of every scene was taken again at the commit: 8 of 8 are the same file. The tables of the exact denoiser and the tests ran at the commit.
-9.6.1: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
+9.7 = commit 05383c92 (Main). this PR = commit 5b97875b.
+The pictures of 9.7, and those of the street on this PR, were taken on the commit of their column. The other pictures of this PR were taken on an earlier state of it, before the last change to the seed of the added noise: one picture of each of these scenes, seed 1, taken again on the commit is the same file.
 9.7: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
 this PR: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
 
 1. Roughness
-The mean absolute difference between a picture and its blur (gaussian, 2 px), 0 to 255, the mean over the seeds. Noise raises it and a blur lowers it, but so does the content: read it beside the row with every factor at 1.0.
+The mean absolute difference between a picture and its blur (gaussian, 2 px), 0 to 255, the mean over the seeds. Noise raises it and a blur lowers it, but so does the content: read it beside the picture.
 rest: the area of the base sampler. border: 16 px on both sides of the edges of the regions. The others are 48 px away from an edge.
                                                     area     9.7  this PR    this PR / 9.7, mean (lowest, highest)
-cabin/1.0, 3 seeds                                  rest    2.29     2.29                          the same pixels
-                                                   cabin    6.49     6.49                          the same pixels
-                                                  border    3.89     3.89                          the same pixels
-cabin/2.0, 3 seeds                                  rest    8.06     1.90                     0.23 (0.18, 0.26)
-                                                   cabin    6.68     7.26                     1.09 (0.99, 1.22)
-                                                  border    4.66     3.06                     0.65 (0.49, 0.76)
-ways/advanced-2.0, 3 seeds                          rest   12.81     2.24                     0.17 (0.14, 0.19)
-                                                   cabin    6.32     7.15                     1.14 (0.99, 1.23)
-                                                  border   11.11     5.30                     0.50 (0.31, 0.63)
-ways/base-only-0-2.0, 3 seeds                       rest   12.82     2.24                     0.17 (0.14, 0.19)
-                                                   cabin    6.33     7.16                     1.13 (0.99, 1.22)
-                                                  border   11.13     5.30                     0.49 (0.31, 0.63)
-street/1.0-1.0, 6 seeds                             rest   10.67    10.67                          the same pixels
-                                                     box    9.41     9.41                          the same pixels
-                                                    taxi    8.08     8.08                          the same pixels
-                                                  border   10.11    10.11                          the same pixels
-street/1.0-2.0, 6 seeds                             rest   23.93    10.69                     0.45 (0.32, 0.52)
-                                                     box   19.83     8.81                     0.45 (0.37, 0.54)
-                                                    taxi    6.67     7.95                     1.19 (1.07, 1.32)
-                                                  border   15.35     8.23                     0.53 (0.42, 0.59)
-person/1.0-1.0, 3 seeds                             rest    3.84     3.84                          the same pixels
-                                                    head    6.35     6.35                          the same pixels
-                                                 clothes    6.01     6.01                          the same pixels
-                                                  border    4.07     4.07                          the same pixels
-person/1.5-2.0, 3 seeds                             rest    8.59     2.87                     0.34 (0.29, 0.41)
-                                                    head    7.00     6.18                     0.88 (0.85, 0.94)
-                                                 clothes    5.86     5.83                     1.00 (0.92, 1.04)
-                                                  border    6.53     3.43                     0.53 (0.43, 0.64)
-sofa/1.0, 3 seeds                                   rest    5.39     5.39                          the same pixels
-                                                    sofa    5.29     5.29                          the same pixels
-                                                  border    3.44     3.44                          the same pixels
+cabin/2.0, 3 seeds                                  rest    8.06     1.92                     0.23 (0.18, 0.26)
+                                                   cabin    6.68     7.25                     1.09 (0.98, 1.21)
+                                                  border    4.66     3.02                     0.64 (0.49, 0.74)
+street/1.0-2.0, 6 seeds                             rest   23.93    10.73                     0.45 (0.32, 0.53)
+                                                     box   19.83     8.82                     0.45 (0.36, 0.55)
+                                                    taxi    6.67     7.96                     1.19 (1.07, 1.35)
+                                                  border   15.35     8.01                     0.52 (0.41, 0.59)
+person/1.5-2.0, 3 seeds                             rest    8.59     3.13                     0.36 (0.30, 0.43)
+                                                    head    7.00     6.21                     0.88 (0.87, 0.90)
+                                                 clothes    5.86     6.47                     1.11 (0.99, 1.32)
+                                                  border    6.53     3.49                     0.54 (0.49, 0.57)
 sofa/4.5, 3 seeds                                   rest    4.86     5.47                     1.13 (1.12, 1.13)
-                                                    sofa    6.17     6.21                     1.01 (0.99, 1.03)
-                                                  border    3.10     3.01                     0.97 (0.93, 1.01)
-car/1.0-2.0, 6 seeds                                rest    2.11     2.40                     1.24 (0.56, 2.62)
-                                                     car    1.36     2.75                     2.29 (1.04, 4.34)
-                                                   horse    2.91     2.40                     0.85 (0.55, 1.17)
-                                                  border    1.44     1.74                     1.25 (0.98, 1.95)
-below/1.0-1.0, 4 seeds                              rest    5.76     5.76                          the same pixels
-                                                     car    5.91     5.91                          the same pixels
-                                                   horse    6.04     6.04                          the same pixels
-                                                  border    4.58     4.58                          the same pixels
-below/0.7-1.0, 4 seeds                              rest    1.96     2.49                     1.26 (1.01, 1.49)
-                                                     car    5.78     3.19                     0.66 (0.33, 1.21)
-                                                   horse    2.99     3.46                     1.20 (1.01, 1.38)
-                                                  border    2.52     2.16                     0.86 (0.58, 1.05)
+                                                    sofa    6.17     6.18                     1.00 (0.99, 1.03)
+                                                  border    3.10     2.95                     0.95 (0.86, 1.02)
 
-2. The same pixels on both codes
-every sampler of the node names the same noise (every factor 1.0, one scheduler): 19 of 19 pictures
-
-3. Counted by eye
+2. Counted by eye
 One reader looked at every picture and knew which code it came from. A count is filed under the hash of the pixels, so it holds for exactly the picture that was looked at.
-shards or noise in the rest: the area of the base sampler is a pattern of shards or noise. head and clothes flat: the two regions have no texture, as a poster has none. box, taxi: drawn as a clean picture.
-car: can be recognised as a car, also out of focus or in part. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus. pattern: a noise pattern in the region of the car.
-marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side.
-Not counted: in the person scene on this PR, seed 2, the hands at the pockets are drawn small and out of shape.
-                                                                                9.6.1     9.7  this PR
-cabin/2.0                                         shards or noise in the rest       -  3 of 3   0 of 3
-ways/advanced-2.0                                 shards or noise in the rest       -  3 of 3   0 of 3
-ways/base-only-0-2.0                              shards or noise in the rest       -  3 of 3   0 of 3
-street/1.0-1.0                                                            box       -  6 of 6   6 of 6
-street/1.0-1.0                                                           taxi       -  6 of 6   6 of 6
-street/1.0-2.0                                                            box       -  0 of 6   6 of 6
-street/1.0-2.0                                                           taxi       -  6 of 6   6 of 6
-person/1.5-2.0                                    shards or noise in the rest  0 of 3  3 of 3   0 of 3
-person/1.5-2.0                                          head and clothes flat  3 of 3  0 of 3   0 of 3
-sofa/4.5                                                    marks in the band       -  3 of 3   0 of 3
-car/1.0-2.0                                                               car       -  1 of 6   6 of 6
-below/0.7-1.0                                                         pattern       -  3 of 4   0 of 4
+shards in the rest: the area of the base sampler is a pattern of shards. box, taxi: drawn as a clean picture. Not counted: on this PR, seed 2, a blurred strip stands at the border of the two regions; on 9.7 it is narrower.
+marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side. On 9.7 on the rug and the wall in every seed. On this PR none there; in seed 1 the pots on the window sill at the upper edge are a blurred strip.
+Not counted: the person on this PR, seed 2, has small hands out of shape at the pockets, with a scrap of embroidery under each.
+                                                                                  9.7  this PR
+cabin/2.0                                                  shards in the rest  3 of 3   0 of 3
+street/1.0-2.0                                                            box  0 of 6   6 of 6
+street/1.0-2.0                                                           taxi  6 of 6   6 of 6
+person/1.5-2.0                                             shards in the rest  3 of 3   0 of 3
+sofa/4.5                                                    marks in the band  3 of 3   1 of 3
 
-4. What a model is given, as a multiple of the noise that it is told (exact denoiser, CPU, levels.py; 1.00 is right; the highest value over the steps where nothing else is said)
+3. What the model of the base sampler is given, as a multiple of the noise that it is told (exact denoiser, CPU, levels.py; 1.00 is right; the highest value over 20 steps)
                                                                                                                    9.7  this PR
-one region at 2.0: what the model of the base sampler is given in the region
+in a region at 2.0 (the last row: at 1.0 with another scheduler)
   RegionalSampler, as it comes                                                                                    2.01    1.01
   RegionalSamplerAdvanced, add_noise                                                                              2.00    1.00
   RegionalSampler, base_only_steps 0                                                                              2.00    1.00
   RegionalSampler, seed_2nd_mode fixed                                                                            1.98    1.00
   RegionalSampler, both at 1.0, the region with the scheduler beta                                                1.28    1.01
-  RegionalSampler, both at 1.0, the region with the scheduler normal                                              1.43    1.14
-two regions side by side: what the model of the lower one is given in the higher one, after its first step
-  RegionalSampler, 1.0 beside 2.0                                                                                 2.00    1.00
-  RegionalSampler, 1.5 beside 2.0                                                                                 1.34    1.01
-  RegionalSampler, 0.7 beside 1.0                                                                                 1.43    1.01
-  RegionalSamplerAdvanced, 1.0 beside 2.0                                                                         2.02    1.01
-  RegionalSamplerAdvanced, 1.5 beside 2.0                                                                         1.35    1.01
-  RegionalSamplerAdvanced, 0.7 beside 1.0                                                                         1.44    1.01
-the same at its first step, when the higher one has not sampled yet
-  RegionalSampler, 1.0 beside 2.0                                                                                 1.01    1.01
-  RegionalSampler, 1.5 beside 2.0                                                                                 0.68    0.68
-  RegionalSampler, 0.7 beside 1.0                                                                                 1.43    1.43
-  RegionalSamplerAdvanced, 1.0 beside 2.0                                                                         1.01    1.01
-  RegionalSamplerAdvanced, 1.5 beside 2.0                                                                         1.01    1.01
-  RegionalSamplerAdvanced, 0.7 beside 1.0                                                                         1.01    1.01
-a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node
-  one node                                                                                                        1.44    1.01
-  two nodes, cut at step 5                                                                                        1.44    1.41
-  a node for each step                                                                                            1.44    1.44
-the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps
-  overlap_factor 0, columns 28 to 31 (the region ends at 31)                                                      1.38    0.94
-  overlap_factor 0, columns 32 to 32 (the region ends at 31)                                                      1.01    1.01
-  overlap_factor 0, columns 33 to 33 (the region ends at 31)                                                      0.97    0.97
-  overlap_factor 0, columns 34 to 39 (the region ends at 31)                                                      0.95    0.95
-  overlap_factor 10, columns 28 to 31 (the region ends at 31)                                                     1.38    0.94
-  overlap_factor 10, columns 32 to 32 (the region ends at 31)                                                     0.54    0.51
-  overlap_factor 10, columns 33 to 33 (the region ends at 31)                                                     0.97    0.97
-  overlap_factor 10, columns 34 to 39 (the region ends at 31)                                                     0.95    0.95
-  overlap_factor 32, columns 28 to 31 (the region ends at 31)                                                     1.38    0.94
-  overlap_factor 32, columns 32 to 32 (the region ends at 31)                                                     0.54    0.51
-  overlap_factor 32, columns 33 to 33 (the region ends at 31)                                                     0.62    0.58
-  overlap_factor 32, columns 34 to 39 (the region ends at 31)                                                     0.95    0.95
-one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture
-  in the region                                                                                                   1.32    1.32
-  in the rest                                                                                                     0.93    0.93
+at the edge of a region, in the band that overlap_factor 10 adds, as beside the sofa (band_levels.py)
+  RegionalSampler, a region at 4.5                                                                                4.32    1.07
 
-5. The band that overlap_factor adds around a region: what the model of the base sampler is given there, as a multiple of what it is told, step by step
-Exact denoiser, CPU, band_levels.py, karras, 20 steps, one region. RegionalSampler with base_only_steps 2: from step 4 on the region has sampled. RegionalSamplerAdvanced with add_noise: from step 2 on.
-                                                                            the first eight steps
-one node, RegionalSampler, region 2.0, overlap_factor 10           9.7      1.07 1.07 1.07 1.85 1.45 1.13 0.87 0.67
-                                                                   this PR  1.07 1.07 1.07 0.93 0.83 0.74 0.65 0.57
-one node, RegionalSampler, region 2.0, overlap_factor 32           9.7      1.04 1.04 1.04 1.95 1.53 1.19 0.92 0.70
-                                                                   this PR  1.04 1.04 1.04 0.98 0.87 0.78 0.69 0.60
-one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 10   9.7      1.07 2.13 1.70 1.34 1.05 0.82 0.63 0.48
-                                                                   this PR  1.07 1.07 0.96 0.86 0.76 0.68 0.60 0.53
-one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 32   9.7      1.04 2.08 1.66 1.31 1.03 0.80 0.62 0.47
-                                                                   this PR  1.04 1.04 0.94 0.84 0.75 0.66 0.59 0.52
-one node, RegionalSampler, region 4.5, overlap_factor 10           9.7      1.07 1.07 1.07 4.32 3.38 2.63 2.02 1.54
-                                                                   this PR  1.07 1.07 1.07 0.97 0.92 0.87 0.82 0.76
-one node, RegionalSampler, region 4.5, overlap_factor 32           9.7      1.04 1.04 1.04 4.50 3.53 2.74 2.11 1.60
-                                                                   this PR  1.04 1.04 1.04 1.01 0.96 0.91 0.85 0.79
-one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 10   9.7      1.07 4.79 3.82 3.02 2.37 1.84 1.42 1.08
-                                                                   this PR  1.07 1.08 1.03 0.98 0.93 0.87 0.82 0.76
-one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 32   9.7      1.04 4.68 3.73 2.95 2.31 1.80 1.38 1.05
-                                                                   this PR  1.04 1.05 1.00 0.95 0.91 0.85 0.80 0.75
-
-6. tests/test_node_inputs.py on the CPU (tests/)
+4. tests/test_node_inputs.py on the CPU (tests/)
 the file of 9.7 on 9.7: 74 passed
-the file of this PR on the modules of 9.7: 48 failed, 101 passed
-the file of this PR on this PR: 149 passed
+the file of this PR on the modules of 9.7: 66 failed, 105 passed
+the file of this PR on this PR: 171 passed

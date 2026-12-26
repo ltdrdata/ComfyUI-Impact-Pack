@@ -1,59 +1,5 @@
 {
  "pictures": {
-  "cabin/1.0-seed1": {
-   "base": {
-    "sha256": "5252689259c1d8827bd8e5abf12ec728894cae8004a9803996803d870b8ffebd",
-    "roughness": {
-     "rest": 2.86,
-     "cabin": 6.29,
-     "border": 2.58
-    }
-   },
-   "change": {
-    "sha256": "5252689259c1d8827bd8e5abf12ec728894cae8004a9803996803d870b8ffebd",
-    "roughness": {
-     "rest": 2.86,
-     "cabin": 6.29,
-     "border": 2.58
-    }
-   }
-  },
-  "cabin/1.0-seed2": {
-   "base": {
-    "sha256": "0a3ecc448c5a419c405d82405ccea09c7435caae930df1cd7fb3f748d3e58c33",
-    "roughness": {
-     "rest": 1.88,
-     "cabin": 6.64,
-     "border": 6.14
-    }
-   },
-   "change": {
-    "sha256": "0a3ecc448c5a419c405d82405ccea09c7435caae930df1cd7fb3f748d3e58c33",
-    "roughness": {
-     "rest": 1.88,
-     "cabin": 6.64,
-     "border": 6.14
-    }
-   }
-  },
-  "cabin/1.0-seed3": {
-   "base": {
-    "sha256": "b8e5664b262523aa6209a62cb6ccb52ad39e77fbcbb9b7e08bc7f7808310177e",
-    "roughness": {
-     "rest": 2.13,
-     "cabin": 6.55,
-     "border": 2.95
-    }
-   },
-   "change": {
-    "sha256": "b8e5664b262523aa6209a62cb6ccb52ad39e77fbcbb9b7e08bc7f7808310177e",
-    "roughness": {
-     "rest": 2.13,
-     "cabin": 6.55,
-     "border": 2.95
-    }
-   }
-  },
   "cabin/2.0-seed1": {
    "base": {
     "sha256": "6622ec3e2d544a78271b9f81392d0b4a36e1befd80dffb7ee852f9592a3b6a79",
@@ -63,18 +9,18 @@
      "border": 4.34
     },
     "seen": {
-     "shards or noise in the rest": true
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "d1a4978e630bacd211aec2185f1fa3c965231259cbffbe78ad041898bc1642fe",
+    "sha256": "8ca8f84feeacdb48aac482a4f5d28580ce3f8edc112c5e49c4537e0788f9e239",
     "roughness": {
-     "rest": 2.29,
-     "cabin": 7.22,
-     "border": 2.14
+     "rest": 2.33,
+     "cabin": 7.2,
+     "border": 2.13
     },
     "seen": {
-     "shards or noise in the rest": false
+     "shards in the rest": false
     }
    }
   },
@@ -87,18 +33,18 @@
      "border": 5.42
     },
     "seen": {
-     "shards or noise in the rest": true
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "24e41d9635224bc3aa1546ae82dd8e994933d0a1a1d26b018dd6e2e017cbecc6",
+    "sha256": "938876f000a729652c0a34d386e09dc0a021eff748fb6bfacd6d1667bd42a83b",
     "roughness": {
      "rest": 1.31,
-     "cabin": 7.6,
-     "border": 3.86
+     "cabin": 7.61,
+     "border": 3.82
     },
     "seen": {
-     "shards or noise in the rest": false
+     "shards in the rest": false
     }
    }
   },
@@ -111,330 +57,18 @@
      "border": 4.21
     },
     "seen": {
-     "shards or noise in the rest": true
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "81daba0c9857cfa0a255c11de80ab404a961b410fa1367bba7aeeaf7428065bd",
+    "sha256": "5455b957163dbe5c476b682ced40f7ab118adb6a55c022154d5a978ebc880052",
     "roughness": {
      "rest": 2.11,
-     "cabin": 6.97,
-     "border": 3.18
+     "cabin": 6.95,
+     "border": 3.1
     },
     "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/advanced-2.0-seed1": {
-   "base": {
-    "sha256": "4680ae87c899ee373f7c0a590f2e67da40a12358a28e0971ca139edb25df3bf7",
-    "roughness": {
-     "rest": 13.27,
-     "cabin": 6.28,
-     "border": 9.89
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "a7ab81a6c2ca8069c2de3e88eef8147c7c57b4db3ed0c032a92fcb5bed141898",
-    "roughness": {
-     "rest": 2.54,
-     "cabin": 7.45,
-     "border": 6.23
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/advanced-2.0-seed2": {
-   "base": {
-    "sha256": "2d72cbb8258f1ee4dc0207ecd682d30da525a8cb216afab739c717932c0b5ae0",
-    "roughness": {
-     "rest": 12.02,
-     "cabin": 6.05,
-     "border": 10.19
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "6ede506760dd76bcfff9799c9cef4704f5df00162056d889407f88c452c932de",
-    "roughness": {
-     "rest": 1.69,
-     "cabin": 7.43,
-     "border": 5.52
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/advanced-2.0-seed3": {
-   "base": {
-    "sha256": "06f2c3324e0fd3ed15e32b0da9355ba4bc00929d00ac9330dbefbb3f07749e8a",
-    "roughness": {
-     "rest": 13.14,
-     "cabin": 6.64,
-     "border": 13.26
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "97777b0485282b9c64dd9204a87eab740aff3d299869db0a13220fe36642fea7",
-    "roughness": {
-     "rest": 2.49,
-     "cabin": 6.58,
-     "border": 4.16
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/base-only-0-2.0-seed1": {
-   "base": {
-    "sha256": "db29d7eeda5470d204ed53c796e6bf0bdb5e3ba0c03f4a38fc684214e7070fa4",
-    "roughness": {
-     "rest": 13.27,
-     "cabin": 6.28,
-     "border": 9.89
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "222400e0ae26ba19c69b39b165803a6c94eaa0f89abc33f00935032c981563d3",
-    "roughness": {
-     "rest": 2.54,
-     "cabin": 7.46,
-     "border": 6.23
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/base-only-0-2.0-seed2": {
-   "base": {
-    "sha256": "bac7bd48e7a41f5dc0e5ef3e4d2f44ed38bf01ee4f8c690e70c652c9f30403c3",
-    "roughness": {
-     "rest": 12.04,
-     "cabin": 6.07,
-     "border": 10.22
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "e9f300dc6ad3fd366fe6ec2945d952825292c7b78609c49ff32dd94b930920b9",
-    "roughness": {
-     "rest": 1.69,
-     "cabin": 7.43,
-     "border": 5.52
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "ways/base-only-0-2.0-seed3": {
-   "base": {
-    "sha256": "80fd0ee2b11249a37e542b6e654db3c5927d43f4474e9d9308c529795f8f43c1",
-    "roughness": {
-     "rest": 13.15,
-     "cabin": 6.65,
-     "border": 13.27
-    },
-    "seen": {
-     "shards or noise in the rest": true
-    }
-   },
-   "change": {
-    "sha256": "a2a3193c8d0bfd3a62155019dbb0452c5c9deec4c17cfa35af5ca4bf28a26772",
-    "roughness": {
-     "rest": 2.49,
-     "cabin": 6.58,
-     "border": 4.16
-    },
-    "seen": {
-     "shards or noise in the rest": false
-    }
-   }
-  },
-  "street/1.0-1.0-seed1": {
-   "base": {
-    "sha256": "74976401d96a5547e71d5b1cc8d1a9ab0d36a282b7893afea0b5e971c393dda1",
-    "roughness": {
-     "rest": 11.23,
-     "box": 8.7,
-     "taxi": 8.1,
-     "border": 9.14
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "74976401d96a5547e71d5b1cc8d1a9ab0d36a282b7893afea0b5e971c393dda1",
-    "roughness": {
-     "rest": 11.23,
-     "box": 8.7,
-     "taxi": 8.1,
-     "border": 9.14
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   }
-  },
-  "street/1.0-1.0-seed2": {
-   "base": {
-    "sha256": "48441780260bf09a61fc714d16b651a5c41aae0909321f4a92acc06bd6941f38",
-    "roughness": {
-     "rest": 8.6,
-     "box": 9.61,
-     "taxi": 8.78,
-     "border": 9.08
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "48441780260bf09a61fc714d16b651a5c41aae0909321f4a92acc06bd6941f38",
-    "roughness": {
-     "rest": 8.6,
-     "box": 9.61,
-     "taxi": 8.78,
-     "border": 9.08
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   }
-  },
-  "street/1.0-1.0-seed3": {
-   "base": {
-    "sha256": "12d155b1f0ed6a618061b1dfe0823ad9a6328184a8d6f85f0ccf37869ce8598a",
-    "roughness": {
-     "rest": 11.38,
-     "box": 10.21,
-     "taxi": 7.21,
-     "border": 10.42
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "12d155b1f0ed6a618061b1dfe0823ad9a6328184a8d6f85f0ccf37869ce8598a",
-    "roughness": {
-     "rest": 11.38,
-     "box": 10.21,
-     "taxi": 7.21,
-     "border": 10.42
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   }
-  },
-  "street/1.0-1.0-seed4": {
-   "base": {
-    "sha256": "2e2439159a6a8e29522bc1a869343baca72b7e857a2e0d0090432034d31e5ef3",
-    "roughness": {
-     "rest": 12.19,
-     "box": 8.81,
-     "taxi": 7.88,
-     "border": 10.33
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "2e2439159a6a8e29522bc1a869343baca72b7e857a2e0d0090432034d31e5ef3",
-    "roughness": {
-     "rest": 12.19,
-     "box": 8.81,
-     "taxi": 7.88,
-     "border": 10.33
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   }
-  },
-  "street/1.0-1.0-seed5": {
-   "base": {
-    "sha256": "edb107a228028a7a2bfc7993e519873777f81c3875daba68abf28f8e8169c18a",
-    "roughness": {
-     "rest": 8.55,
-     "box": 9.27,
-     "taxi": 8.1,
-     "border": 11.24
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "edb107a228028a7a2bfc7993e519873777f81c3875daba68abf28f8e8169c18a",
-    "roughness": {
-     "rest": 8.55,
-     "box": 9.27,
-     "taxi": 8.1,
-     "border": 11.24
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   }
-  },
-  "street/1.0-1.0-seed6": {
-   "base": {
-    "sha256": "4757c04237179281437909263ec89120f970e69d9f9e7fcf5ffab1159160c2b7",
-    "roughness": {
-     "rest": 12.1,
-     "box": 9.88,
-     "taxi": 8.43,
-     "border": 10.47
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
-    }
-   },
-   "change": {
-    "sha256": "4757c04237179281437909263ec89120f970e69d9f9e7fcf5ffab1159160c2b7",
-    "roughness": {
-     "rest": 12.1,
-     "box": 9.88,
-     "taxi": 8.43,
-     "border": 10.47
-    },
-    "seen": {
-     "box": true,
-     "taxi": true
+     "shards in the rest": false
     }
    }
   },
@@ -453,12 +87,12 @@
     }
    },
    "change": {
-    "sha256": "f3297d9391f3deb1be8c76ae2a7d4294d90004f9917693e9d692096134c5056b",
+    "sha256": "0de430d7431dfa547d1ab4cbb38dd45841628f1d924767970e593a819ffef703",
     "roughness": {
-     "rest": 8.22,
-     "box": 7.75,
-     "taxi": 6.91,
-     "border": 7.84
+     "rest": 8.18,
+     "box": 8.01,
+     "taxi": 6.89,
+     "border": 7.46
     },
     "seen": {
      "box": true,
@@ -481,12 +115,12 @@
     }
    },
    "change": {
-    "sha256": "b9d929d67e2c640368d6b0c6d2bc0573a3a2efe1d3a79e6767d59bb77d17ca87",
+    "sha256": "9d7b68e5adedb504b89eac438e398c14afdf17137f3353b634cb2f6bf291f4f9",
     "roughness": {
-     "rest": 12.21,
-     "box": 9.3,
+     "rest": 12.22,
+     "box": 9.46,
      "taxi": 6.82,
-     "border": 5.83
+     "border": 5.75
     },
     "seen": {
      "box": true,
@@ -509,12 +143,12 @@
     }
    },
    "change": {
-    "sha256": "f4507eaf11115976859ffdf0810c41169552eafc95f3e562faeedaa07924b6e0",
+    "sha256": "7abfaad5fb87c483b4bc6f95bc33b5b09abc4b364d6ae7015aaec471383accbd",
     "roughness": {
-     "rest": 12.65,
-     "box": 8.72,
-     "taxi": 8.06,
-     "border": 9.35
+     "rest": 12.56,
+     "box": 8.8,
+     "taxi": 8.03,
+     "border": 9.38
     },
     "seen": {
      "box": true,
@@ -537,12 +171,12 @@
     }
    },
    "change": {
-    "sha256": "7f24ce8372fd4f2c3b5ff081f9bad7868f252899badbeb12a987a109bc74a59b",
+    "sha256": "5c9ef72df2f73d6bfc7030204a48922895b78fa25291c8ed037e8e4f200c2209",
     "roughness": {
-     "rest": 7.77,
-     "box": 7.9,
-     "taxi": 9.37,
-     "border": 7.46
+     "rest": 7.76,
+     "box": 7.68,
+     "taxi": 9.56,
+     "border": 7.09
     },
     "seen": {
      "box": true,
@@ -565,12 +199,12 @@
     }
    },
    "change": {
-    "sha256": "d464e6d9642699a11346bc716fe7e1b782a9341db52072a5f930cdf5741587ad",
+    "sha256": "88636c5b0b1775c02c9cd32c1ad0ecf5e942234293cbbb3b0969e811e0e4bcdc",
     "roughness": {
-     "rest": 12.16,
-     "box": 9.59,
-     "taxi": 8.97,
-     "border": 10.28
+     "rest": 12.47,
+     "box": 9.31,
+     "taxi": 8.79,
+     "border": 10.42
     },
     "seen": {
      "box": true,
@@ -593,12 +227,12 @@
     }
    },
    "change": {
-    "sha256": "9af24471af31ccd391ec37763d6b1cea63b7eef559b86c287cb71d0bc74db0b5",
+    "sha256": "5f94c8f2a6fb11d989b54ea886fafd37f51f8734416529d84ed676e51a7e95ce",
     "roughness": {
-     "rest": 11.13,
-     "box": 9.57,
-     "taxi": 7.58,
-     "border": 8.63
+     "rest": 11.17,
+     "box": 9.68,
+     "taxi": 7.66,
+     "border": 7.93
     },
     "seen": {
      "box": true,
@@ -606,80 +240,7 @@
     }
    }
   },
-  "person/1.0-1.0-seed1": {
-   "base": {
-    "sha256": "ee4782bdf6a779970afe5e7db8802f02beba3b337d0223d0b5a6c1ad2909a1a4",
-    "roughness": {
-     "rest": 3.1,
-     "head": 6.78,
-     "clothes": 6.25,
-     "border": 5.29
-    }
-   },
-   "change": {
-    "sha256": "ee4782bdf6a779970afe5e7db8802f02beba3b337d0223d0b5a6c1ad2909a1a4",
-    "roughness": {
-     "rest": 3.1,
-     "head": 6.78,
-     "clothes": 6.25,
-     "border": 5.29
-    }
-   }
-  },
-  "person/1.0-1.0-seed2": {
-   "base": {
-    "sha256": "12284c997976c78bd0e23b8796f1ae8a2346e2714dd8c5ed366d8eabae89740b",
-    "roughness": {
-     "rest": 4.77,
-     "head": 8.05,
-     "clothes": 6.38,
-     "border": 2.94
-    }
-   },
-   "change": {
-    "sha256": "12284c997976c78bd0e23b8796f1ae8a2346e2714dd8c5ed366d8eabae89740b",
-    "roughness": {
-     "rest": 4.77,
-     "head": 8.05,
-     "clothes": 6.38,
-     "border": 2.94
-    }
-   }
-  },
-  "person/1.0-1.0-seed3": {
-   "base": {
-    "sha256": "a722dce1afdea41ea02c94063f04dd0de5d8bb881d4eb6f959020f17bde159dc",
-    "roughness": {
-     "rest": 3.64,
-     "head": 4.23,
-     "clothes": 5.4,
-     "border": 3.99
-    }
-   },
-   "change": {
-    "sha256": "a722dce1afdea41ea02c94063f04dd0de5d8bb881d4eb6f959020f17bde159dc",
-    "roughness": {
-     "rest": 3.64,
-     "head": 4.23,
-     "clothes": 5.4,
-     "border": 3.99
-    }
-   }
-  },
   "person/1.5-2.0-seed1": {
-   "before": {
-    "sha256": "46dc6b0d37c324c8c07db58259588751188c46af29ea4e28e32addc2d8a94c4f",
-    "roughness": {
-     "rest": 2.93,
-     "head": 4.15,
-     "clothes": 2.47,
-     "border": 3.06
-    },
-    "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": true
-    }
-   },
    "base": {
     "sha256": "2081a9f815d9f6c99668daef4b73aa4bf8d88d6e09c0726b6a020af745a30c53",
     "roughness": {
@@ -689,38 +250,23 @@
      "border": 6.88
     },
     "seen": {
-     "shards or noise in the rest": true,
-     "head and clothes flat": false
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "3a1edacee0f65be629c6f68cad24cd6f699b26537dd51c909e71b449a7a24ffd",
+    "sha256": "477d4647daed021b238d6f63222f7e52696579c71572a84247ac32fb2ae9a7bf",
     "roughness": {
-     "rest": 2.26,
-     "head": 6.35,
-     "clothes": 5.54,
-     "border": 3.56
+     "rest": 2.34,
+     "head": 5.95,
+     "clothes": 7.03,
+     "border": 3.92
     },
     "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": false
+     "shards in the rest": false
     }
    }
   },
   "person/1.5-2.0-seed2": {
-   "before": {
-    "sha256": "1de541fbdff3f04e1cfa34f3630833b1dbe97112dd83db6865cdbb37e475ad21",
-    "roughness": {
-     "rest": 5.82,
-     "head": 3.67,
-     "clothes": 2.8,
-     "border": 4.33
-    },
-    "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": true
-    }
-   },
    "base": {
     "sha256": "5831122e177b75f28da5fc23bde90517e7ce0a5beb1ba947370d3d8a0cf3396a",
     "roughness": {
@@ -730,38 +276,23 @@
      "border": 6.68
     },
     "seen": {
-     "shards or noise in the rest": true,
-     "head and clothes flat": false
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "d6c13edef1d17af5247e686ec07a9efc4a3138a1f4d921915336b6c68782feec",
+    "sha256": "0a92b34e941bc1bb66ace2521fc6071ca491bb3aae029df04298cb4622ec85b5",
     "roughness": {
-     "rest": 3.15,
-     "head": 7.9,
-     "clothes": 6.4,
-     "border": 2.86
+     "rest": 3.72,
+     "head": 8.34,
+     "clothes": 6.39,
+     "border": 3.29
     },
     "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": false
+     "shards in the rest": false
     }
    }
   },
   "person/1.5-2.0-seed3": {
-   "before": {
-    "sha256": "02ac3683f8a7a1f1ac305e8f300ff2b26e2920b460bd2eaf021ff7f925ee0c1a",
-    "roughness": {
-     "rest": 3.93,
-     "head": 2.63,
-     "clothes": 2.49,
-     "border": 2.36
-    },
-    "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": true
-    }
-   },
    "base": {
     "sha256": "0c7bd3c67516ad838e652f9aa917348d07c629327262440fb7df173ac2f10b36",
     "roughness": {
@@ -771,75 +302,19 @@
      "border": 6.02
     },
     "seen": {
-     "shards or noise in the rest": true,
-     "head and clothes flat": false
+     "shards in the rest": true
     }
    },
    "change": {
-    "sha256": "98034864814e7f954135dfe01bb1eb3334f0a37ba597e31ee691bb8b88fc5e44",
+    "sha256": "a7e4bcefe9094da14042392284325aea4bc7f23cc9583e5ed42d5ccec5ebbcc4",
     "roughness": {
-     "rest": 3.21,
-     "head": 4.29,
-     "clothes": 5.55,
-     "border": 3.87
+     "rest": 3.33,
+     "head": 4.33,
+     "clothes": 5.99,
+     "border": 3.27
     },
     "seen": {
-     "shards or noise in the rest": false,
-     "head and clothes flat": false
-    }
-   }
-  },
-  "sofa/1.0-seed1": {
-   "base": {
-    "sha256": "826ef18c6822dd929d9f70dc04fa3b76187f7801fe69ab8197b23b42d35da25a",
-    "roughness": {
-     "rest": 5.29,
-     "sofa": 5.29,
-     "border": 3.34
-    }
-   },
-   "change": {
-    "sha256": "826ef18c6822dd929d9f70dc04fa3b76187f7801fe69ab8197b23b42d35da25a",
-    "roughness": {
-     "rest": 5.29,
-     "sofa": 5.29,
-     "border": 3.34
-    }
-   }
-  },
-  "sofa/1.0-seed2": {
-   "base": {
-    "sha256": "cb88d4e52b7c57be67d000194d04666a4c1931767b6e728009aa46d9721f963b",
-    "roughness": {
-     "rest": 5.46,
-     "sofa": 5.26,
-     "border": 3.42
-    }
-   },
-   "change": {
-    "sha256": "cb88d4e52b7c57be67d000194d04666a4c1931767b6e728009aa46d9721f963b",
-    "roughness": {
-     "rest": 5.46,
-     "sofa": 5.26,
-     "border": 3.42
-    }
-   }
-  },
-  "sofa/1.0-seed3": {
-   "base": {
-    "sha256": "f0cd8d171c92093673bdf38d6a74242f0af4beca6076807b22bd5bbe8a42ba07",
-    "roughness": {
-     "rest": 5.41,
-     "sofa": 5.33,
-     "border": 3.55
-    }
-   },
-   "change": {
-    "sha256": "f0cd8d171c92093673bdf38d6a74242f0af4beca6076807b22bd5bbe8a42ba07",
-    "roughness": {
-     "rest": 5.41,
-     "sofa": 5.33,
-     "border": 3.55
+     "shards in the rest": false
     }
    }
   },
@@ -856,14 +331,14 @@
     }
    },
    "change": {
-    "sha256": "eb3cdf3b14a3277f69f6760855954f79a83948c5e079bd3907a001db790fad0e",
+    "sha256": "599773aff8c5164ce90815b2a6a35a1b8c06a67999ae392a6b9f3da947ad9811",
     "roughness": {
-     "rest": 5.37,
-     "sofa": 6.01,
-     "border": 2.85
+     "rest": 5.38,
+     "sofa": 5.96,
+     "border": 2.64
     },
     "seen": {
-     "marks in the band": false
+     "marks in the band": true
     }
    }
   },
@@ -880,11 +355,11 @@
     }
    },
    "change": {
-    "sha256": "644fb168de4d53ea9583455bcaf263a1bcd171de10cf2a760da98e41ed041266",
+    "sha256": "e1df44f2c9e66aebcf2b5acabb0d8688e691914c17c0b7c37c31ef11c5abefaa",
     "roughness": {
-     "rest": 5.53,
-     "sofa": 6.23,
-     "border": 2.88
+     "rest": 5.54,
+     "sofa": 6.18,
+     "border": 2.86
     },
     "seen": {
      "marks in the band": false
@@ -904,622 +379,40 @@
     }
    },
    "change": {
-    "sha256": "eedbc6dce516062bdc35d0be64b707f4815554109df946858f0e90330ff9d7cd",
+    "sha256": "f28ae06a0e68b724de544f1b6b4afdade5263c2415af6d3ebd140bb5816aeb79",
     "roughness": {
-     "rest": 5.52,
-     "sofa": 6.4,
-     "border": 3.31
+     "rest": 5.49,
+     "sofa": 6.39,
+     "border": 3.36
     },
     "seen": {
      "marks in the band": false
-    }
-   }
-  },
-  "car/1.0-2.0-seed1": {
-   "base": {
-    "sha256": "bb56cbd7437f1a3de15f0e0f10e9a02493dfa78ff9a2d92d555cadc59c6c8394",
-    "roughness": {
-     "rest": 1.25,
-     "car": 0.97,
-     "horse": 3.98,
-     "border": 1.14
-    },
-    "seen": {
-     "car": false
-    }
-   },
-   "change": {
-    "sha256": "a233780408ca79216fe450dd55e87af9e21aa0556bd94d721134a5f62d930bd4",
-    "roughness": {
-     "rest": 3.27,
-     "car": 4.21,
-     "horse": 3.86,
-     "border": 2.22
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "car/1.0-2.0-seed2": {
-   "base": {
-    "sha256": "bdb7f58a995d665664f71b87dc7fccaf26306e59d2825fa7d36904e1be13047b",
-    "roughness": {
-     "rest": 1.05,
-     "car": 1.04,
-     "horse": 1.87,
-     "border": 1.15
-    },
-    "seen": {
-     "car": true
-    }
-   },
-   "change": {
-    "sha256": "7fb15793178164e1f938ad4b0131b946b6938e9e770eaf94ae7af25726d81a85",
-    "roughness": {
-     "rest": 0.67,
-     "car": 2.78,
-     "horse": 1.3,
-     "border": 1.16
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "car/1.0-2.0-seed3": {
-   "base": {
-    "sha256": "d10cd93be6e6285fedf91c54720389e387e16d6776d1047febe0278fca375565",
-    "roughness": {
-     "rest": 2.7,
-     "car": 1.33,
-     "horse": 1.41,
-     "border": 1.23
-    },
-    "seen": {
-     "car": false
-    }
-   },
-   "change": {
-    "sha256": "2d2b6fcce1071327f4cda7bd24f944dd9017a8242f6dd51321ee59910c3ffbc0",
-    "roughness": {
-     "rest": 1.52,
-     "car": 2.79,
-     "horse": 1.28,
-     "border": 1.75
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "car/1.0-2.0-seed4": {
-   "base": {
-    "sha256": "dca775405cfc1417ea134c0aecb01bb267585a20052230117d715fb6dff52341",
-    "roughness": {
-     "rest": 3.34,
-     "car": 2.17,
-     "horse": 1.8,
-     "border": 1.55
-    },
-    "seen": {
-     "car": false
-    }
-   },
-   "change": {
-    "sha256": "2cbfa7d74792e7a22791df5f4b297680080e54cde5d47d4afd30b2910f0dc8aa",
-    "roughness": {
-     "rest": 2.83,
-     "car": 2.33,
-     "horse": 1.41,
-     "border": 1.52
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "car/1.0-2.0-seed5": {
-   "base": {
-    "sha256": "95d6a0715e5ee7994f5da6ac7660b56b66a9717e35c29f05d05c18b9985680ee",
-    "roughness": {
-     "rest": 2.68,
-     "car": 1.58,
-     "horse": 5.33,
-     "border": 2.06
-    },
-    "seen": {
-     "car": false
-    }
-   },
-   "change": {
-    "sha256": "f05eb8858c7ca61f98d57f169666a38e9e06b4e2c7ed05d519c56cde63c02bf0",
-    "roughness": {
-     "rest": 4.05,
-     "car": 1.64,
-     "horse": 2.93,
-     "border": 2.11
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "car/1.0-2.0-seed6": {
-   "base": {
-    "sha256": "9b0b177d64646311c38ec41f6e7fb436f5ef22497b0618f165a85205e5703ceb",
-    "roughness": {
-     "rest": 1.67,
-     "car": 1.09,
-     "horse": 3.07,
-     "border": 1.51
-    },
-    "seen": {
-     "car": false
-    }
-   },
-   "change": {
-    "sha256": "cd1076d2a6207f2ed1c04cbf39446c7653ffa822930d6aada9797121221d680a",
-    "roughness": {
-     "rest": 2.09,
-     "car": 2.73,
-     "horse": 3.59,
-     "border": 1.65
-    },
-    "seen": {
-     "car": true
-    }
-   }
-  },
-  "below/1.0-1.0-seed1": {
-   "base": {
-    "sha256": "f916c22749999eaf0631ecd4f8e5965e9bf41e1fc89c06b7994aeb630311b55d",
-    "roughness": {
-     "rest": 2.7,
-     "car": 4.97,
-     "horse": 6.83,
-     "border": 2.21
-    }
-   },
-   "change": {
-    "sha256": "f916c22749999eaf0631ecd4f8e5965e9bf41e1fc89c06b7994aeb630311b55d",
-    "roughness": {
-     "rest": 2.7,
-     "car": 4.97,
-     "horse": 6.83,
-     "border": 2.21
-    }
-   }
-  },
-  "below/1.0-1.0-seed2": {
-   "base": {
-    "sha256": "30d1f1b0f16e021006b417766d89f4fb894427f29acab19885251112e0072b04",
-    "roughness": {
-     "rest": 6.87,
-     "car": 4.09,
-     "horse": 4.93,
-     "border": 4.47
-    }
-   },
-   "change": {
-    "sha256": "30d1f1b0f16e021006b417766d89f4fb894427f29acab19885251112e0072b04",
-    "roughness": {
-     "rest": 6.87,
-     "car": 4.09,
-     "horse": 4.93,
-     "border": 4.47
-    }
-   }
-  },
-  "below/1.0-1.0-seed3": {
-   "base": {
-    "sha256": "7e57e89b99f8871cac11153c0f5dd130087c42e79d92235c3d4c718ea78866c7",
-    "roughness": {
-     "rest": 8.1,
-     "car": 9.15,
-     "horse": 10.05,
-     "border": 8.16
-    }
-   },
-   "change": {
-    "sha256": "7e57e89b99f8871cac11153c0f5dd130087c42e79d92235c3d4c718ea78866c7",
-    "roughness": {
-     "rest": 8.1,
-     "car": 9.15,
-     "horse": 10.05,
-     "border": 8.16
-    }
-   }
-  },
-  "below/1.0-1.0-seed6": {
-   "base": {
-    "sha256": "5f2d40714d048cc3ed461d37516da22d53c0c1761fd5cc376a441da175c04610",
-    "roughness": {
-     "rest": 5.37,
-     "car": 5.43,
-     "horse": 2.36,
-     "border": 3.48
-    }
-   },
-   "change": {
-    "sha256": "5f2d40714d048cc3ed461d37516da22d53c0c1761fd5cc376a441da175c04610",
-    "roughness": {
-     "rest": 5.37,
-     "car": 5.43,
-     "horse": 2.36,
-     "border": 3.48
-    }
-   }
-  },
-  "below/0.7-1.0-seed1": {
-   "base": {
-    "sha256": "38e3eae634df46c6c5beb0b597d4d10522e7dcdae3330f2b4edd92530d8345a8",
-    "roughness": {
-     "rest": 1.27,
-     "car": 7.26,
-     "horse": 6.28,
-     "border": 2.88
-    },
-    "seen": {
-     "pattern": true
-    }
-   },
-   "change": {
-    "sha256": "c1497318ebc403b0bf297dfe2949064ecbdd17ccfab71eda8862000ddc3b850c",
-    "roughness": {
-     "rest": 1.51,
-     "car": 4.36,
-     "horse": 6.37,
-     "border": 1.67
-    },
-    "seen": {
-     "pattern": false
-    }
-   }
-  },
-  "below/0.7-1.0-seed2": {
-   "base": {
-    "sha256": "0bfc80993cfae6a635c53726fabf295fb778921778091938f6752af1e35a760d",
-    "roughness": {
-     "rest": 2.06,
-     "car": 2.28,
-     "horse": 2.34,
-     "border": 2.58
-    },
-    "seen": {
-     "pattern": false
-    }
-   },
-   "change": {
-    "sha256": "a8f780ecab4aae53152074ac04c416bb346d62cc287434ba32543ecd4340b8b8",
-    "roughness": {
-     "rest": 3.06,
-     "car": 2.76,
-     "horse": 3.23,
-     "border": 2.7
-    },
-    "seen": {
-     "pattern": false
-    }
-   }
-  },
-  "below/0.7-1.0-seed3": {
-   "base": {
-    "sha256": "8bb02edfae0ff1d3aa68054e8000cc4402b0a3b2cca67d7d967bab4eee167666",
-    "roughness": {
-     "rest": 2.3,
-     "car": 7.1,
-     "horse": 2.39,
-     "border": 2.81
-    },
-    "seen": {
-     "pattern": true
-    }
-   },
-   "change": {
-    "sha256": "edf8605efadd78122fcbc4776132974b3ab299578f625580940d1e8fdb5c4fbc",
-    "roughness": {
-     "rest": 3.14,
-     "car": 3.54,
-     "horse": 3.2,
-     "border": 2.68
-    },
-    "seen": {
-     "pattern": false
-    }
-   }
-  },
-  "below/0.7-1.0-seed6": {
-   "base": {
-    "sha256": "97eef192db3eb8e095c61ea1ba21d1a3f4c239d4dac3fe3011db585d4cc5672e",
-    "roughness": {
-     "rest": 2.23,
-     "car": 6.46,
-     "horse": 0.95,
-     "border": 1.81
-    },
-    "seen": {
-     "pattern": true
-    }
-   },
-   "change": {
-    "sha256": "cc8c203bd0aba568ae8ca5508577b1b035a47870e18e526a4ed6dc712ce53bdf",
-    "roughness": {
-     "rest": 2.26,
-     "car": 2.1,
-     "horse": 1.03,
-     "border": 1.57
-    },
-    "seen": {
-     "pattern": false
     }
    }
   }
  },
  "levels": {
   "base": {
-   "one region at 2.0: what the model of the base sampler is given in the region": {
+   "in a region at 2.0 (the last row: at 1.0 with another scheduler)": {
     "RegionalSampler, as it comes": 2.01,
     "RegionalSamplerAdvanced, add_noise": 2.0,
     "RegionalSampler, base_only_steps 0": 2.0,
     "RegionalSampler, seed_2nd_mode fixed": 1.98,
-    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.28,
-    "RegionalSampler, both at 1.0, the region with the scheduler normal": 1.43
-   },
-   "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {
-    "RegionalSampler, 1.0 beside 2.0": 2.0,
-    "RegionalSampler, 1.5 beside 2.0": 1.34,
-    "RegionalSampler, 0.7 beside 1.0": 1.43,
-    "RegionalSamplerAdvanced, 1.0 beside 2.0": 2.02,
-    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.35,
-    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.44
-   },
-   "the same at its first step, when the higher one has not sampled yet": {
-    "RegionalSampler, 1.0 beside 2.0": 1.01,
-    "RegionalSampler, 1.5 beside 2.0": 0.68,
-    "RegionalSampler, 0.7 beside 1.0": 1.43,
-    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
-   },
-   "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {
-    "one node": 1.44,
-    "two nodes, cut at step 5": 1.44,
-    "a node for each step": 1.44
-   },
-   "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {
-    "overlap_factor 0, columns 28 to 31 (the region ends at 31)": 1.38,
-    "overlap_factor 0, columns 32 to 32 (the region ends at 31)": 1.01,
-    "overlap_factor 0, columns 33 to 33 (the region ends at 31)": 0.97,
-    "overlap_factor 0, columns 34 to 39 (the region ends at 31)": 0.95,
-    "overlap_factor 10, columns 28 to 31 (the region ends at 31)": 1.38,
-    "overlap_factor 10, columns 32 to 32 (the region ends at 31)": 0.54,
-    "overlap_factor 10, columns 33 to 33 (the region ends at 31)": 0.97,
-    "overlap_factor 10, columns 34 to 39 (the region ends at 31)": 0.95,
-    "overlap_factor 32, columns 28 to 31 (the region ends at 31)": 1.38,
-    "overlap_factor 32, columns 32 to 32 (the region ends at 31)": 0.54,
-    "overlap_factor 32, columns 33 to 33 (the region ends at 31)": 0.62,
-    "overlap_factor 32, columns 34 to 39 (the region ends at 31)": 0.95
-   },
-   "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {
-    "in the region": 1.32,
-    "in the rest": 0.93
+    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.28
    }
   },
   "change": {
-   "one region at 2.0: what the model of the base sampler is given in the region": {
+   "in a region at 2.0 (the last row: at 1.0 with another scheduler)": {
     "RegionalSampler, as it comes": 1.01,
     "RegionalSamplerAdvanced, add_noise": 1.0,
     "RegionalSampler, base_only_steps 0": 1.0,
     "RegionalSampler, seed_2nd_mode fixed": 1.0,
-    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.01,
-    "RegionalSampler, both at 1.0, the region with the scheduler normal": 1.14
-   },
-   "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {
-    "RegionalSampler, 1.0 beside 2.0": 1.0,
-    "RegionalSampler, 1.5 beside 2.0": 1.01,
-    "RegionalSampler, 0.7 beside 1.0": 1.01,
-    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
-   },
-   "the same at its first step, when the higher one has not sampled yet": {
-    "RegionalSampler, 1.0 beside 2.0": 1.01,
-    "RegionalSampler, 1.5 beside 2.0": 0.68,
-    "RegionalSampler, 0.7 beside 1.0": 1.43,
-    "RegionalSamplerAdvanced, 1.0 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 1.5 beside 2.0": 1.01,
-    "RegionalSamplerAdvanced, 0.7 beside 1.0": 1.01
-   },
-   "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {
-    "one node": 1.01,
-    "two nodes, cut at step 5": 1.41,
-    "a node for each step": 1.44
-   },
-   "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {
-    "overlap_factor 0, columns 28 to 31 (the region ends at 31)": 0.94,
-    "overlap_factor 0, columns 32 to 32 (the region ends at 31)": 1.01,
-    "overlap_factor 0, columns 33 to 33 (the region ends at 31)": 0.97,
-    "overlap_factor 0, columns 34 to 39 (the region ends at 31)": 0.95,
-    "overlap_factor 10, columns 28 to 31 (the region ends at 31)": 0.94,
-    "overlap_factor 10, columns 32 to 32 (the region ends at 31)": 0.51,
-    "overlap_factor 10, columns 33 to 33 (the region ends at 31)": 0.97,
-    "overlap_factor 10, columns 34 to 39 (the region ends at 31)": 0.95,
-    "overlap_factor 32, columns 28 to 31 (the region ends at 31)": 0.94,
-    "overlap_factor 32, columns 32 to 32 (the region ends at 31)": 0.51,
-    "overlap_factor 32, columns 33 to 33 (the region ends at 31)": 0.58,
-    "overlap_factor 32, columns 34 to 39 (the region ends at 31)": 0.95
-   },
-   "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {
-    "in the region": 1.32,
-    "in the rest": 0.93
+    "RegionalSampler, both at 1.0, the region with the scheduler beta": 1.01
    }
   }
  },
- "band": {
-  "base": {
-   "one node, RegionalSampler, region 2.0, overlap_factor 10": [
-    1.07,
-    1.07,
-    1.07,
-    1.85,
-    1.45,
-    1.13,
-    0.87,
-    0.67
-   ],
-   "one node, RegionalSampler, region 2.0, overlap_factor 32": [
-    1.04,
-    1.04,
-    1.04,
-    1.95,
-    1.53,
-    1.19,
-    0.92,
-    0.7
-   ],
-   "one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 10": [
-    1.07,
-    2.13,
-    1.7,
-    1.34,
-    1.05,
-    0.82,
-    0.63,
-    0.48
-   ],
-   "one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 32": [
-    1.04,
-    2.08,
-    1.66,
-    1.31,
-    1.03,
-    0.8,
-    0.62,
-    0.47
-   ],
-   "one node, RegionalSampler, region 4.5, overlap_factor 10": [
-    1.07,
-    1.07,
-    1.07,
-    4.32,
-    3.38,
-    2.63,
-    2.02,
-    1.54
-   ],
-   "one node, RegionalSampler, region 4.5, overlap_factor 32": [
-    1.04,
-    1.04,
-    1.04,
-    4.5,
-    3.53,
-    2.74,
-    2.11,
-    1.6
-   ],
-   "one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 10": [
-    1.07,
-    4.79,
-    3.82,
-    3.02,
-    2.37,
-    1.84,
-    1.42,
-    1.08
-   ],
-   "one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 32": [
-    1.04,
-    4.68,
-    3.73,
-    2.95,
-    2.31,
-    1.8,
-    1.38,
-    1.05
-   ]
-  },
-  "change": {
-   "one node, RegionalSampler, region 2.0, overlap_factor 10": [
-    1.07,
-    1.07,
-    1.07,
-    0.93,
-    0.83,
-    0.74,
-    0.65,
-    0.57
-   ],
-   "one node, RegionalSampler, region 2.0, overlap_factor 32": [
-    1.04,
-    1.04,
-    1.04,
-    0.98,
-    0.87,
-    0.78,
-    0.69,
-    0.6
-   ],
-   "one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 10": [
-    1.07,
-    1.07,
-    0.96,
-    0.86,
-    0.76,
-    0.68,
-    0.6,
-    0.53
-   ],
-   "one node, RegionalSamplerAdvanced, region 2.0, overlap_factor 32": [
-    1.04,
-    1.04,
-    0.94,
-    0.84,
-    0.75,
-    0.66,
-    0.59,
-    0.52
-   ],
-   "one node, RegionalSampler, region 4.5, overlap_factor 10": [
-    1.07,
-    1.07,
-    1.07,
-    0.97,
-    0.92,
-    0.87,
-    0.82,
-    0.76
-   ],
-   "one node, RegionalSampler, region 4.5, overlap_factor 32": [
-    1.04,
-    1.04,
-    1.04,
-    1.01,
-    0.96,
-    0.91,
-    0.85,
-    0.79
-   ],
-   "one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 10": [
-    1.07,
-    1.08,
-    1.03,
-    0.98,
-    0.93,
-    0.87,
-    0.82,
-    0.76
-   ],
-   "one node, RegionalSamplerAdvanced, region 4.5, overlap_factor 32": [
-    1.04,
-    1.05,
-    1.0,
-    0.95,
-    0.91,
-    0.85,
-    0.8,
-    0.75
-   ]
-  }
+ "edge of a region at 4.5": {
+  "base": 4.32,
+  "change": 1.07
  }
 }

@@ -28,7 +28,7 @@ from comfy_extras.nodes_mask import LatentCompositeMasked
 
 core.update_node_status = lambda *a: None
 core.nodes.NODE_CLASS_MAPPINGS["LatentCompositeMasked"] = LatentCompositeMasked
-SIZE, STEPS, SCALE = 64, 20, 0.18215
+SIZE, STEPS = 64, 20
 
 
 class ExactDenoiser(torch.nn.Module):
@@ -73,54 +73,24 @@ def region(columns, sampler):
     return core.REGIONAL_PROMPT(mask, sampler.node)
 
 
-def regional(base, regions, base_only_steps=2, seed_2nd_mode="ignore", overlap=0):
-    return special_samplers.RegionalSampler.doit(1, 5, seed_2nd_mode, STEPS, base_only_steps, 1.0, {"samples": torch.zeros(1, 4, SIZE, SIZE)}, base.node, regions, overlap, True, "ratio between", "AUTO", 0.3)[0]
+def regional(base, regions, base_only_steps=2, seed_2nd_mode="ignore"):
+    return special_samplers.RegionalSampler.doit(1, 5, seed_2nd_mode, STEPS, base_only_steps, 1.0, {"samples": torch.zeros(1, 4, SIZE, SIZE)}, base.node, regions, 0, True, "ratio between", "AUTO", 0.3)[0]
 
 
-def advanced(base, regions, start=0, end=STEPS, latent=None):
-    return special_samplers.RegionalSamplerAdvanced.doit(latent is None, 1, STEPS, start, end, 0, True, end < STEPS, latent or {"samples": torch.zeros(1, 4, SIZE, SIZE)}, base.node, regions, "ratio between", "AUTO", 0.3, unique_id=None)[0]
+def advanced(base, regions):
+    return special_samplers.RegionalSamplerAdvanced.doit(True, 1, STEPS, 0, STEPS, 0, True, False, {"samples": torch.zeros(1, 4, SIZE, SIZE)}, base.node, regions, "ratio between", "AUTO", 0.3, unique_id=None)[0]
 
 
-def spread(latent, columns):
-    return latent["samples"][..., slice(*columns)].std().item() * SCALE
-
-
-HALF, FIRST, SECOND = (0, 32), (0, 16), (16, 32)
+HALF = (0, 32)  # the region
 WAYS = {"RegionalSampler, as it comes": lambda b, r: regional(b, r), "RegionalSamplerAdvanced, add_noise": lambda b, r: advanced(b, r),
         "RegionalSampler, base_only_steps 0": lambda b, r: regional(b, r, base_only_steps=0), "RegionalSampler, seed_2nd_mode fixed": lambda b, r: regional(b, r, seed_2nd_mode="fixed")}
-table = {"one region at 2.0: what the model of the base sampler is given in the region": {}, "two regions side by side: what the model of the lower one is given in the higher one, after its first step": {},
-         "the same at its first step, when the higher one has not sampled yet": {},
-         "a region at 0.7 beside one at 1.0 in a chain of RegionalSamplerAdvanced: what the model of the 0.7 is given in the 1.0, without the first step of the first node": {},
-         "the band of overlap_factor beside a region at 2.0: what the model of the base sampler is given there, the mean over the steps": {},
-         "one region at 0.7 in RegionalSampler, text to image: the spread of the result, 0.93 is a picture": {}}
-one, two, first, chain, band, low = table.values()
+inside = {}
 for name, way in WAYS.items():
     base = Sampler()
     way(base, [region(HALF, Sampler(2.0))])
-    one[name] = max(base.levels(HALF))
-for scheduler in ("beta", "normal"):  # normal starts below the noise that the base sampler hands to the region: like a region at 0.7, it does not take all of it out, on every code
-    base = Sampler()
-    regional(base, [region(HALF, Sampler(1.0, scheduler))])
-    one[f"RegionalSampler, both at 1.0, the region with the scheduler {scheduler}"] = max(base.levels(HALF))
-for node, way in (("RegionalSampler", regional), ("RegionalSamplerAdvanced", advanced)):
-    for lower, higher in ((1.0, 2.0), (1.5, 2.0), (0.7, 1.0)):
-        sampler = Sampler(lower)
-        way(Sampler(), [region(FIRST, sampler), region(SECOND, Sampler(higher))])
-        levels = sampler.levels(SECOND)
-        first[f"{node}, {lower} beside {higher}"], two[f"{node}, {lower} beside {higher}"] = levels[0], max(levels[1:])
-for name, cuts in (("one node", (0, 20)), ("two nodes, cut at step 5", (0, 5, 20)), ("a node for each step", tuple(range(21)))):
-    latent, highest = None, []
-    for start, end in zip(cuts, cuts[1:]):
-        sampler = Sampler(0.7)
-        latent = advanced(Sampler(), [region(FIRST, sampler), region(SECOND, Sampler(1.0))], start, end, latent)
-        highest += sampler.levels(SECOND)[1 if start == 0 else 0:]
-    chain[name] = max(highest, default=None)  # None: 9.6.1 samples no region in a node of one step
-for overlap in (0, 10, 32):
-    base = Sampler()
-    regional(base, [region(HALF, Sampler(2.0))], overlap=overlap)
-    for columns in ((28, 32), (32, 33), (33, 34), (34, 40)):
-        levels = base.levels(columns)
-        band[f"overlap_factor {overlap}, columns {columns[0]} to {columns[1] - 1} (the region ends at 31)"] = sum(levels) / len(levels)
-latent = regional(Sampler(), [region(HALF, Sampler(0.7))])
-low["in the region"], low["in the rest"] = spread(latent, HALF), spread(latent, (32, 64))
-Path(OUT).write_text(json.dumps({title: {k: None if v is None else round(v, 2) for k, v in rows.items()} for title, rows in table.items()}, indent=1) + "\n")
+    inside[name] = max(base.levels(HALF))
+base = Sampler()
+regional(base, [region(HALF, Sampler(1.0, "beta"))])
+inside["RegionalSampler, both at 1.0, the region with the scheduler beta"] = max(base.levels(HALF))
+table = {"in a region at 2.0 (the last row: at 1.0 with another scheduler)": inside}
+Path(OUT).write_text(json.dumps({title: {k: round(v, 2) for k, v in rows.items()} for title, rows in table.items()}, indent=1) + "\n")

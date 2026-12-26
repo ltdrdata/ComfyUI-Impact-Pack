@@ -1,11 +1,4 @@
 {
- "before": {
-  "commit": "483697e04e8656925994c08257c0d5cbe4fd59cf",
-  "files": {
-   "modules/impact/impact_sampling.py": "5a53fcbe9fd3729f4ad82055fd7d4b536fa0d21b",
-   "modules/impact/special_samplers.py": "3ad6e0c01ae736cd4506a9e3f5abab887b6cd474"
-  }
- },
  "base": {
   "commit": "05383c9237dc675b6754277928ff5716ae6fb4c5",
   "files": {
@@ -14,12 +7,12 @@
   }
  },
  "change": {
-  "commit": "ad692c8e3aa9073520e80fefb962379b89b744f5",
+  "commit": "5b97875b6d6d35dbcfd6696c8f28d5a0f840c56e",
   "files": {
    "modules/impact/impact_sampling.py": "a29c7ae9d22bb79974072b39865a375d0ec265ae",
-   "modules/impact/special_samplers.py": "952eb3cc2995cbad6b9ebc075150a3ac42406f02"
+   "modules/impact/special_samplers.py": "0fac881ad85302d34c9f096d170b9f5a483cd353"
   }
  },
  "files": "the files of modules/impact that differ between the base and the change, with their git blobs",
- "pictures": "The pictures of 9.7 were taken on its commit, and so were the three of 9.6.1. The pictures of this PR were taken on its code before one line that only acts when a RegionalSamplerAdvanced goes on from another node; no scene here does. One picture of every scene was taken again at the commit: 8 of 8 are the same file. The tables of the exact denoiser and the tests ran at the commit."
+ "pictures": "The pictures of 9.7, and those of the street on this PR, were taken on the commit of their column. The other pictures of this PR were taken on an earlier state of it, before the last change to the seed of the added noise: one picture of each of these scenes, seed 1, taken again on the commit is the same file."
 }
