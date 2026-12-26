@@ -1,5 +1,5 @@
 9.7 = commit 05383c92 (Main). this PR = commit ad692c8e. 9.6.1 = commit 483697e0, in the scene with one person alone.
-The pictures of 9.7 were taken on its commit, and so were the three of 9.6.1. The pictures of this PR were taken on its code before one line that only acts when a RegionalSamplerAdvanced goes on from another node; no scene here does. One picture of every scene was taken again at the commit: 11 of 11 are the same file. The tables of the exact denoiser and the tests ran at the commit.
+The pictures of 9.7 were taken on its commit, and so were the three of 9.6.1. The pictures of this PR were taken on its code before one line that only acts when a RegionalSamplerAdvanced goes on from another node; no scene here does. One picture of every scene was taken again at the commit: 8 of 8 are the same file. The tables of the exact denoiser and the tests ran at the commit.
 9.6.1: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
 9.7: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
 this PR: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeForce RTX 4080
@@ -8,9 +8,6 @@ this PR: ComfyUI 0.49.0, Python 3.12.3, PyTorch 2.10.0+cu128, cuda:0 NVIDIA GeFo
 The mean absolute difference between a picture and its blur (gaussian, 2 px), 0 to 255, the mean over the seeds. Noise raises it and a blur lowers it, but so does the content: read it beside the row with every factor at 1.0.
 rest: the area of the base sampler. border: 16 px on both sides of the edges of the regions. The others are 48 px away from an edge.
                                                     area     9.7  this PR    this PR / 9.7, mean (lowest, highest)
-cabin/0.7, 3 seeds                                  rest    1.88     1.88                          the same pixels
-                                                   cabin   48.91    48.91                          the same pixels
-                                                  border   24.41    24.41                          the same pixels
 cabin/1.0, 3 seeds                                  rest    2.29     2.29                          the same pixels
                                                    cabin    6.49     6.49                          the same pixels
                                                   border    3.89     3.89                          the same pixels
@@ -23,16 +20,6 @@ ways/advanced-2.0, 3 seeds                          rest   12.81     2.24       
 ways/base-only-0-2.0, 3 seeds                       rest   12.82     2.24                     0.17 (0.14, 0.19)
                                                    cabin    6.33     7.16                     1.13 (0.99, 1.22)
                                                   border   11.13     5.30                     0.49 (0.31, 0.63)
-issue77/8-6-8, 3 seeds                              rest   16.22     2.96                     0.18 (0.18, 0.19)
-                                                  robots   11.33    10.01                     0.88 (0.88, 0.89)
-                                                   truck   10.25    10.44                     1.07 (0.92, 1.32)
-                                                   plane    0.43     0.37                     1.19 (0.75, 2.00)
-                                                  border   10.27     4.91                     0.48 (0.43, 0.51)
-issue77/1-1-1-karras, 3 seeds                       rest    3.27     3.27                          the same pixels
-                                                  robots    9.21     9.21                          the same pixels
-                                                   truck    8.01     8.01                          the same pixels
-                                                   plane    1.06     1.06                          the same pixels
-                                                  border    3.77     3.77                          the same pixels
 street/1.0-1.0, 6 seeds                             rest   10.67    10.67                          the same pixels
                                                      box    9.41     9.41                          the same pixels
                                                     taxi    8.08     8.08                          the same pixels
@@ -67,44 +54,20 @@ below/0.7-1.0, 4 seeds                              rest    1.96     2.49       
                                                      car    5.78     3.19                     0.66 (0.33, 1.21)
                                                    horse    2.99     3.46                     1.20 (1.01, 1.38)
                                                   border    2.52     2.16                     0.86 (0.58, 1.05)
-example/1.0-1.0, 3 seeds                            rest    3.02     3.02                          the same pixels
-                                                    head    5.83     5.83                          the same pixels
-                                                   shirt    8.17     8.17                          the same pixels
-                                              lower body    5.10     5.10                          the same pixels
-                                                  border    4.79     4.79                          the same pixels
-example/4.5-6.5, 3 seeds                            rest    2.92     2.83                     0.97 (0.94, 1.01)
-                                                    head    5.77     5.15                     0.89 (0.80, 0.97)
-                                                   shirt    5.78     7.60                     1.33 (1.26, 1.42)
-                                              lower body    5.11     4.66                     0.92 (0.84, 1.04)
-                                                  border    4.06     4.07                     1.00 (0.96, 1.04)
-example/1.0-1.0-2m, 3 seeds                         rest    3.22     3.22                          the same pixels
-                                                    head    5.89     5.89                          the same pixels
-                                                   shirt    8.33     8.33                          the same pixels
-                                              lower body    5.25     5.25                          the same pixels
-                                                  border    4.89     4.89                          the same pixels
-example/4.5-6.5-2m, 3 seeds                         rest    3.19     3.01                     0.94 (0.94, 0.95)
-                                                    head    5.98     5.58                     0.94 (0.89, 1.01)
-                                                   shirt    6.73     7.66                     1.14 (1.14, 1.14)
-                                              lower body    5.09     4.87                     0.96 (0.93, 1.00)
-                                                  border    4.36     4.20                     0.96 (0.95, 0.99)
 
 2. The same pixels on both codes
-every sampler of the node names the same noise (every factor 1.0, one scheduler): 28 of 28 pictures
+every sampler of the node names the same noise (every factor 1.0, one scheduler): 19 of 19 pictures
 
 3. Counted by eye
 One reader looked at every picture and knew which code it came from. A count is filed under the hash of the pixels, so it holds for exactly the picture that was looked at.
 shards or noise in the rest: the area of the base sampler is a pattern of shards or noise. head and clothes flat: the two regions have no texture, as a poster has none. box, taxi: drawn as a clean picture.
 car: can be recognised as a car, also out of focus or in part. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus. pattern: a noise pattern in the region of the car.
-marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side. Of issue77 on this PR: a faint trace, one pale dot beside the robots in seed 3, without colour. On 9.7 all around these regions is noise, so it was not counted there.
-third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem. region-only: other prompts, made on this PR only.
+marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side.
 Not counted: in the person scene on this PR, seed 2, the hands at the pockets are drawn small and out of shape.
                                                                                 9.6.1     9.7  this PR
 cabin/2.0                                         shards or noise in the rest       -  3 of 3   0 of 3
 ways/advanced-2.0                                 shards or noise in the rest       -  3 of 3   0 of 3
 ways/base-only-0-2.0                              shards or noise in the rest       -  3 of 3   0 of 3
-issue77/8-6-8                                     shards or noise in the rest       -  3 of 3   0 of 3
-issue77/8-6-8                                     coloured shards in the band       -       -   0 of 3
-issue77/8-6-8                                               marks in the band       -       -   1 of 3
 street/1.0-1.0                                                            box       -  6 of 6   6 of 6
 street/1.0-1.0                                                           taxi       -  6 of 6   6 of 6
 street/1.0-2.0                                                            box       -  0 of 6   6 of 6
@@ -114,18 +77,6 @@ person/1.5-2.0                                          head and clothes flat  3
 sofa/4.5                                                    marks in the band       -  3 of 3   0 of 3
 car/1.0-2.0                                                               car       -  1 of 6   6 of 6
 below/0.7-1.0                                                         pattern       -  3 of 4   0 of 4
-example/4.5-6.5                                                     third arm       -  2 of 3   2 of 3
-example/4.5-6.5                                                       new bag       -  3 of 3   3 of 3
-example/4.5-6.5                                                  yellow skirt       -  3 of 3   3 of 3
-example/region-only-4.5-4.75                                        third arm       -       -   0 of 3
-example/region-only-4.5-4.75                                          new bag       -       -   0 of 3
-example/region-only-4.5-4.75                                     yellow skirt       -       -   2 of 3
-example/4.5-6.5-2m                                                  third arm       -  1 of 3   1 of 3
-example/4.5-6.5-2m                                                    new bag       -  3 of 3   3 of 3
-example/4.5-6.5-2m                                               yellow skirt       -  2 of 3   2 of 3
-example/region-only-4.5-4.75-2m                                     third arm       -       -   0 of 3
-example/region-only-4.5-4.75-2m                                       new bag       -       -   0 of 3
-example/region-only-4.5-4.75-2m                                  yellow skirt       -       -   0 of 3
 
 4. What a model is given, as a multiple of the noise that it is told (exact denoiser, CPU, levels.py; 1.00 is right; the highest value over the steps where nothing else is said)
                                                                                                                    9.7  this PR

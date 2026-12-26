@@ -20,11 +20,6 @@ PAIR = ("base", "change")
 LABEL = {"before": (f"RED   9.6.1   {CODE['before']['commit'][:8]}", RED), "base": (f"RED   9.7   {CODE['base']['commit'][:8]}", RED), "change": (f"GREEN   this PR   {CODE['change']['commit'][:8]}", GREEN)}
 
 
-def label(side, plain):
-    name, colour = LABEL[side]
-    return (name.replace("RED   ", "").replace("GREEN   ", ""), LIGHT) if plain else (name, colour)
-
-
 def lines_of(text, font, width):
     lines = [""]
     for word in text.split():
@@ -52,7 +47,7 @@ def opened(*picture):
 def outlined(picture, scale, name, boxes=()):
     scene, copy = SCENES[name], picture.resize((round(picture.width * scale), round(picture.height * scale)), Image.LANCZOS)
     draw = ImageDraw.Draw(copy)
-    for x, y, w, h in rectangles(scene, name).values():  # the corners alone, so that the border can be seen
+    for x, y, w, h in rectangles(scene).values():  # the corners alone, so that the border can be seen
         left, top, right, bottom = (min(max(round(v * scale), 2), limit - 3) for v, limit in ((x, copy.width), (y, copy.height), (x + w, copy.width), (y + h, copy.height)))
         arm = max(8, min(right - left, bottom - top) // 7)
         for cx, dx in ((left, 1), (right, -1)):
@@ -99,7 +94,7 @@ def one_seed(file, sheet):
     canvas, draw = start(sheet, (total, top + h + GAP + ch + 12 + notes * 24 + 10))
     for column, side in enumerate(PAIR):
         x0, picture = GAP + column * (w + GAP), opened(side, name, sheet["variant"], sheet["seed"])
-        text, colour = label(side, False)
+        text, colour = LABEL[side]
         draw.text((x0, top - 36), text, font=BOLD, fill=colour)
         colours = [GREEN if good else RED for good, _ in sheet["notes"][side]]
         canvas.paste(outlined(picture, w / size[0], name, [(i + 1, box, c) for i, (box, c) in enumerate(zip(boxes, colours))]), (x0, top))
@@ -122,17 +117,17 @@ def band(file, sheet):
     canvas, draw = start(sheet, (total, top + h + 58 + sum(high + 66 for high in highs)))
     for column, side in enumerate(PAIR):
         x0 = GAP + column * (w + GAP)
-        text, colour = label(side, False)
+        text, colour = LABEL[side]
         draw.text((x0, top - 36), f"{text}   seed {sheet['seed']}", font=BOLD, fill=colour)
         canvas.paste(outlined(opened(side, name, sheet["variant"], sheet["seed"]), w / size[0], name, [(i + 1, box, colour) for i, (seed, box, *_) in enumerate(sheet["places"]) if seed == sheet["seed"]]), (x0, top))
     y0 = top + h + 50
-    for i, (text, colour) in enumerate((label("base", False), label("change", False), (sheet["reference_words"], LIGHT))):
+    for i, (text, colour) in enumerate((LABEL["base"], LABEL["change"], (sheet["reference_words"], LIGHT))):
         draw.text((GAP + i * (cw + GAP), y0 - 34), text, font=BOLD, fill=colour)
     for number, ((seed, (x, y, a, b), what, base_note, change_note), high) in enumerate(zip(sheet["places"], highs), 1):
         for i, (side, variant, note, colour) in enumerate((("base", sheet["variant"], base_note, RED), ("change", sheet["variant"], change_note, GREEN), ("change", sheet["reference"], f"{number}  {what}, seed {seed}", MUTED))):
             x0 = GAP + i * (cw + GAP)
             canvas.paste(opened(side, name, variant, seed).crop((x, y, x + a, y + b)).resize((cw, high), Image.LANCZOS), (x0, y0))
-            for p, q, r, s in rectangles(SCENES[name], name).values():
+            for p, q, r, s in rectangles(SCENES[name]).values():
                 for line in {p, p + r}:
                     if x < line < x + a and q < y + b and y < q + s:
                         at = x0 + round((line - x) * cw / a)
@@ -150,12 +145,12 @@ def table(file, sheet):
     """A picture for each column (code and variant) and row (variant and seed), with what was counted by eye."""
     w, rows, columns = sheet["width"], sheet["rows"], sheet["columns"]
     heights = [round(SCENES[name]["size"][1] * w / SCENES[name]["size"][0]) for name, *_ in rows]
-    total, foot = len(columns) * (w + GAP) + GAP, 24 * sheet.get("note_lines", 1) + 16
+    total, foot = len(columns) * (w + GAP) + GAP, 40
     top = head(sheet, total, 66)
     canvas, draw = start(sheet, (total, top + sum(h + foot for h in heights)))
     for column, (side, variant, caption) in enumerate(columns):
         x0, y0, reference = GAP + column * (w + GAP), top, caption.startswith("reference")
-        text, colour = (sheet.get("reference_words", "both codes, the same pixels"), LIGHT) if reference else label(side, sheet.get("plain", False))
+        text, colour = (sheet.get("reference_words", "both codes, the same pixels"), LIGHT) if reference else LABEL[side]
         draw.text((x0, top - 62), text, font=BOLD, fill=colour)
         draw.text((x0, top - 34), caption, font=TEXT, fill=LIGHT)
         for (name, row_variant, seed), h in zip(rows, heights):

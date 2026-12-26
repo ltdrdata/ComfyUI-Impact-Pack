@@ -1,6 +1,5 @@
 """sheets.py: what each sheet of figure.py shows, and its words. ORIGINALS: the pictures that are published as saved."""
 REST = "White corners: the region. The rest is the area of the base sampler, sigma_factor 1.0."
-FIRST = 485099143372646
 
 
 def pair(variant, caption):
@@ -35,13 +34,6 @@ SHEETS = {
     "4-car-seeds": dict(title="SD 1.5: a car at 1.0 beside a horse at 2.0, six seeds", width=440, counted=("car",), wanted={"car": True},
         under="Look at the middle: is the car drawn? White corners: the car in the middle, the horse on the right. The rest is an apple on a table, by the base sampler. A red frame: no car can be recognised, by eye. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus.",
         columns=pair("1.0-2.0", "car 1.0, horse 2.0"), rows=[("car", None, s) for s in range(1, 7)]),
-    "5-issue77": dict(title="The graph of Inspire Pack issue 77: sigma_factor 8, 6 and 8, denoise 0.70", width=760, scene="issue77", variant="8-6-8", seed=1, reference="1-1-1-karras", reference_words="1, 1, 1, karras in every sampler",
-        under="Look at the sky and the road around the regions, and at the edges of the regions. The settings of the report with other prompts and another model. At 8, 6, 8 the regions stay half flat on both codes. The reference is the setting that was posted on the issue as its resolution. Gold ticks: the edge of a region.",
-        places=[(1, (360, 40, 340, 150), "around the upper region", "the rest is noise", "clean up to the edge; the region is flat, as on 9.7"),
-                (3, (560, 590, 170, 110), "left edge of the robots", "the rest is noise", "the road is a picture up to the edge")]),
-    "5-issue77-seeds": dict(title="The graph of issue 77: every seed", width=420, note_lines=1,
-        under="Look at the area around the regions. White corners: the regions. The reference is the setting that was posted on the issue as its resolution: 1, 1, 1 and karras in the base sampler too. At 8, 6, 8 the regions stay half flat on both codes. On this PR there are coloured shards at the edges in 0 of 3; seed 3 has a faint trace, one pale dot at the left edge of the robots.",
-        columns=[("change", "1-1-1-karras", "reference, 1, 1, 1, base karras"), *pair("8-6-8", "8, 6, 8, base normal as reported")], rows=[("issue77", None, s) for s in (1, 2, 3)]),
     "6-below": dict(title="RegionalSamplerAdvanced, SD 1.5: a car at 0.7 beside a horse at 1.0", width=400, counted=("pattern",), wanted={"pattern": False},
         under="Look at the region of the car, in the middle. A region that names less noise than its neighbour. White corners: the car, and the horse on the right. A red frame: a noise pattern in the region of the car, by eye.",
         columns=[("change", "1.0-1.0", "reference, both at 1.0"), *pair("0.7-1.0", "car 0.7, horse 1.0")], rows=[("below", None, s) for s in (1, 2, 3, 6)]),
@@ -53,13 +45,5 @@ SHEETS = {
     "7-sofa-seeds": dict(title="The sofa with sigma_factor 4.5, denoise 0.40: every seed", width=500, counted=("marks in the band",), wanted={"marks in the band": False},
         under="Look at the rug below the table and at the wall beside the sofa. White corners: the region. A red frame: marks in the band at the edge of the region, by eye. At 1.0 both codes make the same pixels.",
         columns=[("change", "1.0", "reference, 1.0"), *pair("4.5", "4.5")], rows=[("sofa", None, s) for s in (1, 2, 3)]),
-    "8-example": dict(title="The sigma_factor example of the tutorial, SD 1.5, image to image, denoise 0.40", plain=True, width=290, note_lines=3, counted=("third arm", "new bag", "yellow skirt"),
-        under="Look at the arms and the bags: this PR does not take away what 9.7 draws there. Its picture, mask, prompts and samplers. White corners: head, shirt (1.0) and lower body. Both regions were asked for \"1girl, holding bag\" as well. The last column asks each only for what it shows: \"red hair\" and \"yellow pencil skirt, sitting, bare legs\".",
-        columns=[("change", "1.0-1.0", "reference, 1.0 and 1.0"), *pair("4.5-6.5", "head 4.5, lower body 6.5"), ("change", "region-only-4.5-4.75", "other prompts, 4.5 and 4.75")], rows=[("example", None, s) for s in (FIRST, 1, 2)]),
-    "8-example-2m": dict(title="The same example with dpmpp_2m in the place of its SDE samplers", plain=True, width=290, note_lines=3, counted=("third arm", "new bag", "yellow skirt"),
-        under="Look at the arms and the bags. White corners: head, shirt (1.0) and lower body.",
-        columns=[("change", "1.0-1.0-2m", "reference, 1.0 and 1.0"), *pair("4.5-6.5-2m", "head 4.5, lower body 6.5"), ("change", "region-only-4.5-4.75-2m", "other prompts, 4.5 and 4.75")], rows=[("example", None, s) for s in (FIRST, 1, 2)]),
-    "9-limit-0.7": dict(title="Not changed: RegionalSampler, a region at 0.7", plain=True, width=420, under="Look at the region: noise on both codes. Text to image. The base sampler hands the region more noise than 0.7 names, and nothing takes it out. The same pixels on both codes.",
-        columns=pair("0.7", "0.7"), rows=[("cabin", None, s) for s in (1, 2, 3)]),
 }
 ORIGINALS = ("cabin/2.0-seed1",)

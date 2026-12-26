@@ -6,7 +6,7 @@
 #   COMFY          a ComfyUI checkout                            PYTHON       the Python that runs it, with pytest, numpy and Pillow
 #   PORT           a free port on 127.0.0.1                      NEUTRAL      a folder to make, for the copies of the pack and the servers
 #   CHECKPOINTS    lines of <file name>=<file>, with the file names that graphs.py uses
-#   INSPIRE        the folder of ComfyUI-Inspire-Pack            GPU_LOCK     a file that is locked while a server runs
+#   GPU_LOCK       a file that is locked while a server runs
 #   BEFORE         a third folder of the pack: 9.6.1, for the scene with one person
 #   PRIVATE_WORDS  a regular expression that no published file may match
 # and may export READY (a command that succeeds when there is memory for a server) and PICTURES_NOTE (a sentence for code.json).

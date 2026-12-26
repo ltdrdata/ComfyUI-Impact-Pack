@@ -15,16 +15,9 @@ import graphs
 BORDER, EDGE, BAND = 48, 16, 16
 
 
-def rectangles(scene, name):
-    """The regions of a scene: name -> x, y, width, height. Those of the example are the coloured areas of its mask."""
-    if name != "example":
-        return {region: rect for region, rect, _ in scene["regions"]}
-    colours = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "input/colour-mask.png").convert("RGB")).astype(int)
-    found = {}
-    for region, colour in (("head", (0, 255, 0)), ("shirt", (255, 0, 0)), ("lower body", (0, 0, 255))):
-        ys, xs = np.nonzero((colours == colour).all(-1))
-        found[region] = (int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1))
-    return found
+def rectangles(scene):
+    """The regions of a scene: name -> x, y, width, height."""
+    return {region: rect for region, rect, _ in scene["regions"]}
 
 
 def off_the_edges(shape, rect, by):
@@ -34,11 +27,11 @@ def off_the_edges(shape, rect, by):
     return inside
 
 
-def areas(scene, name):
+def areas(scene):
     (w, h), masks = scene["size"], {}
     frame, rest, border = np.zeros((h, w), bool), np.ones((h, w), bool), np.zeros((h, w), bool)
     frame[EDGE:h - EDGE, EDGE:w - EDGE] = True
-    for region, (x, y, a, b) in rectangles(scene, name).items():
+    for region, (x, y, a, b) in rectangles(scene).items():
         rest[max(0, y - BORDER):y + b + BORDER, max(0, x - BORDER):x + a + BORDER] = False
         near = np.zeros((h, w), bool)
         near[max(0, y - BAND):y + b + BAND, max(0, x - BAND):x + a + BAND] = True
@@ -75,7 +68,7 @@ if __name__ == "__main__":
               "rest: the area of the base sampler. border: 16 px on both sides of the edges of the regions. The others are 48 px away from an edge.", f"{'':44} {'area':>11} {'9.7':>7} {'this PR':>8} {'this PR / 9.7, mean (lowest, highest)':>40}"]
     ones, counts = [], {}
     for name, scene in graphs.SCENES.items():
-        masks = areas(scene, name)
+        masks = areas(scene)
         for label, variant in scene["variants"].items():
             rows = [{side: measure(run / side / name / f"{label}-seed{seed}.png", masks) for side in variant["sides"]} for seed in scene["seeds"]]
             for seed, row in zip(scene["seeds"], rows):
@@ -85,8 +78,6 @@ if __name__ == "__main__":
                         for what, value in r["seen"].items():
                             counts.setdefault((f"{name}/{label}", what), {}).setdefault(side, []).append(value)
                 results[f"{name}/{label}-seed{seed}"] = row
-            if "base" not in rows[0]:
-                continue
             same = [row["base"]["sha256"] == row["change"]["sha256"] for row in rows]
             if set(variant["factors"]) == {1.0}:
                 ones += same

@@ -3,8 +3,7 @@
   "One reader looked at every picture and knew which code it came from. A count is filed under the hash of the pixels, so it holds for exactly the picture that was looked at.",
   "shards or noise in the rest: the area of the base sampler is a pattern of shards or noise. head and clothes flat: the two regions have no texture, as a poster has none. box, taxi: drawn as a clean picture.",
   "car: can be recognised as a car, also out of focus or in part. On this PR seed 3 is a car in its upper half only and seed 5 an outline out of focus. pattern: a noise pattern in the region of the car.",
-  "marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side. Of issue77 on this PR: a faint trace, one pale dot beside the robots in seed 3, without colour. On 9.7 all around these regions is noise, so it was not counted there.",
-  "third arm: two arms in the lap beside the one that holds the strap. new bag: one that the source picture does not have. yellow skirt: yellow or ochre from the waist to the hem. region-only: other prompts, made on this PR only.",
+  "marks in the band: smears, specks or a seam within 3 cells of the edge of the region that belong to neither side.",
   "Not counted: in the person scene on this PR, seed 2, the hands at the pockets are drawn small and out of shape."
  ],
  "pictures": {
@@ -107,15 +106,6 @@
   "80fd0ee2b11249a3": {
    "shards or noise in the rest": true
   },
-  "c3887e3022529643": {
-   "shards or noise in the rest": true
-  },
-  "6465072d51c6bf0e": {
-   "shards or noise in the rest": true
-  },
-  "ec5b36a327682251": {
-   "shards or noise in the rest": true
-  },
   "d8238e979e019e52": {
    "marks in the band": true
   },
@@ -154,36 +144,6 @@
   },
   "97eef192db3eb8e0": {
    "pattern": true
-  },
-  "3394fbbc835735d4": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "19c9611acbdf1c3c": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "bc488862258df4da": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "55da83187f4e62f9": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "706a210a91eaaf01": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "12e605852918ef68": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": false
   },
   "d1a4978e630bacd2": {
    "shards or noise in the rest": false
@@ -248,21 +208,6 @@
   "a2a3193c8d0bfd3a": {
    "shards or noise in the rest": false
   },
-  "3ee359ba4ca384ee": {
-   "shards or noise in the rest": false,
-   "coloured shards in the band": false,
-   "marks in the band": false
-  },
-  "3c88df4cc67d6480": {
-   "shards or noise in the rest": false,
-   "coloured shards in the band": false,
-   "marks in the band": false
-  },
-  "72745ea440054d58": {
-   "shards or noise in the rest": false,
-   "coloured shards in the band": false,
-   "marks in the band": true
-  },
   "eb3cdf3b14a3277f": {
    "marks in the band": false
   },
@@ -301,66 +246,6 @@
   },
   "cc8c203bd0aba568": {
    "pattern": false
-  },
-  "10a7fe0ee1cbb76c": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "c71cea306a68cdc7": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "cb91dd188fe83665": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "c1592bb00a5483e6": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
-  "39c5dbf46d6a1891": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": true
-  },
-  "bcbab16fd34cf8c1": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "c481c306c4a6c4e7": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "88451120eb6b963a": {
-   "third arm": true,
-   "new bag": true,
-   "yellow skirt": true
-  },
-  "d334511d4c003514": {
-   "third arm": false,
-   "new bag": true,
-   "yellow skirt": false
-  },
-  "e0526427ed2d6b3b": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "a3f734a7fdd19456": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
-  },
-  "773fc538aedf2503": {
-   "third arm": false,
-   "new bag": false,
-   "yellow skirt": false
   }
  }
 }
