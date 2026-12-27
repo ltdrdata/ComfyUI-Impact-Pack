@@ -347,6 +347,13 @@ def add_missing_noise(sampler, base_sampler, latent, mask, sampled_regions, step
     return dict(latent, samples=torch.where(covers_whole_cell(mask, samples) & (missing > 0), noised, samples))
 
 
+def start_from_noise_of_base(sampler, base_sampler, latent, mask, sampled_regions, steps, step, seed):
+    sigma, carried_sigma = sampler.sigma_at(steps, step), base_sampler.sigma_at(steps, step)
+    if 0 < sigma < carried_sigma:
+        return latent, carried_sigma
+    return add_missing_noise(sampler, base_sampler, latent, mask, sampled_regions, steps, step, seed), None
+
+
 def keep_picture(sampled_regions, region, sampler, mask, steps, step):
     def callback(_, x0, x, total_steps):
         model = sampler.params[0]
@@ -367,17 +374,24 @@ def were_sampled_with(sampled_regions, regional_prompts, region_masks, steps, st
     return True
 
 
-def show_regions_at_noise_of(sampler, latent, sampled_regions, steps, step):
+def show_regions_at_noise_of(sampler, latent, sampled_regions, steps, step, sigma_in_latent=None):
     if not sampled_regions:
         return latent
 
     # A model is given the whole latent and a single sigma. A region with more noise than that spoils what it predicts for the area of its own sampler.
-    told = leftover_noise_scale(sampler.params[0], sampler.sigma_at(steps, step))
+    told = leftover_noise_scale(sampler.params[0], sampler.sigma_at(steps, step) if sigma_in_latent is None else sigma_in_latent)
     noise, picture = noise_and_picture_of_cells(latent, sampled_regions)
     noisier = is_noisier(noise, told)
     if not noisier.any():
         return latent
     return dict(latent, samples=torch.where(noisier, torch.lerp(picture, latent['samples'], told / noise), latent['samples']))
+
+
+def put_regions_at_noise_of(sampler, mask_of_sampler, latent, sampled_regions, steps, step):
+    told = leftover_noise_scale(sampler.params[0], sampler.sigma_at(steps, step))
+    area_of_sampler = mask_of_sampler, latent['samples'], told
+    noise, picture = noise_and_picture_of_cells(latent, {**sampled_regions, 'sampler': area_of_sampler})
+    return dict(latent, samples=torch.where(is_noisier(noise, 0), torch.lerp(picture, latent['samples'], told / noise), latent['samples']))
 
 
 def lay_first_step_onto_mask(sampler, base_sampler, before, after, mask, sampled_regions, steps, step):
@@ -531,8 +545,9 @@ class RegionalSampler:
 
                 region_mask = regional_prompt.get_mask_erosion(overlap_factor).squeeze(0).squeeze(0)
 
+                sigma_in_latent = None
                 if leftover_noise and i == start_at_step + base_only_steps:
-                    new_latent_image = add_missing_noise(regional_prompt.sampler, base_sampler, new_latent_image, region_mask, sampled_regions, adv_steps, i, seed)
+                    new_latent_image, sigma_in_latent = start_from_noise_of_base(regional_prompt.sampler, base_sampler, new_latent_image, region_mask, sampled_regions, adv_steps, i, seed)
 
                 before_step = new_latent_image
                 new_latent_image['noise_mask'] = region_mask
@@ -543,10 +558,11 @@ class RegionalSampler:
                                                                                callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, adv_steps, i + 1))
                     new_latent_image = lay_first_step_onto_mask(regional_prompt.sampler, base_sampler, before_step, new_latent_image, region_mask, sampled_regions, adv_steps, i)
                 else:
-                    shown_latent = show_regions_at_noise_of(regional_prompt.sampler, new_latent_image, sampled_regions, adv_steps, i)
+                    shown_latent = show_regions_at_noise_of(regional_prompt.sampler, new_latent_image, sampled_regions, adv_steps, i, sigma_in_latent)
                     new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, seed, i), adv_steps, shown_latent, i, i + 1, True,
                                                                                recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio,
-                                                                               callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, adv_steps, i + 1))
+                                                                               callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, adv_steps, i + 1),
+                                                                               sigma_in_latent=sigma_in_latent)
                     new_latent_image = lay_step_onto_mask(regional_prompt.sampler, before_step, shown_latent, new_latent_image, region_mask)
 
                 if restore_latent:
@@ -671,8 +687,9 @@ class RegionalSamplerAdvanced:
 
                 region_mask = region_masks[j - 1]
 
+                sigma_in_latent = None
                 if i == start_at_step and not add_noise and not takes_noise_back:
-                    new_latent_image = add_missing_noise(regional_prompt.sampler, base_sampler, new_latent_image, region_mask, sampled_regions, steps, i, noise_seed)
+                    new_latent_image, sigma_in_latent = start_from_noise_of_base(regional_prompt.sampler, base_sampler, new_latent_image, region_mask, sampled_regions, steps, i, noise_seed)
 
                 before_step = new_latent_image
                 new_latent_image['noise_mask'] = region_mask
@@ -683,10 +700,11 @@ class RegionalSamplerAdvanced:
                                                                                callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, steps, i + 1))
                     new_latent_image = lay_first_step_onto_mask(regional_prompt.sampler, base_sampler, before_step, new_latent_image, region_mask, sampled_regions, steps, i)
                 else:
-                    shown_latent = show_regions_at_noise_of(regional_prompt.sampler, new_latent_image, sampled_regions, steps, i)
+                    shown_latent = show_regions_at_noise_of(regional_prompt.sampler, new_latent_image, sampled_regions, steps, i, sigma_in_latent)
                     new_latent_image = regional_prompt.sampler.sample_advanced(False, seed_of_step(regional_prompt.sampler, noise_seed, i), steps, shown_latent, i, i + 1, leftover_noise,
                                                                                recovery_mode=additional_mode, recovery_sampler=additional_sampler, recovery_sigma_ratio=additional_sigma_ratio,
-                                                                               callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, steps, i + 1))
+                                                                               callback=keep_picture(sampled_regions, j, regional_prompt.sampler, region_mask, steps, i + 1),
+                                                                               sigma_in_latent=sigma_in_latent)
                     new_latent_image = lay_step_onto_mask(regional_prompt.sampler, before_step, shown_latent, new_latent_image, region_mask)
 
                 if restore_latent:
@@ -704,7 +722,7 @@ class RegionalSamplerAdvanced:
 
         if return_with_leftover_noise and sampled_regions:
             with_noise_of_regions = new_latent_image['samples']
-            new_latent_image = show_regions_at_noise_of(base_sampler, new_latent_image, sampled_regions, steps, end_at_step)
+            new_latent_image = put_regions_at_noise_of(base_sampler, inv_mask, new_latent_image, sampled_regions, steps, end_at_step)
             new_latent_image['regional_sampling'] = dict(at_noise_of_base=new_latent_image['samples'], with_noise_of_regions=with_noise_of_regions, sampled_regions=sampled_regions)
 
         return (new_latent_image, )

@@ -419,6 +419,15 @@ def test_a_region_whose_scheduler_starts_above_the_base_noise_is_denoised_as_if_
     assert region == pytest.approx(same, abs=0.03)
 
 
+@pytest.mark.parametrize("region_scheduler", ["normal", "sgm_uniform"])
+def test_a_region_whose_scheduler_is_below_the_base_noise_after_the_base_only_steps_is_denoised_as_if_the_base_shared_its_scheduler(pack, monkeypatch, ideal_sampler, region_scheduler):
+    same, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler("euler", region_scheduler), ideal_sampler("euler", region_scheduler), "DISABLE")
+
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_sampler("euler", "karras"), ideal_sampler("euler", region_scheduler), "DISABLE")
+
+    assert region == pytest.approx(same, abs=0.03)
+
+
 def spread_of_a_noised_latent(sigma):
     return (1 + sigma ** 2) ** 0.5
 
@@ -484,6 +493,58 @@ def test_the_model_of_the_base_sampler_is_shown_a_region_with_a_sigma_factor_abo
     sample_with_regions(pack, monkeypatch, base, [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=2.0))], restore_latent=restore_latent, **way)
 
     assert_at_the_noise_the_model_is_told(given.noise_levels(LEFT_HALF))
+
+
+@pytest.mark.parametrize("sampler_name,additional_mode", [("euler", "DISABLE"), ("dpmpp_2m_sde", "ratio between")])
+@pytest.mark.parametrize("sigma_factor", [0.5, 0.7])
+def test_the_model_of_a_region_with_a_sigma_factor_below_one_is_given_its_area_at_the_noise_it_is_told_after_the_base_only_steps(pack, monkeypatch, ideal_sampler, sampler_name,
+                                                                                                                                additional_mode, sigma_factor):
+    import comfy.latent_formats
+    region = ideal_sampler(sampler_name, "karras", sigma_factor)
+    given = ModelInputs(region)
+
+    result = sample_with_regions(pack, monkeypatch, ideal_sampler(scheduler="karras"), [(LEFT_HALF, region)], additional_mode=additional_mode)
+
+    assert_at_the_noise_the_model_is_told(given.noise_levels(LEFT_HALF))
+    assert (result[..., LEFT_HALF] * comfy.latent_formats.SD15().scale_factor).std().item() == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+def test_the_models_of_two_regions_with_sigma_factors_below_one_are_given_their_areas_at_the_noise_they_are_told_after_the_base_only_steps(pack, monkeypatch, ideal_sampler):
+    first, second = ideal_sampler(scheduler="karras", sigma_factor=0.7), ideal_sampler(scheduler="karras", sigma_factor=0.5)
+    given_first, given_second = ModelInputs(first), ModelInputs(second)
+
+    sample_with_regions(pack, monkeypatch, ideal_sampler(scheduler="karras"), [(FIRST_QUARTER, first), (SECOND_QUARTER, second)])
+
+    assert_at_the_noise_the_model_is_told(given_first.noise_levels(FIRST_QUARTER))
+    assert_at_the_noise_the_model_is_told(given_second.noise_levels(SECOND_QUARTER))
+
+
+def test_the_model_of_a_region_with_a_sigma_factor_below_one_is_shown_an_earlier_region_as_its_sampler_left_it_in_its_first_step_after_the_base_only_steps(pack, monkeypatch,
+                                                                                                                                                          ideal_sampler):
+    base, earlier, region = (ideal_sampler(scheduler="karras", sigma_factor=factor) for factor in (1.0, 1.0, 0.5))
+    given_earlier, given_region = ModelInputs(earlier), ModelInputs(region)
+
+    sample_with_regions(pack, monkeypatch, base, [(FIRST_QUARTER, earlier), (SECOND_QUARTER, region)])
+
+    left_by_the_earlier_region = given_earlier.latents[1]
+    torch.testing.assert_close(given_region.latents[0][..., FIRST_QUARTER], left_by_the_earlier_region[..., FIRST_QUARTER], rtol=0, atol=1e-4)
+
+
+def test_a_region_that_starts_below_the_base_noise_leaves_the_sigmas_that_its_scheduler_func_gives_as_they_were(pack, monkeypatch, ideal_sampler):
+    region = ideal_sampler(scheduler="karras", sigma_factor=0.7)
+    sigmas = pack.impact_sampling.calculate_sigmas(region.params[0], "euler", "karras", 20)
+    region.scheduler_func = lambda model, sampler_name, steps: sigmas
+    as_they_were = sigmas.clone()
+
+    sample_with_regions(pack, monkeypatch, ideal_sampler(scheduler="karras"), [(LEFT_HALF, region)])
+
+    torch.testing.assert_close(sigmas, as_they_were, rtol=0, atol=0)
+
+
+def test_a_region_with_a_sigma_factor_of_zero_leaves_the_area_of_the_base_sampler_finite_after_the_base_only_steps(pack, monkeypatch, ideal_sampler):
+    result = sample_with_regions(pack, monkeypatch, ideal_sampler(scheduler="karras"), [(LEFT_HALF, ideal_sampler("uni_pc", "karras", 0.0))])
+
+    assert result[..., RIGHT_HALF].isfinite().all()
 
 
 @pytest.mark.parametrize("region_scheduler", ["normal", "beta"])
@@ -655,8 +716,8 @@ def samplers_whose_models_look_at_cells_around(ideal_sampler, sigma_factors):
 
 with_each_layout_of_regions = pytest.mark.parametrize("columns,sigma_factors,overlap_factor", [
     ([LEFT_HALF], [2.0], 10), ([LEFT_HALF], [1.1], 0), ([FIRST_QUARTER, SECOND_QUARTER], [1.0, 2.0], 10), ([FIRST_QUARTER, SECOND_QUARTER], [2.0, 1.5], 32),
-    ([slice(0, 8), slice(2, 16)], [2.0, 1.0], 0)],
-    ids=["a region at 2.0", "a region at 1.1", "regions at 1.0 and 2.0", "regions at 2.0 and 1.5 that share cells", "a region at 2.0 under one at 1.0"])
+    ([slice(0, 8), slice(2, 16)], [2.0, 1.0], 0), ([LEFT_HALF], [0.7], 10)],
+    ids=["a region at 2.0", "a region at 1.1", "regions at 1.0 and 2.0", "regions at 2.0 and 1.5 that share cells", "a region at 2.0 under one at 1.0", "a region at 0.7"])
 
 
 @with_each_layout_of_regions
@@ -700,10 +761,10 @@ def test_a_regional_sampler_without_base_only_steps_gives_the_result_of_a_region
     torch.testing.assert_close(with_regional_sampler_advanced, with_regional_sampler, rtol=0, atol=0)
 
 
-@pytest.mark.parametrize("sigma_factor", [2.0, 1.5])
+@pytest.mark.parametrize("sigma_factor", [2.0, 1.5, 0.7, 0.5])
 @pytest.mark.parametrize("handed_over_at_step", [5, 10])
-def test_a_sampler_that_goes_on_from_a_regional_sampler_advanced_is_given_a_region_with_a_sigma_factor_above_one_at_the_noise_it_is_told(pack, monkeypatch, ideal_sampler, sigma_factor,
-                                                                                                                                  handed_over_at_step):
+def test_a_sampler_that_goes_on_from_a_regional_sampler_advanced_is_given_a_region_with_a_sigma_factor_other_than_one_at_the_noise_it_is_told(pack, monkeypatch, ideal_sampler,
+                                                                                                                                       sigma_factor, handed_over_at_step):
     import comfy.latent_formats
     base, sampler_that_goes_on = ideal_sampler(scheduler="karras"), ideal_sampler(scheduler="karras")
     regions = [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=sigma_factor))]
@@ -732,7 +793,7 @@ def test_a_regional_sampler_advanced_that_goes_on_from_another_with_other_region
             assert max(given_model.noise_levels(columns)) < MOST_OF_THE_TOLD_NOISE, given_model.noise_levels(columns)
 
 
-@pytest.mark.parametrize("sigma_factor", [2.0, 3.0])
+@pytest.mark.parametrize("sigma_factor", [2.0, 3.0, 0.7, 0.5])
 def test_a_regional_sampler_advanced_that_goes_on_after_another_and_a_plain_sampler_gives_the_model_of_a_region_the_noise_it_is_told(pack, monkeypatch, ideal_sampler, sigma_factor):
     import comfy.latent_formats
     base, plain = ideal_sampler(scheduler="karras"), ideal_sampler(scheduler="karras")
@@ -899,6 +960,18 @@ def test_the_models_of_the_base_sampler_and_of_a_region_with_a_sigma_factor_abov
     assert_at_the_noise_the_model_is_told_at_first_and_never_above_it(given_region.noise_levels(BAND), first_calls=3)
 
 
+def test_a_sampler_that_goes_on_from_a_regional_sampler_advanced_is_given_the_band_of_a_region_with_a_sigma_factor_below_one_with_no_more_noise_than_it_is_told(pack, monkeypatch,
+                                                                                                                                                              ideal_sampler):
+    base, sampler_that_goes_on = ideal_sampler("euler_ancestral", "karras"), ideal_sampler("euler_ancestral", "karras")
+    regions = [(LEFT_HALF, ideal_sampler(scheduler="karras", sigma_factor=0.3))]
+    latent = go_on_with_regions(pack, monkeypatch, {"samples": torch.zeros(1, 4, 32, 32)}, base, regions, 0, 5, add_noise=True, overlap_factor=OVERLAP_FACTOR_OF_TWO_CELLS_ON_EACH_SIDE)
+    given = ModelInputs(sampler_that_goes_on)
+
+    sampler_that_goes_on.sample_advanced(False, 1, 20, latent, 5, 6, True)
+
+    assert given.noise_levels(BAND)[0] < MOST_OF_THE_TOLD_NOISE
+
+
 @pytest.mark.parametrize("node,lower,higher", [("RegionalSampler", 1.0, 2.0), ("RegionalSamplerAdvanced", 1.0, 2.0), ("RegionalSamplerAdvanced", 1.5, 2.0),
                                                ("RegionalSamplerAdvanced", 0.7, 1.0)])
 def test_the_model_of_a_region_is_given_the_cells_it_shares_with_a_later_region_with_a_higher_sigma_factor_at_the_noise_it_is_told_at_first_and_never_above_it(
@@ -1015,6 +1088,13 @@ def ideal_flow_sampler(pack):
 @pytest.mark.parametrize("denoise", [0.4, 0.7], ids=["sigma of the region below 1", "sigma of the region starts above 1"])
 def test_a_region_of_a_flow_model_with_a_sigma_factor_above_one_is_denoised_to_a_picture(pack, monkeypatch, ideal_flow_sampler, denoise):
     region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_flow_sampler(1.0), ideal_flow_sampler(1.3), "DISABLE", denoise=denoise)
+
+    assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
+
+
+@pytest.mark.parametrize("sigma_factor", [0.7, 0.9])
+def test_a_region_of_a_flow_model_with_a_sigma_factor_below_one_is_denoised_to_a_picture_after_the_base_only_steps(pack, monkeypatch, ideal_flow_sampler, sigma_factor):
+    region, _ = spread_of_the_region_and_of_the_rest(pack, monkeypatch, ideal_flow_sampler(1.0), ideal_flow_sampler(sigma_factor), "DISABLE")
 
     assert region == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.2)
 

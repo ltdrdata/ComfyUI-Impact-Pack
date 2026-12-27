@@ -208,7 +208,7 @@ def sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, s
 
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
                      latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
-                     span_part=None, refiner_start_at_step=None):
+                     span_part=None, refiner_start_at_step=None, first_sigma=None):
 
     total_sigmas = sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, scheduler_func)
     sigmas = total_sigmas
@@ -221,6 +221,9 @@ def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler
     if start_at_step is not None:
         if start_at_step < (len(sigmas) - 1):
             sigmas = sigmas[start_at_step:]
+            if first_sigma is not None:
+                sigmas = sigmas.clone()
+                sigmas[0] = first_sigma
             if span_part is not None:
                 part_start, part_end = sigmas.new_tensor(span_part)
                 if sigmas[-1] == 0:
@@ -329,9 +332,10 @@ class KSamplerAdvancedWrapper:
         return sigmas[min(step, len(sigmas) - 1)] * sigma_factor
 
     def sample_advanced(self, add_noise, seed, steps, latent_image, start_at_step, end_at_step, return_with_leftover_noise, hook=None,
-                        recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None, callback=None):
+                        recovery_mode="ratio additional", recovery_sampler="AUTO", recovery_sigma_ratio=1.0, noise=None, callback=None, sigma_in_latent=None):
 
         model, cfg, sampler_name, scheduler, positive, negative, sigma_factor = self.params
+        first_sigma = None if sigma_in_latent is None else sigma_in_latent / sigma_factor
 
         if hook is not None:
             model, seed, steps, cfg, sampler_name, scheduler, positive, negative, upscaled_latent = hook.pre_ksample_advanced(model, add_noise, seed, steps, cfg, sampler_name, scheduler,
@@ -358,7 +362,7 @@ class KSamplerAdvancedWrapper:
                                                 positive, negative, latent_image, start_at_step, end_at_step,
                                                 return_with_leftover_noise, sigma_ratio=(1.0 if divide_the_step else sigma_ratio) * sigma_factor,
                                                 sampler_opt=self.sampler_opt, noise=noise, callback=callback, scheduler_func=self.scheduler_func,
-                                                span_part=(0.0, sigma_ratio) if divide_the_step else None)
+                                                span_part=(0.0, sigma_ratio) if divide_the_step else None, first_sigma=first_sigma)
         except ValueError as e:
             if str(e) == 'sigma_min and sigma_max must not be 0':
                 logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")
@@ -383,7 +387,8 @@ class KSamplerAdvancedWrapper:
                 latent_image = separated_sample(model, add_noise, seed, steps, cfg, recovery_sampler, scheduler,
                                                 positive, negative, latent_image, start_at_step-compensate, end_at_step, return_with_leftover_noise,
                                                 sigma_ratio=(1.0 if divide_the_step else recovery_sigma_ratio) * sigma_factor, sampler_opt=self.sampler_opt,
-                                                noise=noise_outside_the_mask, callback=callback, scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None)
+                                                noise=noise_outside_the_mask, callback=callback, scheduler_func=self.scheduler_func, span_part=(sigma_ratio, 1.0) if divide_the_step else None,
+                                                first_sigma=first_sigma)
             except ValueError as e:
                 if str(e) == 'sigma_min and sigma_max must not be 0':
                     logging.warning("\nWARN: sampling skipped - sigma_min and sigma_max are 0")
