@@ -168,22 +168,24 @@ class REGIONAL_PROMPT:
         rp.variation_method = self.variation_method
         return rp
 
+    def area(self):
+        return (self.mask > 0.5).to(self.mask.dtype)
+
     def get_mask_erosion(self, factor):
         if self.mask_erosion is None or self.erosion_factor != factor:
-            self.mask_erosion = erosion_mask(self.mask, factor)
+            self.mask_erosion = erosion_mask(self.area(), factor)
             self.erosion_factor = factor
 
         return self.mask_erosion
 
     def touch_noise(self, noise):
         if self.variation_strength > 0.0:
-            mask = utils.make_3d_mask(self.mask)
-            mask = utils.resize_mask(mask, (noise.shape[2], noise.shape[3])).unsqueeze(0)
+            in_region = utils.resize_mask(utils.make_3d_mask(self.area()), (noise.shape[2], noise.shape[3])).unsqueeze(0) > 0.5
 
             regional_noise = Noise_RandomNoise(self.variation_seed).generate_noise({'samples': noise})
             mixed_noise = mix_noise(noise, regional_noise, self.variation_strength, variation_method=self.variation_method)
 
-            return (mask == 1).float() * mixed_noise + (mask == 0).float() * noise
+            return torch.where(in_region, mixed_noise, noise)
 
         return noise
 

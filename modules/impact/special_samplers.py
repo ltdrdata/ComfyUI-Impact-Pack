@@ -8,7 +8,6 @@ import nodes
 from impact.impact_sampling import KSamplerWrapper, KSamplerAdvancedWrapper, separated_sample, impact_sample, composite_masked, scheduler_node_sigmas
 import comfy
 import torch
-import numpy as np
 import logging
 
 
@@ -280,6 +279,11 @@ class ConcatConditionings:
         return (conditioning_to, )
 
 
+def area_of_base(regional_prompts):
+    in_a_region = torch.stack([regional_prompt.area() for regional_prompt in regional_prompts]).amax(dim=0)
+    return 1.0 - in_a_region
+
+
 def seed_of_step(sampler, seed, step):
     if sampler.draws_noise_in_each_call():
         # ComfyUI adds 1 to the seed of noise that it draws on the CPU
@@ -466,11 +470,7 @@ class RegionalSampler:
         samples = samples.copy()
         samples['samples'] = comfy.sample.fix_empty_latent_channels(base_sampler.params[0], samples['samples'])
 
-        masks = [regional_prompt.mask.numpy() for regional_prompt in regional_prompts]
-        masks = [np.ceil(mask).astype(np.int32) for mask in masks]
-        combined_mask = torch.from_numpy(np.bitwise_or.reduce(masks))
-
-        inv_mask = torch.where(combined_mask == 0, torch.tensor(1.0), torch.tensor(0.0))
+        inv_mask = area_of_base(regional_prompts)
 
         if denoise == 0:
             return (samples, )
@@ -641,11 +641,7 @@ class RegionalSamplerAdvanced:
         latent_image['samples'] = comfy.sample.fix_empty_latent_channels(base_sampler.params[0], latent_image['samples'])
         new_latent_image = latent_image.copy()
 
-        masks = [regional_prompt.mask.numpy() for regional_prompt in regional_prompts]
-        masks = [np.ceil(mask).astype(np.int32) for mask in masks]
-        combined_mask = torch.from_numpy(np.bitwise_or.reduce(masks))
-
-        inv_mask = torch.where(combined_mask == 0, torch.tensor(1.0), torch.tensor(0.0))
+        inv_mask = area_of_base(regional_prompts)
 
         region_len = len(regional_prompts)
         end_at_step = min(steps, end_at_step)
