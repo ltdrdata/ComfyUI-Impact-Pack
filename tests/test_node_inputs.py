@@ -466,17 +466,23 @@ def image_mask(columns):
     return mask
 
 
-def sample_with_regions(pack, monkeypatch, base, regions, node="RegionalSampler", seed_2nd_mode="ignore", base_only_steps=2, steps=20, denoise=1.0, restore_latent=True,
+def sample_with_regions(pack, monkeypatch, base, regions, **way):
+    return sample_with_prompts(pack, monkeypatch, base, [pack.core.REGIONAL_PROMPT(image_mask(columns), sampler) for columns, sampler in regions], **way)
+
+
+def sample_with_prompts(pack, monkeypatch, base, prompts, node="RegionalSampler", seed_2nd_mode="ignore", base_only_steps=2, steps=20, denoise=1.0, restore_latent=True,
                         overlap_factor=0, additional_mode="DISABLE"):
     monkeypatch.setattr(pack.core, "update_node_status", lambda *args: None)
     from comfy_extras.nodes_mask import LatentCompositeMasked
     monkeypatch.setitem(pack.core.nodes.NODE_CLASS_MAPPINGS, "LatentCompositeMasked", LatentCompositeMasked)
-    prompts = [pack.core.REGIONAL_PROMPT(image_mask(columns), sampler) for columns, sampler in regions]
     latent = {"samples": torch.zeros(1, 4, 32, 32)}
 
     if node == "RegionalSampler":
         result, = pack.special_samplers.RegionalSampler.doit(1, 5, seed_2nd_mode, steps, base_only_steps, denoise, latent, base, prompts, overlap_factor, restore_latent,
                                                               additional_mode, "AUTO", 0.3)
+    elif node == "TwoAdvancedSamplersForMask":
+        (region,) = prompts
+        result, = pack.special_samplers.TwoAdvancedSamplersForMask.doit(1, steps, denoise, latent, base, region.sampler, region.mask, overlap_factor)
     else:
         result, = pack.special_samplers.RegionalSamplerAdvanced.doit(True, 1, steps, 0, steps, overlap_factor, restore_latent, False, latent, base, prompts,
                                                                       additional_mode, "AUTO", 0.3, unique_id=None)
@@ -1185,3 +1191,57 @@ def test_the_regional_sampler_advanced_with_ratio_between_and_an_sde_base_sample
         return latent[..., :16].std().item(), latent[..., 16:].std().item()
 
     assert spread("ratio between") == pytest.approx(spread("DISABLE"), abs=0.05)
+
+
+def mask_with_a_soft_edge():
+    mask = image_mask(slice(0, 12))
+    mask[:, 12 * 8:20 * 8] = torch.linspace(1, 0, 8 * 8)
+    return mask
+
+
+@pytest.mark.parametrize("node", ["RegionalSampler", "RegionalSamplerAdvanced", "TwoAdvancedSamplersForMask"])
+def test_a_soft_edge_between_a_region_and_the_area_of_the_base_sampler_is_denoised_to_a_picture(pack, monkeypatch, ideal_sampler, node):
+    import comfy.latent_formats
+    samples = sample_with_prompts(pack, monkeypatch, ideal_sampler(), [pack.core.REGIONAL_PROMPT(mask_with_a_soft_edge(), ideal_sampler())], node=node)
+
+    spread_of_columns = (samples * comfy.latent_formats.SD15().scale_factor).std(dim=(0, 1, 2))
+    assert spread_of_columns.min().item() == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.3)
+    assert spread_of_columns.max().item() == pytest.approx(SPREAD_OF_A_DENOISED_LATENT, abs=0.3)
+
+
+@pytest.mark.parametrize("node", ["RegionalSampler", "RegionalSamplerAdvanced", "TwoAdvancedSamplersForMask"])
+@pytest.mark.parametrize("overlap_factor", [0, 10])
+def test_a_mask_with_a_soft_edge_is_sampled_as_the_same_mask_cut_at_a_half(pack, monkeypatch, ideal_sampler, node, overlap_factor):
+    def sampled(mask):
+        base, region = samplers_whose_models_look_at_cells_around(ideal_sampler, (2.0,))
+        return sample_with_prompts(pack, monkeypatch, base, [pack.core.REGIONAL_PROMPT(mask, region)], node=node, overlap_factor=overlap_factor)
+
+    assert torch.equal(sampled(mask_with_a_soft_edge()), sampled(image_mask(slice(0, 16))))
+
+
+MASKS_OF_A_REGION_ON_THE_LEFT = {
+    "edge between two cells": lambda pack: image_mask(slice(0, 16)),
+    "edge through the middle of a cell": lambda pack: image_mask(slice(0, 16.5)),
+    "soft edge": lambda pack: mask_with_a_soft_edge(),
+    "Gaussian Blur Mask at its default": lambda pack: pack.core.utils.tensor_gaussian_blur_mask(image_mask(slice(0, 16)), 10, 10.0).squeeze(-1),
+}
+
+
+@pytest.mark.parametrize("node", ["RegionalSampler", "RegionalSamplerAdvanced"])
+@pytest.mark.parametrize("mask_of_the_region", MASKS_OF_A_REGION_ON_THE_LEFT.values(), ids=MASKS_OF_A_REGION_ON_THE_LEFT.keys())
+def test_the_varied_noise_of_a_region_leaves_no_cell_of_the_latent_without_noise(pack, monkeypatch, ideal_sampler, node, mask_of_the_region):
+    base, given = ideal_sampler(), []
+    sample_advanced = base.sample_advanced
+
+    def keep_the_noise(*args, **kwargs):
+        given.append(inspect.signature(sample_advanced).bind(*args, **kwargs).arguments.get("noise"))
+        return sample_advanced(*args, **kwargs)
+
+    monkeypatch.setattr(base, "sample_advanced", keep_the_noise)
+    sample_with_prompts(pack, monkeypatch, base, [pack.core.REGIONAL_PROMPT(mask_of_the_region(pack), ideal_sampler(), variation_seed=7, variation_strength=1.0)], node=node)
+
+    noise = given[0]
+    of_the_seed, of_the_variation_seed = (pack.core.Noise_RandomNoise(seed).generate_noise({"samples": torch.zeros(1, 4, 32, 32)}) for seed in (1, 7))
+    varied, plain = (noise == of_the_variation_seed).all(dim=1), (noise == of_the_seed).all(dim=1)
+    assert (varied ^ plain).all()
+    assert varied[..., :12].all() and plain[..., 20:].all()
