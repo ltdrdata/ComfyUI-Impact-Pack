@@ -332,6 +332,8 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
 
         if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
             model = utils.apply_differential_diffusion(model)
+        if noise_mask_feather > 0 and refiner_model is not None and 'denoise_mask_function' not in refiner_model.model_options:
+            refiner_model = utils.apply_differential_diffusion(refiner_model)
 
     model, positive = apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive, seed)
 
@@ -479,6 +481,8 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
 
     if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
         model = utils.apply_differential_diffusion(model)
+    if noise_mask_feather > 0 and refiner_model is not None and 'denoise_mask_function' not in refiner_model.model_options:
+        refiner_model = utils.apply_differential_diffusion(refiner_model)
 
     model, positive = apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive, seed)
 
