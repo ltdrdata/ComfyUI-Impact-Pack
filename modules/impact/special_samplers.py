@@ -5,7 +5,8 @@ from comfy_api.latest import io
 from comfy_extras.nodes_custom_sampler import Noise_RandomNoise
 from nodes import MAX_RESOLUTION
 import nodes
-from impact.impact_sampling import KSamplerWrapper, KSamplerAdvancedWrapper, separated_sample, impact_sample, composite_masked, scheduler_node_sigmas
+from impact.impact_sampling import (KSamplerWrapper, KSamplerAdvancedWrapper, separated_sample, impact_sample, composite_masked, scheduler_node_sigmas,
+                                    GivenSigmas, steps_of_the_schedule, steps_of_the_denoise)
 import comfy
 import torch
 import logging
@@ -475,7 +476,7 @@ class RegionalSampler:
         if denoise == 0:
             return (samples, )
 
-        adv_steps = int(steps / denoise)
+        adv_steps, steps = steps_of_the_denoise(steps, denoise, base_sampler.scheduler_func)
         start_at_step = adv_steps - steps
 
         region_len = len(regional_prompts)
@@ -630,6 +631,7 @@ class RegionalSamplerAdvanced:
     def doit(add_noise, noise_seed, steps, start_at_step, end_at_step, overlap_factor, restore_latent, return_with_leftover_noise, latent_image, base_sampler, regional_prompts,
              additional_mode, additional_sampler, additional_sigma_ratio, unique_id):
 
+        steps = steps_of_the_schedule(steps, base_sampler.scheduler_func)
         latent_image = latent_image.copy()
         region_masks = [regional_prompt.get_mask_erosion(overlap_factor).squeeze(0).squeeze(0) for regional_prompt in regional_prompts]
         handed_over = latent_image.pop('regional_sampling', None)
@@ -790,6 +792,7 @@ class KSamplerAdvancedBasicPipe:
     def sample(basic_pipe, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, latent_image, start_at_step, end_at_step, return_with_leftover_noise, denoise=1.0, scheduler_func_opt=None):
         model, clip, vae, positive, negative = basic_pipe
 
+        steps = steps_of_the_schedule(steps, scheduler_func_opt)
         latent = separated_sample(model, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, positive, negative, latent_image, start_at_step, end_at_step, return_with_leftover_noise, scheduler_func=scheduler_func_opt)
         return basic_pipe, latent, vae
 
@@ -819,6 +822,29 @@ class GITSSchedulerFuncProvider(ImpactNode):
             return scheduler_node_sigmas('GITSScheduler', coeff, steps, denoise)
 
         return io.NodeOutput(f)
+
+
+class SigmasSchedulerFuncProvider(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="SigmasSchedulerFuncProvider",
+            display_name="SIGMAS Scheduler Func Provider",
+            category="ImpactPack/sampling",
+            description="Lets a node of this pack with a `scheduler_func_opt` input sample with the SIGMAS of another node. The node ignores its `steps` and `scheduler` then, and the node that has them warns of it. "
+                        "Its `denoise` takes that part of the SIGMAS from their end, and its `start_at_step` and `end_at_step` count the steps of the SIGMAS. "
+                        "The Regional Samplers keep the noise that the last sigma leaves: give them SIGMAS that end at 0.",
+            inputs=[
+                io.Sigmas.Input("sigmas", tooltip="The whole noise schedule, not cut for a denoise: the node that samples takes the last steps of it by its own `denoise`."),
+            ],
+            outputs=[
+                io.Custom("SCHEDULER_FUNC").Output(tooltip="Connect it to `scheduler_func_opt`."),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, sigmas):
+        return io.NodeOutput(GivenSigmas(sigmas))
 
 
 class NegativeConditioningPlaceholder(ImpactNode):

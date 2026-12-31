@@ -1,5 +1,5 @@
 {
-  "frontend_version": "1.59.15",
+  "frontend_version": "1.62.4",
   "created_via": "Chrome node search and native workflow Export",
   "nodes": [
     {
@@ -4221,6 +4221,11 @@
           "value": "masterpiece, best quality, very aesthetic, absurdres, 1girl"
         }
       ]
+    },
+    {
+      "id": "216",
+      "type": "SigmasSchedulerFuncProvider",
+      "widgets": []
     }
   ]
 }

@@ -57,7 +57,7 @@ def test_a_batch_gives_the_segs_of_its_first_frame_and_marks_the_node(runtime, c
     assert tuple(face.bbox) == (24, 20, 40, 44)
     assert np.array_equal(face.cropped_mask, alone[1][0].cropped_mask)
     assert caplog.messages == [f"[Impact Pack] MediaPipeFaceMeshToSEGS: {FIRST_ONLY}"]
-    runtime.sent.assert_called_once_with("impact-node-warning", {"node_id": "7", "text": FIRST_ONLY}, "page")
+    runtime.sent.assert_called_once_with("impact-node-warning", {"node_id": "7", "prompt_id": "prompt", "text": FIRST_ONLY}, "page")
 
 
 def test_a_batch_outside_a_prompt_warns_in_the_log_only(runtime, caplog):

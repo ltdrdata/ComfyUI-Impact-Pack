@@ -223,6 +223,48 @@ A `KSAMPLER_ADVANCED` cloned with other conditionings, as the Inspire Pack's
 `RemoveControlNetFromRegionalPrompts` clones the sampler of each regional prompt, keeps
 its sampler options, sigma factor and scheduler func, and samples with them.
 
+## Sigmas of another node
+
+```bash
+IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_given_sigmas.py tests/test_prompt_as_run.py -v
+```
+
+`KSampler (pipe)`, `KSamplerProvider`, a Detailer, `KSampler (advanced/pipe)` and both Regional Samplers sample with the
+sigmas that `SIGMAS Scheduler Func Provider` gives them. Only the call that runs the model is replaced; it notes the sigmas.
+`denoise` must take the last steps of the given sigmas and `start_at_step` and `end_at_step` must count in them, whatever
+`steps` is, and the sigmas of a scheduler must sample as that scheduler of the node does. A denoise too small for one step
+must give the latent back. The warning must appear in the log and on the node, once in a run, also when a hook gives each pass
+another denoise. A sampler or an upscaler that a provider node makes must warn on the provider, which has the `steps`, and not on
+the node that samples with it. A sampler that counts another number of steps than the sigmas have must get a warning. `GITSScheduler Func Provider`
+and a node without a scheduler function must sample as many steps as `steps` says, without a warning.
+
+The warning is one of the marks that `js/switch-none.js` draws on a node. `tests/switch_none.test.mjs` checks them with Nodes 2.0 and on the
+classic canvas: where the frame and the bubble stand, that a node carries one mark with each different text once, and that a
+mark belongs to the workflow that was queued. A warning, or the None of a Switch, that arrives while another workflow is shown
+must mark nothing there and must show when the workflow that ran is shown again. What a node told is kept for a later prompt that
+takes the node from the cache, under what went into the node, as the cache of the server keeps its result: the type and the
+values of the node and of every node before it. So a copy of the workflow gets the mark, a node with other inputs under the same
+id does not, and with two prompts in flight, or on a server that keeps older results, each prompt gets what belongs to its own
+inputs. What went into a node is what the server ran, which is not what the page queued when a handler changed the prompt on
+its way in, as the pack does for a wildcard node. So the page asks the server of each prompt, once, with `GET /impact/prompt/{id}`,
+and handles a message when it has the answer, in the order in which the messages arrived. The server of these tests holds the
+prompts by their id, can change one as a handler does, can hold an answer back, and can fail a request: a request that fails
+must not stop the messages of the prompts after it. A node that begins to run, and one that is
+finished, are told as the server tells them: `progress_state` with every node of the prompt that is no longer pending, and for a
+node that begins to run also `executing`, which reaches the page with the node alone. A node
+that is finished without having run was taken from the cache after the start of its prompt and must get its mark too. A message
+of a prompt that the server does not know must mark nothing. A mark must be on the node that has its id now: an undo, and a
+tab that comes back, make new objects of the nodes. The page must let go of the graph of a prompt when the prompt has ended.
+`tests/test_prompt_as_run.py` checks that request against the queue of ComfyUI: a prompt that runs and one that has ended give
+the graph that the handler of the pack made of what was sent, with the id of the workflow.
+`tests/test_e2e_node_marks.py` checks the same in Chrome in both renderers, with a warning that needs no model: for the other
+workflow it opens a second tab while `ImpactSleep` holds the run. It also queues a prompt as a script without a client id does,
+which must mark nothing in the page and must leave what the page keeps of its own nodes, loads the page anew during a run,
+with a warning and with the None of a Switch, puts the warned node behind a wildcard node whose seed changes, and puts an
+equal node into the same graph.
+`tests/test_pixelwise_mask_shapes.py` and `tests/test_switch_none.py` check what the server sends: the event names its node and
+its prompt, and nothing is sent for a prompt without a client.
+
 ## Control Bridge in subgraphs and loops
 
 ```bash

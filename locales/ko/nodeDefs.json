@@ -2116,6 +2116,21 @@
             }
         }
     },
+    "SigmasSchedulerFuncProvider": {
+        "description": "이 팩의 `scheduler_func_opt` 입력이 있는 노드가 다른 노드에서 만든 SIGMAS로 샘플링하게 합니다. 그 노드는 `steps`와 `scheduler`를 무시하고, 그 위젯을 가진 노드에 무시했다는 경고가 표시됩니다. `denoise`는 SIGMAS의 끝에서부터 그 비율만큼을 사용하고, `start_at_step`과 `end_at_step`은 SIGMAS의 스텝을 셉니다. Regional Sampler는 마지막 시그마가 남기는 노이즈를 그대로 두므로, 0으로 끝나는 SIGMAS를 연결하세요.",
+        "display_name": "SIGMAS 스케쥴러 함수 제공자",
+        "inputs": {
+            "sigmas": {
+                "name": "시그마",
+                "tooltip": "노이즈 제거양에 맞춰 자르지 않은 전체 노이즈 스케쥴입니다. 샘플링하는 노드가 자신의 `denoise`에 따라 마지막 스텝들을 사용합니다."
+            }
+        },
+        "outputs": {
+            "0": {
+                "tooltip": "`scheduler_func_opt`에 연결하세요."
+            }
+        }
+    },
     "ImpactSAM3VideoDetectorSEGS": {
         "description": "첫 프레임에서 객체를 감지하고, SAM3 모델로 프레임을 따라 추적합니다. 프레임마다 마스크를 가진 SEGS를 출력합니다.",
         "display_name": "SAM3 비디오 감지기 (SEGS)",

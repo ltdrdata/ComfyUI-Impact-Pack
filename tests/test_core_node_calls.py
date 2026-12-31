@@ -124,6 +124,7 @@ def test_the_refiner_starts_from_a_latent_sampled_only_under_the_mask(runtime, h
 
 class Fill:
     params = ("model",)
+    scheduler_func = None
 
     def __init__(self, value):
         self.value = value

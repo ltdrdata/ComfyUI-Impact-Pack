@@ -85,7 +85,19 @@ def test_two_batches_of_different_length_give_the_first_and_a_warning_on_the_nod
 
     torch.testing.assert_close(result, BATCH[:2])
     assert caplog.messages == [f"[Impact Pack] Pixelwise: {text}"]
-    nodes.sent.assert_called_once_with("impact-node-warning", {"node_id": "12", "text": text}, "page")
+    nodes.sent.assert_called_once_with("impact-node-warning", {"node_id": "12", "prompt_id": "prompt", "text": text}, "page")
+
+
+def test_a_prompt_that_no_page_queued_warns_in_the_log_only(nodes, caplog):
+    from comfy_execution.utils import CurrentNodeContext
+    from server import PromptServer
+    PromptServer.instance.client_id = None
+
+    with caplog.at_level(logging.WARNING), CurrentNodeContext("prompt", "12"):
+        nodes.add(BATCH[:2], BATCH)
+
+    assert caplog.messages == ["[Impact Pack] Pixelwise: returned mask1 unchanged: mask1 is a batch of 2 and mask2 a batch of 3"]
+    nodes.sent.assert_not_called()
 
 
 def test_a_call_from_outside_a_prompt_warns_in_the_log_only(nodes, caplog):
