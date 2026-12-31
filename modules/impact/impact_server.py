@@ -414,6 +414,21 @@ async def view_previewbridge_alpha_preview(request):
     return web.Response(body=data.getvalue(), content_type="image/png", headers={"Cache-Control": "no-store"})
 
 
+@PromptServer.instance.routes.get("/impact/prompt/{prompt_id}")
+async def prompt_as_run(request):
+    """The graph of a prompt that runs or has ended, as the server ran it, and the id of its workflow. A handler such as `onprompt` below changes
+    a prompt when it is queued, so this is not always the graph that the page sent."""
+    prompt_id = request.match_info["prompt_id"]
+    queue = PromptServer.instance.prompt_queue
+    running = next((item for item in queue.get_current_queue_volatile()[0] if item[1] == prompt_id), None)
+    match running or queue.get_history(prompt_id=prompt_id).get(prompt_id, {}).get("prompt"):
+        case [_, _, output, {"extra_pnginfo": {"workflow": {"id": workflow}}}, *_]:
+            return web.json_response({"output": output, "workflow": workflow})
+        case [_, _, output, *_]:
+            return web.json_response({"output": output})
+    return web.Response(status=404)
+
+
 def onprompt_for_switch(json_data):
     inversed_switch_info = {}
     onprompt_switch_info = {}

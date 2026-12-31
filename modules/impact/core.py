@@ -1970,7 +1970,7 @@ class PixelKSampleUpscaler:
         self.tile_size = tile_size
         self.is_tiled = False
         self.vae = vae
-        self.scheduler_func = scheduler_func
+        self.scheduler_func = impact_sampling.warned_on_its_provider(denoise, scheduler_func)
         self.tile_cnet = tile_cnet_opt
         self.tile_cnet_strength = tile_cnet_strength
 

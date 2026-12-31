@@ -191,6 +191,8 @@ def step_noise(seed):
 
 
 class StepSampler:
+    scheduler_func = None
+
     def __init__(self, draws):
         self.draws, self.seeds = draws, []
         self.params = (SimpleNamespace(get_model_object=lambda name: SimpleNamespace(latent_channels=4, latent_dimensions=2)), 7.0, "stand-in", "normal", [], [], 1.0)

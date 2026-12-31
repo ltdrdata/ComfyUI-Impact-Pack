@@ -18,23 +18,26 @@ def switch():
         patch.setattr(PromptServer, "instance", server, raising=False)
         from impact import impact_server  # noqa: F401
         from impact import util_nodes
-        yield SimpleNamespace(doit=util_nodes.GeneralSwitch.doit, sent=server.send_sync)
+        from comfy_execution.utils import CurrentNodeContext
+        yield SimpleNamespace(doit=util_nodes.GeneralSwitch.doit, sent=server.send_sync, running=CurrentNodeContext)
 
 
 def test_a_select_without_a_link_gives_none_and_says_which_switch(switch, caplog):
     caplog.set_level(logging.INFO)
-    result = switch.doit(select=9, sel_mode=False, input1=None, input2=None, unique_id="12", extra_pnginfo=None)
+    with switch.running("prompt", "12"):
+        result = switch.doit(select=9, sel_mode=False, input1=None, input2=None, unique_id="12", extra_pnginfo=None)
     assert result == (None, "", 9)
     assert "Switch (Any) 12: select is 9 and input9 has no link. It returns None. Linked inputs: input1, input2." in caplog.text
-    assert switch.sent.call_args_list == [call("impact-switch-none", {"node_id": "12", "select": 9}, "page"),
+    assert switch.sent.call_args_list == [call("impact-switch-none", {"node_id": "12", "prompt_id": "prompt", "select": 9}, "page"),
                                           call("impact-switch-select", {"node_id": "12", "select": 9, "workflow": None}, "page")]
 
 
 def test_a_selected_input_that_gave_none_is_passed_on_and_reported(switch, caplog):
     caplog.set_level(logging.INFO)
-    assert switch.doit(select=2, sel_mode=False, input1=None, input2=None, unique_id="12", extra_pnginfo=None) == (None, "input2", 2)
+    with switch.running("prompt", "12"):
+        assert switch.doit(select=2, sel_mode=False, input1=None, input2=None, unique_id="12", extra_pnginfo=None) == (None, "input2", 2)
     assert "Switch (Any) 12: select is 2 and input2 gave None. It returns None." in caplog.text
-    assert switch.sent.call_args_list == [call("impact-switch-none", {"node_id": "12", "select": 2}, "page"),
+    assert switch.sent.call_args_list == [call("impact-switch-none", {"node_id": "12", "prompt_id": "prompt", "select": 2}, "page"),
                                           call("impact-switch-select", {"node_id": "12", "select": 2, "workflow": None}, "page")]
 
 

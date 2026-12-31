@@ -6407,6 +6407,22 @@
             }
         }
     },
+    "SigmasSchedulerFuncProvider": {
+        "description": "让本节点包中带有 `scheduler_func_opt` 输入的节点使用其他节点生成的 SIGMAS 进行采样。此时该节点会忽略 `steps` 和 `scheduler`，并在带有这些控件的节点上显示警告。`denoise` 从 SIGMAS 的末尾取相应比例的步数，`start_at_step` 和 `end_at_step` 按 SIGMAS 的步数计算。区域采样器会保留最后一个 sigma 留下的噪声，请为其连接以 0 结尾的 SIGMAS。",
+        "display_name": "SIGMAS 调度器函数提供器",
+        "inputs": {
+            "sigmas": {
+                "name": "西格玛",
+                "tooltip": "完整的噪声调度，不要按降噪量截取：进行采样的节点会根据自己的 `denoise` 取其最后的步数。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "调度器函数",
+                "tooltip": "连接到 `scheduler_func_opt`。"
+            }
+        }
+    },
     "LoraWildcardSource": {
         "description": "通用 LoRA 通配符源：固定 / 随机 / 顺序 / 批量。选择类别（通配符文本文件）及对应的 LoRA 通配符，节点会自动应用 LoRA 并编码提示。",
         "display_name": "LoRA 通配符源 / 模式",

@@ -324,6 +324,10 @@ NOTE: The UltralyticsDetectorProvider node is not part of the ComfyUI-Impact-Pac
   * `KSampler (advanced/pipe)` - pipe version of KSamplerAdvacned
   * When converting the scheduler widget to input, refer to the `Impact Scheduler Adapter` node to resolve compatibility issues.
   * `GITSScheduler Func Provider` - Provides a scheduler function that uses GITSScheduler.
+  * `SIGMAS Scheduler Func Provider` - Lets a node of this pack with a `scheduler_func_opt` input, such as a Detailer, an upscaler provider or a KSampler of this pack, sample with the `SIGMAS` of another node. Connect the whole schedule, not one cut for a denoise.
+    * The node ignores its `steps` and `scheduler` then, and a warning on the node that has them says so. Its `denoise` takes that part of the steps from the end of the `SIGMAS`: 0.5 takes the last 8 of 16 steps. `start_at_step` and `end_at_step` count the steps of the `SIGMAS`.
+    * The Regional Samplers keep the noise that the last sigma leaves: for a picture without noise the `SIGMAS` must end at 0.
+    * A node of another pack with this input counts the steps itself. It samples the `SIGMAS` right only when it counts as many steps as they have, and gets a warning on the node otherwise.
   
 
 ### Batch/List Util

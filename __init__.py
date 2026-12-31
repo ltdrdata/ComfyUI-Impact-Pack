@@ -82,7 +82,7 @@ from .modules.impact.segs_nodes import (
 from .modules.impact.special_samplers import (
     KSamplerProvider, TwoSamplersForMask, TiledKSamplerProvider, KSamplerAdvancedProvider, TwoAdvancedSamplersForMask,
     NegativeConditioningPlaceholder, KSamplerBasicPipe, KSamplerAdvancedBasicPipe, RegionalSampler, RegionalSamplerAdvanced, CombineRegionalPrompts,
-    RegionalPrompt, CombineConditionings, ConcatConditionings, GITSSchedulerFuncProvider,
+    RegionalPrompt, CombineConditionings, ConcatConditionings, GITSSchedulerFuncProvider, SigmasSchedulerFuncProvider,
 )
 from .modules.impact.hf_nodes import (
     HF_TransformersClassifierProvider, SEGS_Classify,
@@ -352,7 +352,8 @@ NODE_CLASS_MAPPINGS = {
     "ImpactSEGSClassify": SEGS_Classify,
 
     "ImpactSchedulerAdapter": ImpactSchedulerAdapter,
-    "GITSSchedulerFuncProvider": GITSSchedulerFuncProvider
+    "GITSSchedulerFuncProvider": GITSSchedulerFuncProvider,
+    "SigmasSchedulerFuncProvider": SigmasSchedulerFuncProvider,
 }
 
 
@@ -511,6 +512,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
     "ImpactSchedulerAdapter": "Impact Scheduler Adapter",
     "GITSSchedulerFuncProvider": "GITSScheduler Func Provider",
+    "SigmasSchedulerFuncProvider": "SIGMAS Scheduler Func Provider",
     "ImpactNegativeConditioningPlaceholder": "Negative Cond Placeholder",
     "LoraWildcardSource": "Lora Wildcard Source / Modes",
     "TextWildcardSource": "Text Wildcard Source / Modes",

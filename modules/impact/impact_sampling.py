@@ -15,6 +15,7 @@ from comfy_api import feature_flags
 from comfy_execution.progress import get_progress_state
 from comfy_execution.utils import get_executing_context
 from server import BinaryEventTypes, PromptServer
+from impact.node_base import warn_on_node
 
 
 try:
@@ -206,6 +207,68 @@ def sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, s
     return calculate_sigmas(model, sampler_name if sampler_opt is None else "", scheduler, steps)
 
 
+class GivenSigmas:
+    """A SCHEDULER_FUNC of sigmas that another node made. They keep their own number of steps, whatever number is asked."""
+
+    def __init__(self, sigmas, silent=False):
+        self.sigmas = sigmas
+        self.steps = max(len(sigmas) - 1, 0)
+        self.silent = silent
+        self.warned_in = None
+        self.warned_of = set()
+
+    def __call__(self, model, sampler_name, steps):
+        if steps != self.steps:
+            self.warn("count", f"the given sigmas have {self.steps} steps, but the node counts its steps in a schedule of {steps}: it samples other steps than it means, or none")
+        return self.sigmas.clone()
+
+    def taken_by(self, denoise):
+        return round(self.steps * denoise)
+
+    def warn(self, about, text):
+        if self.silent:
+            return
+        run_of_the_node = get_executing_context()
+        if run_of_the_node is None or run_of_the_node is not self.warned_in:
+            self.warned_in, self.warned_of = run_of_the_node, set()
+        if about not in self.warned_of:
+            self.warned_of.add(about)
+            warn_on_node("scheduler_func_opt", text)
+
+    def warn_that_steps_is_ignored(self, denoise=None):
+        if denoise is None:
+            self.warn("steps", f"steps is ignored: the given sigmas have {self.steps} steps")
+        else:
+            sampled = self.taken_by(denoise)
+            taken = f"the last {sampled}" if sampled > 0 else "none"
+            self.warn("steps", f"steps is ignored: denoise {denoise:g} takes {taken} of the {self.steps} steps in the given sigmas")
+
+
+def steps_of_the_schedule(steps, scheduler_func):
+    if not isinstance(scheduler_func, GivenSigmas):
+        return steps
+
+    scheduler_func.warn_that_steps_is_ignored()
+    return scheduler_func.steps
+
+
+def steps_of_the_denoise(steps, denoise, scheduler_func):
+    """Returns the steps of the whole schedule, and how many of its last ones the denoise samples."""
+    if not isinstance(scheduler_func, GivenSigmas):
+        return math.floor(steps / denoise), steps
+
+    scheduler_func.warn_that_steps_is_ignored(denoise)
+    return scheduler_func.steps, scheduler_func.taken_by(denoise)
+
+
+def warned_on_its_provider(denoise, scheduler_func):
+    if not isinstance(scheduler_func, GivenSigmas):
+        return scheduler_func
+
+    scheduler_func.warn_that_steps_is_ignored(denoise)
+    return GivenSigmas(scheduler_func.sigmas, silent=True)
+
+
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
                      latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
                      span_part=None, refiner_start_at_step=None, first_sigma=None):
@@ -259,7 +322,7 @@ def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler
 
 
 def impact_sample(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent_image, denoise=1.0, sigma_ratio=1.0, sampler_opt=None, noise=None, scheduler_func=None):
-    advanced_steps = math.floor(steps / denoise)
+    advanced_steps, steps = steps_of_the_denoise(steps, denoise, scheduler_func)
     start_at_step = advanced_steps - steps
     end_at_step = start_at_step + steps
     return separated_sample(model, True, seed, advanced_steps, cfg, sampler_name, scheduler, positive, negative, latent_image,
@@ -269,8 +332,9 @@ def impact_sample(model, seed, steps, cfg, sampler_name, scheduler, positive, ne
 def ksampler_wrapper(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent_image, denoise,
                      refiner_ratio=None, refiner_model=None, refiner_clip=None, refiner_positive=None, refiner_negative=None, sigma_factor=1.0, noise=None, scheduler_func=None, sampler_opt=None):
 
+    advanced_steps, steps = steps_of_the_denoise(steps, denoise, scheduler_func)
+
     if refiner_ratio is None or refiner_model is None or refiner_clip is None or refiner_positive is None or refiner_negative is None:
-        advanced_steps = math.floor(steps / denoise)
         start_at_step = advanced_steps - steps
         end_at_step = start_at_step + steps
 
@@ -278,7 +342,6 @@ def ksampler_wrapper(model, seed, steps, cfg, sampler_name, scheduler, positive,
                                           positive, negative, latent_image, start_at_step, end_at_step, False,
                                           sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func)
     else:
-        advanced_steps = math.floor(steps / denoise)
         start_at_step = advanced_steps - steps
         end_at_step = start_at_step + math.floor(steps * (1.0 - refiner_ratio))
 
@@ -401,7 +464,7 @@ class KSamplerWrapper:
 
     def __init__(self, model, seed, steps, cfg, sampler_name, scheduler, positive, negative, denoise, scheduler_func=None):
         self.params = model, seed, steps, cfg, sampler_name, scheduler, positive, negative, denoise
-        self.scheduler_func = scheduler_func
+        self.scheduler_func = warned_on_its_provider(denoise, scheduler_func)
 
     def sample(self, latent_image, hook=None):
         model, seed, steps, cfg, sampler_name, scheduler, positive, negative, denoise = self.params
