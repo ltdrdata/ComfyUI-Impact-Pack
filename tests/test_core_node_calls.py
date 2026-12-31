@@ -115,13 +115,6 @@ def test_the_recovery_step_of_an_sde_sampler_starts_from_a_latent_sampled_only_u
     assert torch.all(first == 0) and sampled_only_under_the_mask(recovery)
 
 
-def test_the_refiner_starts_from_a_latent_sampled_only_under_the_mask(runtime, half_masked):
-    runtime.sampling.ksampler_wrapper("model", 0, 4, 7.0, "euler", "simple", "positive", "negative", half_masked.latent, 1.0, refiner_ratio=0.5,
-                                      refiner_model="refiner", refiner_clip="clip", refiner_positive="positive", refiner_negative="negative")
-    first, refiner = half_masked.given
-    assert torch.all(first == 0) and sampled_only_under_the_mask(refiner)
-
-
 class Fill:
     params = ("model",)
     scheduler_func = None

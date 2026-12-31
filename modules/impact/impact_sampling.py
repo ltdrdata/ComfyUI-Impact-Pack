@@ -1,6 +1,8 @@
 import copy
+import functools
 import inspect
 import logging
+from typing import NamedTuple
 
 import nodes
 from comfy.k_diffusion import sampling as k_diffusion_sampling
@@ -113,6 +115,39 @@ def with_noise_of_the_whole_schedule(sampler, total_sigmas):
             sampler = copy.copy(sampler)
             sampler.sampler_function = ksampler(sampler_name, total_sigmas).sampler_function
     return sampler
+
+
+class WholeSampling(NamedTuple):
+    """A sampling that models do in parts: the latent that it starts from, and the step of the schedule that it starts at."""
+    latent_image: dict
+    start_at_step: int
+
+
+def going_on_from(sampler, latent):
+    """ComfyUI starts a KSAMPLER from its noise and its latent image, and takes the same two for what a noise mask keeps. So a part that goes on
+    is given the noise and the latent image of the whole sampling, and starts from `latent`, the one that the part before it returned."""
+    of_the_sampler = sampler.sampler_function
+
+    @functools.wraps(of_the_sampler)
+    def sampler_function(model, x, sigmas, **kwargs):
+        of_the_part = model.inner_model.inner_model
+        x = of_the_part.model_sampling.noise_scaling(sigmas[0], torch.zeros_like(x), of_the_part.process_latent_in(latent.to(x)))
+        return of_the_sampler(model, x, sigmas, **kwargs)
+
+    sampler = copy.copy(sampler)
+    sampler.sampler_function = sampler_function
+    return sampler
+
+
+def with_mask_over(model, sigmas):
+    """Differential Diffusion opens a noise mask from the first sigma of its sampler to the last one. The mask function of this model is given `sigmas` in place of those of its sampler."""
+    of_the_model = model.model_options.get("denoise_mask_function")
+    if of_the_model is None:
+        return model
+
+    model = model.clone()
+    model.set_model_denoise_mask_function(lambda sigma, denoise_mask, extra_options: of_the_model(sigma, denoise_mask, extra_options={**extra_options, "sigmas": sigmas.to(sigma.device)}))
+    return model
 
 
 PREVIEW_WINDOW = "impact_preview_window"
@@ -271,10 +306,12 @@ def warned_on_its_provider(denoise, scheduler_func):
 
 def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler, positive, negative,
                      latent_image, start_at_step, end_at_step, return_with_leftover_noise, sigma_ratio=1.0, sampler_opt=None, noise=None, callback=None, scheduler_func=None,
-                     span_part=None, refiner_start_at_step=None, first_sigma=None):
+                     span_part=None, first_sigma=None, part_of=None):
 
     total_sigmas = sigmas_of_the_schedule(model, sampler_name, scheduler, steps, sampler_opt, scheduler_func)
     sigmas = total_sigmas
+    if part_of is not None:
+        sigmas_of_the_whole = total_sigmas[part_of.start_at_step:] * sigma_ratio
 
     if end_at_step is not None and end_at_step < (len(total_sigmas) - 1):
         sigmas = total_sigmas[:end_at_step + 1]
@@ -305,13 +342,25 @@ def separated_sample(model, add_noise, seed, steps, cfg, sampler_name, scheduler
 
     if sampler_opt is None:
         impact_sampler = ksampler(sampler_name, total_sigmas)
-    elif refiner_start_at_step is not None and refiner_start_at_step < len(total_sigmas) - 1:
+    elif part_of is not None and (start_at_step > part_of.start_at_step or end_at_step < len(total_sigmas) - 1):
         impact_sampler = with_noise_of_the_whole_schedule(sampler_opt, total_sigmas)
     else:
         impact_sampler = sampler_opt
 
     if len(sigmas) == 0 or (len(sigmas) == 1 and sigmas[0] == 0):
         return latent_image
+
+    if part_of is not None:
+        model = with_mask_over(model, sigmas_of_the_whole)
+        if start_at_step > part_of.start_at_step:
+            if hasattr(impact_sampler, "sampler_function"):
+                impact_sampler = going_on_from(impact_sampler, latent_image["samples"])
+                latent_image = part_of.latent_image
+            else:
+                # Such a sampler has no noise and latent image of its own for a noise mask: it is given no noise, and the latent without noise where the mask keeps it.
+                add_noise, noise = False, None
+                if "noise_mask" in latent_image:
+                    latent_image = composite_masked(part_of.latent_image, latent_image, latent_image["noise_mask"])
 
     res = sample_with_custom_noise(model, add_noise, seed, cfg, positive, negative, impact_sampler, sigmas, latent_image, noise=noise, callback=callback)
 
@@ -345,17 +394,16 @@ def ksampler_wrapper(model, seed, steps, cfg, sampler_name, scheduler, positive,
         start_at_step = advanced_steps - steps
         end_at_step = start_at_step + math.floor(steps * (1.0 - refiner_ratio))
 
-        # Both parts have the same seed. An SDE sampler that made its noise for each part alone would add the same noise twice.
+        # The two parts are one sampling. Both are given its seed, its noise and its latent image: a noise mask keeps the latent image with the noise of
+        # each step, and an SDE sampler in WHOLE_SCHEDULE_NOISE_SAMPLERS that made its noise for each part alone would add the same noise twice.
+        whole = WholeSampling(latent_image, start_at_step)
         temp_latent = separated_sample(model, True, seed, advanced_steps, cfg, sampler_name, scheduler,
-                                       positive, negative, latent_image, start_at_step, end_at_step, True,
-                                       sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func, refiner_start_at_step=end_at_step)
+                                       positive, negative, latent_image, start_at_step, end_at_step, end_at_step < advanced_steps,
+                                       sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func, part_of=whole)
 
-        if 'noise_mask' in latent_image:
-            temp_latent = composite_masked(latent_image, temp_latent, latent_image['noise_mask'])
-
-        refined_latent = separated_sample(refiner_model, False, seed, advanced_steps, cfg, sampler_name, scheduler,
-                                          refiner_positive, refiner_negative, temp_latent, end_at_step, advanced_steps + 1, False,
-                                          sigma_ratio=sigma_factor, sampler_opt=sampler_opt, scheduler_func=scheduler_func, refiner_start_at_step=end_at_step)
+        refined_latent = separated_sample(refiner_model, True, seed, advanced_steps, cfg, sampler_name, scheduler,
+                                          refiner_positive, refiner_negative, temp_latent, end_at_step, advanced_steps, False,
+                                          sigma_ratio=sigma_factor, sampler_opt=sampler_opt, noise=noise, scheduler_func=scheduler_func, part_of=whole)
 
     return refined_latent
 

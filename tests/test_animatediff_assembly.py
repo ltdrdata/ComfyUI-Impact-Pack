@@ -375,6 +375,13 @@ class ExactDenoiserOfUnitGaussianLatents(torch.nn.Module):
         return x * sigma / torch.sqrt(sigma ** 2 + 1)
 
 
+class DenoiserThatLooksAround(ExactDenoiserOfUnitGaussianLatents):
+    """What it makes of a place depends on the places around it, as it does with a diffusion model."""
+
+    def forward(self, x, timesteps, **kwargs):
+        return super().forward(torch.nn.functional.avg_pool2d(x, 3, 1, 1), timesteps, **kwargs)
+
+
 @pytest.fixture
 def video(core, detailer_nodes, monkeypatch, tmp_path):
     import comfy.latent_formats
@@ -391,33 +398,36 @@ def video(core, detailer_nodes, monkeypatch, tmp_path):
     shown = Mock()
     monkeypatch.setattr(PromptServer.instance, "send_sync", shown, raising=False)
 
-    def model():
+    def model(denoiser=ExactDenoiserOfUnitGaussianLatents, kind="EPS", latent_format=comfy.latent_formats.LatentFormat):
         config = comfy.supported_models_base.BASE({"disable_unet_model_creation": True})
-        config.latent_format = comfy.latent_formats.LatentFormat()
-        base = comfy.model_base.BaseModel(config, model_type=comfy.model_base.ModelType.EPS)
-        base.diffusion_model = ExactDenoiserOfUnitGaussianLatents(base.model_sampling.sigma)
+        config.latent_format = latent_format()
+        base = comfy.model_base.BaseModel(config, model_type=comfy.model_base.ModelType[kind])
+        base.diffusion_model = denoiser(base.model_sampling.sigma)
         return comfy.model_patcher.ModelPatcher(base, load_device=torch.device("cpu"), offload_device=torch.device("cpu"))
 
     vae = SimpleNamespace(encode=lambda image: torch.nn.functional.interpolate(image.movedim(-1, 1), scale_factor=1 / 8).repeat(1, 2, 1, 1)[:, :4],
                           decode=lambda latent: torch.nn.functional.interpolate(latent[:, :3], scale_factor=8).movedim(1, -1),
                           spacial_compression_encode=lambda: 8)
     cond = [[torch.zeros(1, 1, 8), {}]]
-    regions = [core.SEG(None, np.ones((64, 64), np.float32), 1.0, box, box, "tile") for box in ((0, 0, 64, 64), (64, 0, 128, 64))]
+    whole, right_half = np.ones((64, 64), np.float32), np.repeat([0.0, 1.0], 32).astype(np.float32) * np.ones((64, 1), np.float32)
 
-    def detail(hook=None, sampler_name="euler", refiner_ratio=None, picture=False, scheduler_func=None):
-        pipe = model(), object(), vae, cond, cond
-        refiner = None if refiner_ratio is None else (model(), object(), vae, cond, cond)
+    def detail(hook=None, sampler_name="euler", refiner_ratio=None, picture=False, scheduler_func=None, mask=whole, noise_mask_feather=0, denoiser=ExactDenoiserOfUnitGaussianLatents,
+               kind="EPS", models=None, steps=5, scheduler="normal", denoise=0.5):
+        of_the_detailer, of_the_refiner = models or (model(denoiser, kind), model(denoiser, kind))
+        pipe = of_the_detailer, object(), vae, cond, cond
+        refiner = None if refiner_ratio is None else (of_the_refiner, object(), vae, cond, cond)
+        regions = [core.SEG(None, mask, 1.0, box, box, "tile") for box in ((0, 0, 64, 64), (64, 0, 128, 64))]
         if picture:
             return DetailerForEachPipe().doit(
-                torch.full((1, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, 5, 1.0, sampler_name, "normal", 0.5, 0, True, True, pipe, "",
-                refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, scheduler_func_opt=scheduler_func)[0]
+                torch.full((1, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, steps, 1.0, sampler_name, scheduler, denoise, 0, True, True, pipe, "",
+                refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, noise_mask_feather=noise_mask_feather, scheduler_func_opt=scheduler_func)[0]
         return detailer_nodes[0].DetailerForEachPipeForAnimateDiff.doit(
-            torch.full((3, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, 5, 1.0, sampler_name, "normal", 0.5, 0, pipe,
-            refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, scheduler_func_opt=scheduler_func)[0]
+            torch.full((3, 64, 128, 3), 0.25), ((64, 128), regions), 64, True, 64, 1, steps, 1.0, sampler_name, scheduler, denoise, 0, pipe,
+            refiner_ratio=refiner_ratio, detailer_hook=hook, refiner_basic_pipe_opt=refiner, noise_mask_feather=noise_mask_feather, scheduler_func_opt=scheduler_func)[0]
 
     other_hooks = {"CoreML": hooks.CoreMLHook("512x512"), "Preview": hooks.PreviewDetailerHook("1", 95),
                    "VariationNoise": hooks.VariationNoiseDetailerHookProvider(3, 0.5)}
-    return SimpleNamespace(detail=detail, hooks=hooks, other_hooks=other_hooks, shown=shown)
+    return SimpleNamespace(detail=detail, model=model, cond=cond, hooks=hooks, other_hooks=other_hooks, shown=shown, whole=whole, right_half=right_half)
 
 
 def painter(value):
@@ -568,3 +578,88 @@ def test_a_sampler_without_a_sampler_function_samples_with_a_refiner(video):
     frames = video.detail(video.hooks.CustomSamplerDetailerHookProvider(Sampler()), refiner_ratio=0.4)
 
     torch.testing.assert_close(frames, torch.full((3, 64, 128, 3), 0.75), rtol=0, atol=1 / 255)
+
+
+@pytest.mark.parametrize("picture", [False, True], ids=["video", "picture"])
+@pytest.mark.parametrize("kind", ["EPS", "FLOW"])
+@pytest.mark.parametrize("noise_mask_feather", [0, 8], ids=["hard mask", "feathered mask"])
+@pytest.mark.parametrize("refiner_ratio", [0.2, 0.4, 1.0], ids=["refiner of 1 step", "refiner of 2 steps", "refiner of every step"])
+def test_a_refiner_that_is_the_model_of_the_detailer_draws_under_a_mask_what_the_detailer_draws_without_a_refiner(video, refiner_ratio, noise_mask_feather, kind, picture):
+    drawing = dict(picture=picture, mask=video.right_half, noise_mask_feather=noise_mask_feather, denoiser=DenoiserThatLooksAround, kind=kind)
+
+    torch.testing.assert_close(video.detail(refiner_ratio=refiner_ratio, **drawing), video.detail(**drawing), rtol=0, atol=1e-5)
+
+
+def test_a_refiner_that_is_the_model_of_the_detailer_keeps_under_a_mask_the_noise_that_a_hook_gave_the_detailer(video):
+    drawing = dict(hook=video.other_hooks["VariationNoise"], picture=True, mask=video.right_half, denoiser=DenoiserThatLooksAround)
+
+    assert torch.equal(video.detail(refiner_ratio=0.4, **drawing), video.detail(**drawing))
+
+
+@pytest.mark.parametrize("refiner_ratio", [0.0, 0.5], ids=["refiner without a step", "refiner of 3 steps"])
+def test_a_refiner_stops_at_the_step_that_the_detailer_stops_at_without_a_refiner_in_a_schedule_of_more_steps_than_asked(video, refiner_ratio):
+    drawing = dict(picture=True, scheduler="ddim_uniform", steps=6, denoise=0.4, denoiser=DenoiserThatLooksAround)
+
+    assert torch.equal(video.detail(refiner_ratio=refiner_ratio, **drawing), video.detail(**drawing))
+
+
+@pytest.mark.parametrize("kinds", [("EPS", "FLOW"), ("FLOW", "EPS")], ids=["EPS then FLOW", "FLOW then EPS"])
+def test_without_a_mask_a_refiner_of_another_kind_of_model_goes_on_as_ksampler_advanced_of_comfyui_does_without_added_noise(core, video, kinds):
+    import comfy.latent_formats
+    import nodes
+    model, refiner = (video.model(kind=kind, latent_format=comfy.latent_formats.SDXL) for kind in kinds)
+    picture = {"samples": torch.linspace(-1, 1, 4 * 8 * 8).reshape(1, 4, 8, 8)}
+
+    detailed = core.impact_sampling.ksampler_wrapper(model, 1, 10, 1.0, "euler", "normal", video.cond, video.cond, picture, 1.0, refiner_ratio=0.4,
+                                                     refiner_model=refiner, refiner_clip=object(), refiner_positive=video.cond, refiner_negative=video.cond)
+
+    advanced = nodes.KSamplerAdvanced()
+    with_noise = advanced.sample(model, "enable", 1, 10, 1.0, "euler", "normal", video.cond, video.cond, picture, 0, 6, "enable")[0]
+    expected = advanced.sample(refiner, "disable", 1, 10, 1.0, "euler", "normal", video.cond, video.cond, with_noise, 6, 10, "disable")[0]
+    torch.testing.assert_close(detailed["samples"], expected["samples"], rtol=0, atol=1e-5)
+
+
+@pytest.mark.parametrize("noise_mask_feather", [0, 8], ids=["hard mask", "feathered mask"])
+def test_the_mask_function_of_each_model_is_told_the_sigmas_of_both_parts_in_the_schedule_of_its_own_model_and_stays_on_the_model(core, video, noise_mask_feather):
+    told = {}
+
+    def model(kind):
+        model = video.model(kind=kind)
+        model.set_model_denoise_mask_function(lambda sigma, denoise_mask, extra_options: told.setdefault(kind, extra_options["sigmas"]) is None or denoise_mask)
+        return model
+
+    models = model("EPS"), model("FLOW")
+    of_the_user = [of_the_kind.model_options["denoise_mask_function"] for of_the_kind in models]
+    video.detail(refiner_ratio=0.4, picture=True, mask=video.right_half, noise_mask_feather=noise_mask_feather, models=models)
+
+    for kind, of_the_kind, mask_function in zip(("EPS", "FLOW"), models, of_the_user):
+        torch.testing.assert_close(told[kind], core.impact_sampling.calculate_sigmas(of_the_kind, "euler", "normal", 10)[5:], rtol=0, atol=0)
+        assert of_the_kind.model_options["denoise_mask_function"] is mask_function
+
+
+def test_a_sampler_of_the_hook_without_noise_of_its_own_keeps_its_sampler_function_after_a_refiner(video):
+    import comfy.samplers
+    sampler = comfy.samplers.sampler_object("euler")
+    of_the_sampler = sampler.sampler_function
+    drawing = dict(picture=True, mask=video.right_half, denoiser=DenoiserThatLooksAround)
+
+    detailed = video.detail(video.hooks.CustomSamplerDetailerHookProvider(sampler), refiner_ratio=0.4, **drawing)
+
+    assert sampler.sampler_function is of_the_sampler
+    assert torch.equal(detailed, video.detail(**drawing))
+
+
+@pytest.mark.parametrize("mask", ["whole", "right_half"])
+def test_a_sampler_without_a_sampler_function_goes_on_in_the_refiner_from_what_it_returned_under_the_mask_and_is_given_no_noise(video, mask):
+    import comfy.samplers
+    given = []
+
+    class Sampler(comfy.samplers.Sampler):
+        def sample(self, model_wrap, sigmas, extra_args, callback, noise, latent_image=None, denoise_mask=None, disable_pbar=False):
+            given.append((noise, latent_image, denoise_mask))
+            return latent_image + 0.25
+
+    video.detail(video.hooks.CustomSamplerDetailerHookProvider(Sampler()), refiner_ratio=0.4, picture=True, mask=getattr(video, mask))
+
+    for (_, clean, _), (noise, gone_on_from, under_the_mask) in zip(given[0::2], given[1::2]):
+        assert torch.equal(gone_on_from, clean + 0.25 * under_the_mask) and not noise.any()
