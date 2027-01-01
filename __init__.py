@@ -72,7 +72,7 @@ from .modules.impact.util_nodes import (
     StringSelector, StringListToString, WildcardPromptFromString, RemoveNoiseMask, ImpactLogger, ImpactDummyInput,
 )
 from .modules.impact.segs_nodes import (
-    EmptySEGS, MediaPipeFaceMeshToSEGS, MaskToSEGS, MaskToSEGS_for_AnimateDiff, DefaultImageForSEGS, SetImagesOfSEGS, RemoveImageFromSEGS, SEGSApplyCropRegionHook, ControlNetApplySEGS,
+    EmptySEGS, MediaPipeFaceMeshToSEGS, MaskToSEGS, MaskToSEGS_for_AnimateDiff, DefaultImageForSEGS, RemoveImageFromSEGS, SEGSApplyCropRegionHook, ControlNetApplySEGS,
     ControlNetApplyAdvancedSEGS, ControlNetClearSEGS, IPAdapterApplySEGS, DecomposeSEGS, AssembleSEGS, DecomposeSEGSList, AssembleSEGSList,
     From_SEG_ELT, Edit_SEG_ELT, Dilate_SEG_ELT, DilateMask, GaussianBlurMask, DilateMaskInSEGS, GaussianBlurMaskInSEGS, SEG_ELT_BBOX_ScaleBy,
     From_SEG_ELT_bbox, From_SEG_ELT_crop_region, Count_Elts_in_SEGS, SegsToCombinedMask, SEGSUpscaler, SEGSUpscalerPipe, SEGSDetailer, SEGSPreview,
@@ -200,7 +200,7 @@ NODE_CLASS_MAPPINGS = {
     "MaskListToMaskBatch": MaskListToMaskBatch,
     "ImageListToImageBatch": ImageListToImageBatch,
     "SetDefaultImageForSEGS": DefaultImageForSEGS,
-    "ImpactSetImagesOfSEGS": SetImagesOfSEGS,
+    # "ImpactSetImagesOfSEGS": SetImagesOfSEGS,  # disabled for now: the node is being reworked
     "RemoveImageFromSEGS": RemoveImageFromSEGS,
     "ImpactSEGSApplyCropRegionHook": SEGSApplyCropRegionHook,
 
@@ -488,7 +488,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ImpactIsNotEmptySEGS": "SEGS isn't Empty",
     "ImpactIsNotEmptyMask": "MASK isn't Empty",
     "SetDefaultImageForSEGS": "Set Default Image for SEGS",
-    "ImpactSetImagesOfSEGS": "Set Images of SEGS",
+    # "ImpactSetImagesOfSEGS": "Set Images of SEGS",  # disabled for now: the node is being reworked
     "RemoveImageFromSEGS": "Remove Image from SEGS",
     "ImpactSEGSApplyCropRegionHook": "Apply Crop Region Hook (SEGS)",
 
