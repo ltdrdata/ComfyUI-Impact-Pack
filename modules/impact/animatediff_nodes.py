@@ -80,7 +80,7 @@ class SEGSDetailerForAnimateDiff:
 
             cropped_positive = [
                 [condition, {
-                    k: core.crop_condition_mask(v, image_frames, seg.crop_region) if k == "mask" else v
+                    k: core.crop_condition_mask(v, image_frames.shape[1:3], seg.crop_region) if k == "mask" else v
                     for k, v in details.items()
                 }]
                 for condition, details in positive
@@ -88,7 +88,7 @@ class SEGSDetailerForAnimateDiff:
 
             cropped_negative = [
                 [condition, {
-                    k: core.crop_condition_mask(v, image_frames, seg.crop_region) if k == "mask" else v
+                    k: core.crop_condition_mask(v, image_frames.shape[1:3], seg.crop_region) if k == "mask" else v
                     for k, v in details.items()
                 }]
                 for condition, details in negative

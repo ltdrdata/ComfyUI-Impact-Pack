@@ -378,29 +378,8 @@ class DetailerForEach:
             seg_seed = seed + i if seg_seed is None else seg_seed
 
             cropped_controls = {}
-            if not isinstance(positive, str):
-                cropped_positive = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in positive
-                ]
-            else:
-                cropped_positive = positive
-
-            if not isinstance(negative, str):
-                cropped_negative = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in negative
-                ]
-            else:
-                cropped_negative = negative
+            cropped_positive = core.crop_conditioning(positive, image.shape[1:3], seg.crop_region, cropped_controls)
+            cropped_negative = core.crop_conditioning(negative, image.shape[1:3], seg.crop_region, cropped_controls)
 
             if wildcard_item and wildcard_item.strip() == '[SKIP]':
                 continue
@@ -597,29 +576,8 @@ class DetailerForEachAutoRetry:
             seg_seed = seed + i if seg_seed is None else seg_seed
 
             cropped_controls = {}
-            if not isinstance(positive, str):
-                cropped_positive = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in positive
-                ]
-            else:
-                cropped_positive = positive
-
-            if not isinstance(negative, str):
-                cropped_negative = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in negative
-                ]
-            else:
-                cropped_negative = negative
+            cropped_positive = core.crop_conditioning(positive, image.shape[1:3], seg.crop_region, cropped_controls)
+            cropped_negative = core.crop_conditioning(negative, image.shape[1:3], seg.crop_region, cropped_controls)
 
             if wildcard_item and wildcard_item.strip() == '[SKIP]':
                 continue

@@ -5,6 +5,7 @@ import impact.impact_server
 from nodes import MAX_RESOLUTION
 
 from . import core
+from . import impact_sampling
 from .core import SEG
 import impact.utils as utils
 from impact.node_base import ImpactNode, warn_on_node
@@ -109,23 +110,8 @@ class SEGSDetailer:
                     cropped_mask = None
 
                 cropped_controls = {}
-                cropped_positive = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in positive
-                ]
-
-                cropped_negative = [
-                    [condition, {
-                        k: core.crop_condition_mask(v, image, seg.crop_region) if k == "mask" else
-                           core.crop_condition_control(v, image, seg.crop_region, cropped_controls) if k == "control" else v
-                        for k, v in details.items()
-                    }]
-                    for condition, details in negative
-                ]
+                cropped_positive = core.crop_conditioning(positive, image.shape[1:3], seg.crop_region, cropped_controls)
+                cropped_negative = core.crop_conditioning(negative, image.shape[1:3], seg.crop_region, cropped_controls)
 
                 if not (isinstance(model, str) and model == "DUMMY"):
                     enhanced_image, cnet_pils = core.enhance_detail(cropped_image, model, clip, vae, guide_size, guide_size_for, max_size,
@@ -169,6 +155,118 @@ class SEGSDetailer:
 
         return segs, cnet_pil_list
 
+
+
+def places_in_the_lists_of(segs):
+    """SEGSToImageList and SEGSToMaskList make one item of each SEG, and one of SEGS without a SEG. Returns the size of the picture and the SEG of each item
+    in that order, and None for an item of SEGS without a SEG."""
+    return [place for size, items in segs for place in ([(size, seg) for seg in items] or [None])]
+
+
+def at(values, index):
+    """The value of an input that came as a list for one item: the last one again past its end, as ComfyUI gives it to a node that it runs for each item."""
+    return None if values is None else values[min(index, len(values) - 1)]
+
+
+class SEGSDetailerAdvanced(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="SEGSDetailerAdvanced",
+            display_name="SEGSDetailer (Advanced)",
+            category="ImpactPack/Detailer",
+            description="Samples steps of the detail of each SEG, as KSampler (Advanced) samples steps of a picture. It only samples: "
+                        "cut the areas out with 'SEGSToImageList', with the picture as its fallback_image_opt, scale and encode them, "
+                        "and connect the latents, one for each SEG in the order of the SEGS.\n"
+                        "A latent that it returns with leftover noise can go on in another SEGSDetailer (Advanced), which may have another model: "
+                        "that node keeps the area outside the noise mask as the node that began the sampling got it. "
+                        "For a feathered mask, blur the masks of the SEGS and give the model of every node Differential Diffusion.\n"
+                        "Decode the latents, give the pictures to the SEGS with 'Set Images of SEGS', and paste them with 'SEGSPaste'.",
+            is_input_list=True,
+            inputs=[
+                io.Custom("SEGS").Input("segs", tooltip="The areas of the latents. The masks and the ControlNets of the conditioning are cropped to the area of each SEG, and a ControlNet or IPAdapter that a SEG carries is applied."),
+                io.Latent.Input("latent", tooltip="One latent for each SEG, in the order of the SEGS: the encoded area, or what another SEGSDetailer (Advanced) returned with leftover noise.\n"
+                                                  "Scale each area to sides that the VAE encodes without a rest, multiples of 8 or 16 with most models: the VAE cuts the rest off, and the detail comes back shifted."),
+                io.Custom("BASIC_PIPE").Input("basic_pipe", tooltip="The model and the conditioning of the steps of this node."),
+                io.Boolean.Input("add_noise", default=True, label_on="enable", label_off="disable",
+                                 tooltip="enable: a sampling begins here, with the noise of noise_seed.\ndisable: the node adds no noise, and goes on with the sampling of a latent that another SEGSDetailer (Advanced) returned."),
+                io.Int.Input("noise_seed", default=0, min=0, max=0xffffffffffffffff, control_after_generate=True,
+                             tooltip="The seed of the noise that add_noise adds, and of the noise that the sampler draws in the steps of this node.\n"
+                                     "Give each node of a row another seed: with the seed of the node before, a sampler that draws noise in each step draws the same noise again.\n"
+                                     "The dpmpp SDE samplers draw from one noise of the whole schedule: give the nodes of a row one seed with them."),
+                io.Int.Input("steps", default=20, min=1, max=10000, tooltip="The steps of the whole schedule, as in KSampler (Advanced)."),
+                io.Float.Input("cfg", default=8.0, min=0.0, max=100.0),
+                io.Combo.Input("sampler_name", options=comfy.samplers.KSampler.SAMPLERS),
+                io.Combo.Input("scheduler", options=core.get_schedulers()),
+                io.Int.Input("start_at_step", default=0, min=0, max=10000, tooltip="The step of the schedule that this node starts at. A later start keeps more of the picture, as a lower denoise does."),
+                io.Int.Input("end_at_step", default=10000, min=0, max=10000, tooltip="The step of the schedule that this node stops at."),
+                io.Boolean.Input("return_with_leftover_noise", default=False, label_on="enable", label_off="disable",
+                                 tooltip="enable: the latent keeps the noise that is left, for another SEGSDetailer (Advanced) to go on with.\ndisable: the latent has no noise left."),
+                io.Boolean.Input("noise_mask", default=True, label_on="enabled", label_off="disabled",
+                                 tooltip="enabled: a latent without a noise mask gets the mask of its SEG, so that only the masked part changes.\ndisabled: the latent is sampled as it comes."),
+                io.Custom("SCHEDULER_FUNC").Input("scheduler_func_opt", optional=True),
+                io.Sampler.Input("sampler_opt", optional=True, tooltip="Samples in the place of sampler_name."),
+                io.Noise.Input("noise_opt", optional=True, tooltip="The noise that add_noise adds, in the place of the noise of noise_seed. The sampler then draws the noise of its steps from the seed of this noise.\n"
+                                                                   "Without add_noise it is not read."),
+            ],
+            outputs=[
+                io.Latent.Output(display_name="latent", is_output_list=True),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, segs, latent, basic_pipe, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, start_at_step, end_at_step, return_with_leftover_noise,
+                noise_mask, scheduler_func_opt=None, sampler_opt=None, noise_opt=None):
+        places = places_in_the_lists_of(segs)
+        if len(latent) != len(places):
+            raise ValueError(f"[Impact Pack] SEGSDetailer (Advanced): {len(latent)} latents for {len(places)} SEGs. Connect one latent for each SEG, in the order of the SEGS.")
+
+        sampled = []
+        for index, (place, latent_image) in enumerate(zip(places, latent)):
+            if place is None:
+                sampled.append(latent_image)
+                continue
+
+            size, seg = place
+            model, _, vae, positive, negative = at(basic_pipe, index)
+            if at(noise_mask, index) and "noise_mask" not in latent_image:
+                mask = utils.to_tensor(seg.cropped_mask)
+                latent_image = {**latent_image, "noise_mask": mask.reshape(-1, 1, *mask.shape[-2:])}
+
+            cropped_controls = {}
+            positive = core.crop_conditioning(positive, size, seg.crop_region, cropped_controls)
+            negative = core.crop_conditioning(negative, size, seg.crop_region, cropped_controls)
+
+            if seg.control_net_wrapper is not None:
+                positive, negative, _ = seg.control_net_wrapper.apply(positive, negative, cls.picture_as_sampled(seg, latent_image, vae), cls.mask_of(latent_image))
+                model, _ = seg.control_net_wrapper.doit_ipadapter(model)
+
+            sampled.append(impact_sampling.sample_a_part(
+                model, at(add_noise, index), at(noise_seed, index), at(steps, index), at(cfg, index), at(sampler_name, index), at(scheduler, index), positive, negative,
+                latent_image, at(start_at_step, index), at(end_at_step, index), at(return_with_leftover_noise, index),
+                sampler_opt=at(sampler_opt, index), noise_opt=at(noise_opt, index), scheduler_func=at(scheduler_func_opt, index)))
+
+        return io.NodeOutput(sampled)
+
+    @staticmethod
+    def picture_as_sampled(seg, latent_image, vae):
+        """The picture of the SEG in the size of its latent, for a ControlNet of the SEG that reads it."""
+        if not seg.control_net_wrapper.reads_the_picture():
+            return None
+        if seg.cropped_image is None:
+            raise ValueError("[Impact Pack] SEGSDetailer (Advanced): a ControlNet of the SEGS reads the picture of each SEG, and these SEGS have no pictures. Give them their pictures with 'Set Default Image for SEGS'.")
+
+        ratio = vae.spacial_compression_decode()
+        h, w = latent_image["samples"].shape[-2:]
+        return utils.tensor_resize(utils.to_tensor(seg.cropped_image), w * ratio, h * ratio)
+
+    @staticmethod
+    def mask_of(latent_image):
+        """The noise mask of the latent, one for each frame as the Detailers give it to the preprocessor of a ControlNet."""
+        if "noise_mask" not in latent_image:
+            return None
+        mask = latent_image["noise_mask"]
+        return mask.reshape(-1, *mask.shape[-2:])
 
 
 class SEGSPaste(ImpactNode):
@@ -1846,6 +1944,45 @@ class RemoveImageFromSEGS(ImpactNode):
             return io.NodeOutput(segs)
 
 
+class SetImagesOfSEGS(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="ImpactSetImagesOfSEGS",
+            display_name="Set Images of SEGS",
+            category="ImpactPack/Util",
+            description="Gives each SEG its picture from a list of pictures, one for each SEG in the order of the SEGS, resized to the area of the SEG.\n"
+                        "'SEGSPaste' pastes these pictures onto the image. Use it for areas that were detailed outside a Detailer, as with 'SEGSDetailer (Advanced)'.\n"
+                        "SEGS that were made for a picture of another size than the one that is detailed lose resolution here: match them to that picture first, with 'Set Default Image for SEGS'.",
+            is_input_list=True,
+            inputs=[
+                io.Custom("SEGS").Input("segs"),
+                io.Image.Input("images", tooltip="One picture for each SEG, in the order of the SEGS, as 'SEGSToImageList' gives them."),
+            ],
+            outputs=[io.Custom("SEGS").Output(is_output_list=True)],
+        )
+
+    @classmethod
+    def execute(cls, segs, images):
+        places = places_in_the_lists_of(segs)
+        if len(images) != len(places):
+            raise ValueError(f"[Impact Pack] Set Images of SEGS: {len(images)} pictures for {len(places)} SEGs. Connect one picture for each SEG, in the order of the SEGS.")
+
+        pictures = iter(images)
+        results = []
+        for header, items in segs:
+            if not items:
+                next(pictures)
+            results.append((header, [SEG(cls.fitted(next(pictures), seg.crop_region), *seg[1:]) for seg in items]))
+
+        return io.NodeOutput(results)
+
+    @staticmethod
+    def fitted(picture, crop_region):
+        x1, y1, x2, y2 = crop_region
+        return utils.tensor_resize(picture, x2 - x1, y2 - y1).numpy()
+
+
 class SEGSApplyCropRegionHook(ImpactNode):
     @classmethod
     def define_schema(cls):
@@ -2134,23 +2271,8 @@ class SEGSUpscaler:
             seg_seed = seed + i
 
             cropped_controls = {}
-            cropped_positive = [
-                [condition, {
-                    k: core.crop_condition_mask(v, new_image, seg.crop_region) if k == "mask" else
-                       core.crop_condition_control(v, new_image, seg.crop_region, cropped_controls) if k == "control" else v
-                    for k, v in details.items()
-                }]
-                for condition, details in positive
-            ]
-
-            cropped_negative = [
-                [condition, {
-                    k: core.crop_condition_mask(v, new_image, seg.crop_region) if k == "mask" else
-                       core.crop_condition_control(v, new_image, seg.crop_region, cropped_controls) if k == "control" else v
-                    for k, v in details.items()
-                }]
-                for condition, details in negative
-            ]
+            cropped_positive = core.crop_conditioning(positive, new_image.shape[1:3], seg.crop_region, cropped_controls)
+            cropped_negative = core.crop_conditioning(negative, new_image.shape[1:3], seg.crop_region, cropped_controls)
 
             enhanced_image = segs_upscaler.img2img_segs(cropped_image, model, clip, vae, seg_seed, steps, cfg, sampler_name, scheduler,
                                                         cropped_positive, cropped_negative, denoise,
