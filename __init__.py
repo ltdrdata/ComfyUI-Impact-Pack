@@ -75,7 +75,7 @@ from .modules.impact.segs_nodes import (
     EmptySEGS, MediaPipeFaceMeshToSEGS, MaskToSEGS, MaskToSEGS_for_AnimateDiff, DefaultImageForSEGS, SetImagesOfSEGS, RemoveImageFromSEGS, SEGSApplyCropRegionHook, ControlNetApplySEGS,
     ControlNetApplyAdvancedSEGS, ControlNetClearSEGS, IPAdapterApplySEGS, DecomposeSEGS, AssembleSEGS, DecomposeSEGSList, AssembleSEGSList,
     From_SEG_ELT, Edit_SEG_ELT, Dilate_SEG_ELT, DilateMask, GaussianBlurMask, DilateMaskInSEGS, GaussianBlurMaskInSEGS, SEG_ELT_BBOX_ScaleBy,
-    From_SEG_ELT_bbox, From_SEG_ELT_crop_region, Count_Elts_in_SEGS, SegsToCombinedMask, SEGSUpscaler, SEGSUpscalerPipe, SEGSDetailer, SEGSDetailerAdvanced, SEGSPreview,
+    From_SEG_ELT_bbox, From_SEG_ELT_crop_region, Count_Elts_in_SEGS, SegsToCombinedMask, SEGSUpscaler, SEGSUpscalerPipe, SEGSDetailer, SEGSPreview,
     SEGSPreviewCNet, SEGSToImageList, SEGSToMaskList, SEGSToMaskBatch, SEGSToBoundingBoxes, BoundingBoxesToSEGS, SEGSConcat, SEGSPicker, MakeTileSEGS,
     SEGSMerge, SEGSLabelAssign, SEGSLabelFilter, SEGSRangeFilter, SEGSOrderedFilter, SEGSIntersectionFilter, SEGSNMSFilter,
 )
@@ -267,7 +267,7 @@ NODE_CLASS_MAPPINGS = {
     "SEGSUpscaler": SEGSUpscaler,
     "SEGSUpscalerPipe": SEGSUpscalerPipe,
     "SEGSDetailer": SEGSDetailer,
-    "SEGSDetailerAdvanced": SEGSDetailerAdvanced,
+    # "SEGSDetailerAdvanced": SEGSDetailerAdvanced,  # disabled for now: the node is being reworked
     "SEGSPaste": SEGSPaste,
     "SEGSPreview": SEGSPreview,
     "SEGSPreviewCNet": SEGSPreviewCNet,
@@ -395,7 +395,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "DetailerForEachPipe": "Detailer (SEGS/pipe)",
     "DetailerForEachDebug": "DetailerDebug (SEGS)",
     "DetailerForEachDebugPipe": "DetailerDebug (SEGS/pipe)",
-    "SEGSDetailerAdvanced": "SEGSDetailer (Advanced)",
+    # "SEGSDetailerAdvanced": "SEGSDetailer (Advanced)",  # disabled for now: the node is being reworked
     "SEGSDetailerForAnimateDiff": "SEGSDetailer For Video (SEGS/pipe)",
     "DetailerForEachPipeForAnimateDiff": "Detailer For Video (SEGS/pipe)",
     "SEGSUpscaler": "Upscaler (SEGS)",
