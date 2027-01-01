@@ -6689,5 +6689,94 @@
                 "name": "布尔值"
             }
         }
+    },
+    "SEGSDetailerAdvanced": {
+        "description": "如同 KSampler (Advanced) 对图像采样部分步数一样，对每个 SEG 的细节处理采样其中一部分步数。此节点只负责采样：请把图像连接到“SEGSToImageList”的 fallback_image_opt 来裁出各区域，放大并编码后，按 SEGS 的顺序为每个 SEG 连接一个 latent。\n带剩余噪声返回的 latent 可以在另一个 SEGSDetailer (Advanced) 中用其他模型继续采样；继续采样的节点会让噪声遮罩之外的区域保持为开始采样的节点所收到的样子。使用羽化遮罩时，请模糊 SEGS 的遮罩，并为每个节点的模型应用 Differential Diffusion。\n将返回的 latent 解码后，用“Set Images of SEGS”放入 SEGS，再用“SEGSPaste”粘贴。",
+        "display_name": "SEGS Detailer（高级）",
+        "inputs": {
+            "segs": {
+                "name": "segs",
+                "tooltip": "各 latent 对应的区域。条件中的遮罩和 ControlNet 会按每个 SEG 的区域裁剪，SEG 自带的 ControlNet 或 IPAdapter 也会被应用。"
+            },
+            "latent": {
+                "name": "latent",
+                "tooltip": "按 SEGS 的顺序，每个 SEG 一个：已编码的区域，或另一个 SEGSDetailer (Advanced) 带剩余噪声返回的 latent。\n请把每个区域缩放到 VAE 能整除编码的尺寸，大多数模型为 8 或 16 的倍数：VAE 会裁掉余数，否则细节粘贴回去时会偏移。"
+            },
+            "basic_pipe": {
+                "name": "basic_pipe",
+                "tooltip": "此节点的步数所使用的模型和条件。"
+            },
+            "add_noise": {
+                "name": "添加噪声",
+                "tooltip": "enable: 使用 noise_seed 的噪声在此开始采样。\ndisable: 不添加噪声，继续另一个 SEGSDetailer (Advanced) 返回的 latent 的采样。"
+            },
+            "noise_seed": {
+                "name": "噪声种子",
+                "tooltip": "add_noise 所添加噪声的种子，也是采样器在此节点的步数中抽取的噪声的种子。\n请为一串节点中的每个节点设置不同的种子：若与前一个节点的种子相同，每步都抽取噪声的采样器会再次抽取相同的噪声。\ndpmpp SDE 采样器从整个调度的同一噪声中抽取：使用这些采样器时，请为一串节点设置相同的种子。"
+            },
+            "steps": {
+                "name": "步数",
+                "tooltip": "整个调度的步数，与 KSampler (Advanced) 相同。"
+            },
+            "cfg": {
+                "name": "cfg"
+            },
+            "sampler_name": {
+                "name": "采样器"
+            },
+            "scheduler": {
+                "name": "调度器"
+            },
+            "start_at_step": {
+                "name": "开始步数",
+                "tooltip": "此节点开始的调度步数。开始得越晚，保留的原图越多，如同较低的 denoise。"
+            },
+            "end_at_step": {
+                "name": "结束步数",
+                "tooltip": "此节点停止的调度步数。"
+            },
+            "return_with_leftover_noise": {
+                "name": "返回剩余噪声",
+                "tooltip": "enable: 返回保留剩余噪声的 latent，供另一个 SEGSDetailer (Advanced) 继续采样。\ndisable: 返回不含剩余噪声的 latent。"
+            },
+            "noise_mask": {
+                "name": "使用噪声遮罩",
+                "tooltip": "enabled: 为没有噪声遮罩的 latent 加上对应 SEG 的遮罩，使只有遮罩区域发生变化。\ndisabled: 按收到的 latent 原样采样。"
+            },
+            "scheduler_func_opt": {
+                "name": "scheduler_func_opt"
+            },
+            "sampler_opt": {
+                "name": "sampler_opt",
+                "tooltip": "代替 sampler_name 进行采样。"
+            },
+            "noise_opt": {
+                "name": "noise_opt",
+                "tooltip": "add_noise 添加的噪声，代替 noise_seed 的噪声。此时采样器在各步中抽取的噪声也使用该噪声的种子。\n未启用 add_noise 时不会读取它。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "latent"
+            }
+        }
+    },
+    "ImpactSetImagesOfSEGS": {
+        "description": "从图像列表中按 SEGS 的顺序为每个 SEG 取一张图像，缩放到该 SEG 的区域大小后放入 SEG。\n“SEGSPaste”会把这些图像粘贴到原图上。用于在 Detailer 之外完成细节处理的区域，例如使用“SEGSDetailer (Advanced)”时。\n如果 SEGS 是为另一尺寸的图像生成的，而不是正在处理细节的那张图像，它们会在这里损失分辨率：请先用“Set Default Image for SEGS”把 SEGS 匹配到那张图像。",
+        "display_name": "为 SEGS 设置图像列表",
+        "inputs": {
+            "segs": {
+                "name": "segs"
+            },
+            "images": {
+                "name": "图像",
+                "tooltip": "如“SEGSToImageList”的输出那样，按 SEGS 的顺序每个 SEG 一张。"
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "segs"
+            }
+        }
     }
 }

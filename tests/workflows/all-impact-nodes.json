@@ -1,7 +1,7 @@
 {
-  "id": "3f65b417-4364-43c8-988e-cbb4874d136b",
+  "id": "0b933f3b-88de-46f5-890a-5b61091ad362",
   "revision": 0,
-  "last_node_id": 216,
+  "last_node_id": 218,
   "last_link_id": 0,
   "nodes": [
     {
@@ -11054,6 +11054,131 @@
           "links": null
         }
       ]
+    },
+    {
+      "id": 217,
+      "type": "ImpactSetImagesOfSEGS",
+      "pos": [
+        7865.248001437718,
+        8965.555555555555
+      ],
+      "size": [
+        171.8609375,
+        46
+      ],
+      "flags": {},
+      "order": 215,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImpactSetImagesOfSEGS"
+      },
+      "inputs": [
+        {
+          "name": "segs",
+          "type": "SEGS",
+          "link": null
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SEGS",
+          "shape": 6,
+          "type": "SEGS",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "type": "SEGSDetailerAdvanced",
+      "pos": [
+        6995.001712375219,
+        8965.555555555555
+      ],
+      "size": [
+        312.353515625,
+        398
+      ],
+      "flags": {},
+      "order": 216,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SEGSDetailerAdvanced"
+      },
+      "inputs": [
+        {
+          "name": "segs",
+          "type": "SEGS",
+          "link": null
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": null
+        },
+        {
+          "name": "basic_pipe",
+          "type": "BASIC_PIPE",
+          "link": null
+        },
+        {
+          "name": "scheduler_func_opt",
+          "shape": 7,
+          "type": "SCHEDULER_FUNC",
+          "link": null
+        },
+        {
+          "name": "sampler_opt",
+          "shape": 7,
+          "type": "SAMPLER",
+          "link": null
+        },
+        {
+          "name": "noise_opt",
+          "shape": 7,
+          "type": "NOISE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "latent",
+          "shape": 6,
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        true,
+        0,
+        "randomize",
+        20,
+        8,
+        "euler",
+        "simple",
+        0,
+        10000,
+        false,
+        true
+      ],
+      "widgets_values_named": {
+        "add_noise": true,
+        "noise_seed": 0,
+        "control_after_generate": "randomize",
+        "steps": 20,
+        "cfg": 8,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "start_at_step": 0,
+        "end_at_step": 10000,
+        "return_with_leftover_noise": false,
+        "noise_mask": true
+      }
     }
   ],
   "links": [],
@@ -11063,8 +11188,8 @@
     "ds": {
       "scale": 1,
       "offset": [
-        -8231.67242770725,
-        -8715.555555555555
+        -6701.178470187719,
+        -8775.555555555555
       ]
     },
     "frontendVersion": "1.62.4"

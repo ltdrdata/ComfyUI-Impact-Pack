@@ -4226,6 +4226,61 @@
       "id": "216",
       "type": "SigmasSchedulerFuncProvider",
       "widgets": []
+    },
+    {
+      "id": "217",
+      "type": "ImpactSetImagesOfSEGS",
+      "widgets": []
+    },
+    {
+      "id": "218",
+      "type": "SEGSDetailerAdvanced",
+      "widgets": [
+        {
+          "name": "add_noise",
+          "value": true
+        },
+        {
+          "name": "noise_seed",
+          "value": 0
+        },
+        {
+          "name": "control_after_generate",
+          "value": "randomize"
+        },
+        {
+          "name": "steps",
+          "value": 20
+        },
+        {
+          "name": "cfg",
+          "value": 8
+        },
+        {
+          "name": "sampler_name",
+          "value": "euler"
+        },
+        {
+          "name": "scheduler",
+          "value": "simple"
+        },
+        {
+          "name": "start_at_step",
+          "value": 0
+        },
+        {
+          "name": "end_at_step",
+          "value": 10000
+        },
+        {
+          "name": "return_with_leftover_noise",
+          "value": false
+        },
+        {
+          "name": "noise_mask",
+          "value": true
+        }
+      ]
     }
   ]
 }

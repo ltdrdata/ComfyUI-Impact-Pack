@@ -167,6 +167,44 @@ none of the given headers go into one SEGS with a warning. Decompose (SEGS) and 
 must be as they were. Dilate Mask (SEG_ELT) must run on its `seg_elt` input and change the mask
 only.
 
+## Details sampled in parts
+
+```bash
+IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_segs_detailer_advanced.py -v
+```
+
+The model is a small function on the CPU. One `SEGSDetailer (Advanced)` must sample the steps that `KSampler (Advanced)` of
+ComfyUI samples with `euler`, `dpmpp_2m` and `euler_ancestral`, whatever its scheduler, steps and cfg are. Nodes in a row with one
+model and `euler` must sample, under a hard noise mask and under a feathered one with Differential Diffusion, what one node samples,
+wherever the row is cut, and leave the area outside a hard mask as it was; the frames of a batch likewise. Two models in a row with
+one seed and one schedule must sample what a Detailer samples with a refiner, with `euler` and with the dpmpp SDE samplers, and
+`dpmpp_sde` must draw in nodes with one seed the noise that it draws in one node. With `noise_mask` a latent without a noise mask must get the mask of its SEG, frame
+by frame, and a latent with a mask must keep it. A node that goes on must add no noise whatever step it starts at, must draw the
+noise of its steps from its own seed as `KSampler (Advanced)` does, must keep what the noise mask of its own latent keeps, and its
+mask function must be told the sigma that the sampling began at, whatever its own schedule is: nodes that have parts of the sigmas
+as their own schedules, the first sigmas as well as the rest, must sample under a feathered mask what one node samples, and a node
+with the first sigmas alone must tell its mask function that the sampling goes on to the end when it leaves noise, and ends with
+its own sigmas when it leaves none. A latent with leftover noise must go on the
+same way each time and must not be changed by the node that goes on with it. A latent of another sampler, and one that was resized
+in between, must go on as in `KSampler (Advanced)`; `add_noise` must begin a new sampling on any latent, and give an empty latent
+the channels of the model; a node without a step to sample must return the latent as it got it, with the mask of its SEG on it when
+`noise_mask` gives one. A sampler without a sampler function must go on from what the part before it returned under the mask of each
+frame of a video latent, in a row of nodes and in the refiner of a Detailer. `noise_opt`, `sampler_opt` and `scheduler_func_opt`
+must take the place of the widgets, the noise of `noise_opt` and not its seed alone, `noise_opt` must not be read by a node that adds
+no noise, and the node must say that `steps` is ignored when sigmas are given. Each latent must be sampled with the values of its
+place in the lists, a list that is shorter giving its last value to the rest, with the conditioning cropped to the area of its SEG,
+also of a picture that is not square, ControlNets shared by positive and negative, and the IPAdapter of its SEG. A mask of the
+conditioning in another shape than the picture must be cropped by the ratio of each side, in `Detailer (SEGS)` and `SEGSDetailer` as
+well. A
+placeholder for the negative must be passed on, also by `SEGSDetailer` and `Upscaler (SEGS)`, and a ControlNet of
+`ControlNetApply (SEGS)` must then be applied to the positive alone, in `Detailer (SEGS)` and `SEGSDetailer` as well. SEGS without
+a SEG stand for one latent, which is returned as it is, and another number of latents than of SEGs is refused. A ControlNet of a SEG
+must read the picture of the SEG in the size of its latent, with the mask of each frame, must need no picture when it has one of its
+own, and SEGS without pictures must be told what they need, also when the ControlNet that reads the picture stands behind one with a
+picture of its own. `Set Images of SEGS` must give each SEG its picture in the size of its
+area, also in a list of SEGS and with several frames, so that `SEGSPaste` pastes it. Both nodes must take their inputs as lists and
+return a list.
+
 ## Image list batching
 
 Run the real tensor and API compatibility checks separately from the wildcard stubs:

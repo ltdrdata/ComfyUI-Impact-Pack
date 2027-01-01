@@ -2083,6 +2083,9 @@ class IPAdapterWrapper:
         self.control_image = None
         self.combine_embeds = combine_embeds
 
+    def reads_the_picture(self):
+        return self.prev_control_net is not None and self.prev_control_net.reads_the_picture()
+
     def doit_ipadapter(self, model):
         cnet_image_list = [self.image]
         prev_cnet_images = []
@@ -2131,6 +2134,9 @@ class ControlNetWrapper:
             self.control_image = torch.tensor(utils.tensor_crop(self.control_image, crop_region))
         else:
             self.control_image = None
+
+    def reads_the_picture(self):
+        return self.control_image is None or (self.prev_control_net is not None and self.prev_control_net.reads_the_picture())
 
     def apply(self, positive, negative, image, mask=None, use_acn=False):
         cnet_image_list = []
@@ -2221,6 +2227,9 @@ class ControlNetAdvancedWrapper:
         else:
             self.control_image = None
 
+    def reads_the_picture(self):
+        return self.control_image is None or (self.prev_control_net is not None and self.prev_control_net.reads_the_picture())
+
     def doit_ipadapter(self, model):
         if self.prev_control_net is not None:
             return self.prev_control_net.doit_ipadapter(model)
@@ -2233,6 +2242,11 @@ class ControlNetAdvancedWrapper:
 
         if self.prev_control_net is not None:
             positive, negative, prev_cnet_images = self.prev_control_net.apply(positive, negative, image, mask)
+
+        # The placeholder that stands for a negative conditioning takes no ControlNet, and is returned as it came.
+        placeholder = negative if isinstance(negative, str) else None
+        if placeholder is not None:
+            negative = []
 
         if self.control_image is not None:
             cnet_image = self.control_image
@@ -2275,7 +2289,7 @@ class ControlNetAdvancedWrapper:
                     if id(control) not in earlier:
                         keep_control_inside_mask(control, self.attn_mask[:1])
 
-        return positive, negative, cnet_image_list
+        return positive, placeholder or negative, cnet_image_list
 
 
 class TiledKSamplerWrapper:
@@ -2522,32 +2536,48 @@ def adaptive_mask_paste(dest_mask, src_mask, bbox):
     dest_mask[y1:y2, x1:x2] = bbox_mask
 
 
-def crop_condition_mask(mask, image, crop_region):
-    cond_scale = (mask.shape[1] / image.shape[1], mask.shape[2] / image.shape[2])
-    mask_region = [round(v * cond_scale[i % 2]) for i, v in enumerate(crop_region)]
-    return utils.crop_ndarray3(mask, mask_region)
+def crop_condition_mask(mask, size, crop_region):
+    sy, sx = mask.shape[1] / size[0], mask.shape[2] / size[1]
+    x1, y1, x2, y2 = crop_region
+    return utils.crop_ndarray3(mask, [round(x1 * sx), round(y1 * sy), round(x2 * sx), round(y2 * sy)])
 
 
-def crop_control_hint(hint, image, crop_region):
+def crop_control_hint(hint, size, crop_region):
     # floor and ceil keep at least one pixel, so the 1x1 default mask of an inpaint ControlNet stays as it is
-    sy, sx = hint.shape[-2] / image.shape[1], hint.shape[-1] / image.shape[2]
+    sy, sx = hint.shape[-2] / size[0], hint.shape[-1] / size[1]
     x1, y1, x2, y2 = crop_region
     return hint[..., math.floor(y1 * sy):math.ceil(y2 * sy), math.floor(x1 * sx):math.ceil(x2 * sx)]
 
 
-def crop_condition_control(control, image, crop_region, cropped):
+def crop_condition_control(control, size, crop_region, cropped):
     # positive and negative share ControlNet objects; keeping them shared lets the sampler batch cond and uncond
     if control not in cropped:
         c = control.copy()
         # the hint of ComfyUI's ControlNet and T2I-Adapter is a picture of the sampled area; Advanced-ControlNet's
         # Reference keeps a latent of another picture there, and its ControlNet++ and SparseCtrl a wrapper
         if isinstance(control, (comfy.controlnet.ControlNet, comfy.controlnet.T2IAdapter)) and isinstance(control.cond_hint_original, torch.Tensor):
-            c.cond_hint_original = crop_control_hint(control.cond_hint_original, image, crop_region)
-            c.extra_concat_orig = [crop_control_hint(x, image, crop_region) for x in control.extra_concat_orig]
+            c.cond_hint_original = crop_control_hint(control.cond_hint_original, size, crop_region)
+            c.extra_concat_orig = [crop_control_hint(x, size, crop_region) for x in control.extra_concat_orig]
         if control.previous_controlnet is not None:
-            c.set_previous_controlnet(crop_condition_control(control.previous_controlnet, image, crop_region, cropped))
+            c.set_previous_controlnet(crop_condition_control(control.previous_controlnet, size, crop_region, cropped))
         cropped[control] = c
     return cropped[control]
+
+
+def crop_conditioning(conditioning, size, crop_region, cropped_controls):
+    """The conditioning for a crop of a picture of `size`, its height and width: its masks and the hints of its ControlNets are cropped as the picture is.
+    The placeholder that stands for a negative conditioning is returned as it is."""
+    if isinstance(conditioning, str):
+        return conditioning
+
+    return [
+        [condition, {
+            k: crop_condition_mask(v, size, crop_region) if k == "mask" else
+               crop_condition_control(v, size, crop_region, cropped_controls) if k == "control" else v
+            for k, v in details.items()
+        }]
+        for condition, details in conditioning
+    ]
 
 
 class SafeToGPU:
