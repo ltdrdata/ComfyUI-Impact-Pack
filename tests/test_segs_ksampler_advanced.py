@@ -3,6 +3,8 @@
 import importlib
 import logging
 import os
+import sys
+import types
 from collections import namedtuple
 from pathlib import Path
 from types import SimpleNamespace
@@ -371,6 +373,31 @@ def test_the_sigmas_of_the_scheduler_func_take_the_place_of_the_scheduler_and_th
     with_the_sigmas, = detail.part([detail.latent()], 5, 10000, False, scheduler="normal", steps=33, scheduler_func_opt=given)
 
     assert torch.equal(with_the_sigmas["samples"], detail.part([detail.latent()], 5, 10000, False, scheduler="karras", steps=12)[0]["samples"])
+    assert said == ["steps is ignored: the given sigmas have 12 steps"]
+
+
+@pytest.fixture
+def as_comfyui_loads_it(monkeypatch):
+    """A module of the pack under the package of the pack, as ComfyUI imports it from `__init__.py`. What such a module imports with `from . import` is a copy of its own,
+    beside the module that `import impact` gives."""
+    package = "the_pack_as_a_custom_node"
+    for name, folder in ((package, ROOT), (f"{package}.modules", ROOT / "modules"), (f"{package}.modules.impact", ROOT / "modules" / "impact")):
+        monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
+        sys.modules[name].__path__ = [str(folder)]
+    yield lambda module: importlib.import_module(f"{package}.modules.impact.{module}")
+    for name in [name for name in sys.modules if name.startswith(f"{package}.modules.impact.")]:
+        del sys.modules[name]
+
+
+@pytest.mark.parametrize("steps", [33, 12], ids=["steps of another number", "steps of the number of the given sigmas"])
+def test_the_sampler_takes_the_sigmas_of_the_provider_node_as_given_sigmas_when_comfyui_loads_the_pack(detail, pack, as_comfyui_loads_it, monkeypatch, steps):
+    said = []
+    monkeypatch.setattr(pack.sampling, "warn_on_node", lambda name, text: said.append(text))
+    given = as_comfyui_loads_it("special_samplers").SigmasSchedulerFuncProvider.execute(pack.sampling.calculate_sigmas(detail.model(), "euler", "karras", 12)).result[0]
+    segs = (64, 64), [detail.seg((0, 0, 64, 64), np.zeros((1, 64, 64, 3), np.float32))._replace(latent=detail.latent())]
+
+    as_comfyui_loads_it("segs_nodes").KSamplerAdvancedSEGS.execute(segs, detail.pipe(), True, 7, steps, 1.0, "euler", "normal", 5, 10000, False, scheduler_func_opt=given)
+
     assert said == ["steps is ignored: the given sigmas have 12 steps"]
 
 

@@ -6,7 +6,7 @@ import nodes
 from nodes import MAX_RESOLUTION
 
 from . import core
-from . import impact_sampling
+from impact import impact_sampling
 from .core import SEG
 import impact.utils as utils
 from impact.node_base import ImpactNode, warn_on_node
