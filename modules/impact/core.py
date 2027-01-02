@@ -50,8 +50,79 @@ except Exception:
 
 
 SEG = namedtuple("SEG",
-                 ['cropped_image', 'cropped_mask', 'confidence', 'crop_region', 'bbox', 'label', 'control_net_wrapper'],
-                 defaults=[None])
+                 ['cropped_image', 'cropped_mask', 'confidence', 'crop_region', 'bbox', 'label', 'control_net_wrapper', 'latent'],
+                 defaults=[None, None])
+
+PREPARED_NOISE_MASK = "impact_prepared_noise_mask"
+LEFT_OUT_OF_SAMPLING = {}
+
+
+def latent_of(seg):
+    """The latent of a SEG, or None: a SEG of the definition of another pack has no such field."""
+    return getattr(seg, "latent", None)
+
+
+def latent_to_sample(seg):
+    latent = latent_of(seg)
+    return latent if latent and "samples" in latent else None
+
+
+def noise_mask_of(mask, feather):
+    return utils.tensor_gaussian_blur_mask(mask, feather).squeeze(3)
+
+
+def with_prepared_noise_mask(latent, mask, feather):
+    noise_mask = noise_mask_of(mask, feather)
+    return {**latent, "noise_mask": noise_mask, PREPARED_NOISE_MASK: (feather, noise_mask)}
+
+
+def feather_of(latent):
+    """The feather that the noise mask of a latent was prepared with. None when the latent has no such noise mask, or another by now: a node such as
+    Set Latent Noise Mask gives a latent another noise mask and copies its other keys."""
+    feather, noise_mask = latent.get(PREPARED_NOISE_MASK, (None, None))
+    return feather if noise_mask is latent.get("noise_mask") else None
+
+
+def with_mask(seg, mask):
+    """The SEG with another mask. A noise mask that the SEG was prepared with is made again of that mask; one that another node gave its latent stays."""
+    latent = latent_of(seg)
+    feather = feather_of(latent) if latent else None
+    if feather is not None:
+        latent = with_prepared_noise_mask(latent, mask, feather)
+    return SEG(seg.cropped_image, mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper, latent)
+
+
+def with_the_noise_mask_of(latent, of_the_seg):
+    """`latent` with the noise mask that `of_the_seg`, the latent of a SEG, has, when it has none of its own."""
+    if "noise_mask" in latent or not of_the_seg:
+        return latent
+    return {**latent, **{key: of_the_seg[key] for key in ("noise_mask", PREPARED_NOISE_MASK) if key in of_the_seg}}
+
+
+def control_net_for_crop_region(wrapper, crop_region, size):
+    """The ControlNet of a SEG for another crop region of a picture of `size`, its height and width. A wrapper of another pack, which has no such cut, stays as it is."""
+    return wrapper.for_crop_region(crop_region, size) if hasattr(wrapper, "for_crop_region") else wrapper
+
+
+def control_net_reads_the_picture(wrapper):
+    """Whether the ControlNet of a SEG reads the picture of the SEG. A wrapper of another pack is taken to read it."""
+    return wrapper is not None and (not hasattr(wrapper, "reads_the_picture") or wrapper.reads_the_picture())
+
+
+def size_of_area(seg, size):
+    """Height and width of what the crop region of a SEG covers of a picture of `size`, its height and width."""
+    x1, y1, x2, y2 = seg.crop_region
+    return min(y2, size[0]) - y1, min(x2, size[1]) - x1
+
+
+def picture_of_area(seg, size):
+    """The picture of a SEG at the size of its area. One of the size of its crop region, whole or as far as it lies in a picture of `size`, is returned as it is."""
+    picture = utils.to_tensor(seg.cropped_image)
+    x1, y1, x2, y2 = seg.crop_region
+    height, width = size_of_area(seg, size)
+    if picture.shape[1:3] not in ((height, width), (y2 - y1, x2 - x1)):
+        picture = utils.tensor_resize(picture, width, height)
+    return picture
 
 preview_bridge_image_id_map = {}
 
@@ -285,12 +356,19 @@ def _decode_detail_latent(vae, latent, tiles, detailer_hook):
     return image
 
 
+def decode_detail(vae, latent):
+    return _as_pictures(_decode_detail_latent(vae, latent, None, None)).cpu()
+
+
+def _as_pictures(image):
+    # WAN used as an i2i model returns an extra dimension.
+    return image.reshape(-1, *image.shape[-3:]) if len(image.shape) == 5 else image
+
+
 def _finish_detail_image(image, w, h, detailer_hook, upscaled_images=None):
     if detailer_hook is not None:
         image = detailer_hook.post_decode(image)
-    # WAN used as an i2i model returns an extra dimension.
-    if len(image.shape) == 5:
-        image = image.squeeze(0)
+    image = _as_pictures(image)
     if upscaled_images is not None:
         upscaled_images.append(image.cpu())
     return utils.tensor_resize(image, w, h).cpu()
@@ -313,6 +391,55 @@ def apply_wildcard(wildcard_opt, wildcard_opt_concat_mode, model, clip, positive
     return model, [wildcard_positive[0].copy()]
 
 
+def scaled_size_of_detail(w, h, bbox, guide_size, guide_size_for_bbox, max_size, force_inpaint, vae, touch_scaled_size=None):
+    bbox_h = bbox[3] - bbox[1]
+    bbox_w = bbox[2] - bbox[0]
+
+    if not force_inpaint and bbox_h >= guide_size and bbox_w >= guide_size:
+        logging.info("Detailer: segment skip (enough big)")
+        return None
+
+    if guide_size_for_bbox:
+        upscale = guide_size / min(bbox_w, bbox_h)
+    else:
+        upscale = guide_size / min(w, h)
+
+    new_w = int(w * upscale)
+    new_h = int(h * upscale)
+
+    if new_w > max_size or new_h > max_size:
+        upscale *= max_size / max(new_w, new_h)
+        new_w = int(w * upscale)
+        new_h = int(h * upscale)
+
+    if not force_inpaint:
+        if upscale <= 1.0:
+            logging.info(f"Detailer: segment skip [determined upscale factor={upscale}]")
+            return None
+
+        if new_w == 0 or new_h == 0:
+            logging.info(f"Detailer: segment skip [zero size={new_w, new_h}]")
+            return None
+    else:
+        if upscale <= 1.0 or new_w == 0 or new_h == 0:
+            logging.info("Detailer: force inpaint")
+            upscale = 1.0
+            new_w = w
+            new_h = h
+
+    if touch_scaled_size is not None:
+        new_w, new_h = touch_scaled_size(new_w, new_h)
+
+    # ComfyUI before 0.3.65 has no crop_input and always crops.
+    if getattr(vae, "crop_input", True):
+        # The VAE crops what its downscale ratio does not divide; scaling that back to the crop stretches the patch.
+        ratio = vae.spacial_compression_encode()
+        new_w, new_h = max(ratio, new_w // ratio * ratio), max(ratio, new_h // ratio * ratio)
+
+    logging.info(f"Detailer: segment upscale for ({bbox_w, bbox_h}) | crop region {w, h} x {upscale} -> {new_w, new_h}")
+    return new_w, new_h
+
+
 def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max_size, bbox, seed, steps, cfg,
                    sampler_name,
                    scheduler, positive, negative, denoise, noise_mask, force_inpaint,
@@ -327,8 +454,7 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
     options = get_detailer_options(detailer_hook)
 
     if noise_mask is not None:
-        noise_mask = utils.tensor_gaussian_blur_mask(noise_mask, noise_mask_feather)
-        noise_mask = noise_mask.squeeze(3)
+        noise_mask = noise_mask_of(noise_mask, noise_mask_feather)
 
         if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
             model = utils.apply_differential_diffusion(model)
@@ -340,54 +466,14 @@ def enhance_detail(image, model, clip, vae, guide_size, guide_size_for_bbox, max
     h = image.shape[1]
     w = image.shape[2]
 
-    bbox_h = bbox[3] - bbox[1]
-    bbox_w = bbox[2] - bbox[0]
-
-    if not force_inpaint and bbox_h >= guide_size and bbox_w >= guide_size:
-        logging.info("Detailer: segment skip (enough big)")
-        return None, None
-
-    if guide_size_for_bbox:
-        upscale = guide_size / min(bbox_w, bbox_h)
-    else:
-        upscale = guide_size / min(w, h)
-
-    new_w = int(w * upscale)
-    new_h = int(h * upscale)
-
     if 'aitemplate_keep_loaded' in model.model_options:
         max_size = min(4096, max_size)
 
-    if new_w > max_size or new_h > max_size:
-        upscale *= max_size / max(new_w, new_h)
-        new_w = int(w * upscale)
-        new_h = int(h * upscale)
-
-    if not force_inpaint:
-        if upscale <= 1.0:
-            logging.info(f"Detailer: segment skip [determined upscale factor={upscale}]")
-            return None, None
-
-        if new_w == 0 or new_h == 0:
-            logging.info(f"Detailer: segment skip [zero size={new_w, new_h}]")
-            return None, None
-    else:
-        if upscale <= 1.0 or new_w == 0 or new_h == 0:
-            logging.info("Detailer: force inpaint")
-            upscale = 1.0
-            new_w = w
-            new_h = h
-
-    if detailer_hook is not None:
-        new_w, new_h = detailer_hook.touch_scaled_size(new_w, new_h)
-
-    # ComfyUI before 0.3.65 has no crop_input and always crops.
-    if getattr(vae, "crop_input", True):
-        # The VAE crops what its downscale ratio does not divide; scaling that back to the crop stretches the patch.
-        ratio = vae.spacial_compression_encode()
-        new_w, new_h = max(ratio, new_w // ratio * ratio), max(ratio, new_h // ratio * ratio)
-
-    logging.info(f"Detailer: segment upscale for ({bbox_w, bbox_h}) | crop region {w, h} x {upscale} -> {new_w, new_h}")
+    size = scaled_size_of_detail(w, h, bbox, guide_size, guide_size_for_bbox, max_size, force_inpaint, vae,
+                                 None if detailer_hook is None else detailer_hook.touch_scaled_size)
+    if size is None:
+        return None, None
+    new_w, new_h = size
 
     upscaled_image = utils.tensor_resize(image, new_w, new_h)
 
@@ -476,8 +562,7 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
                                    refiner_ratio=None, refiner_model=None, refiner_clip=None, refiner_positive=None,
                                    refiner_negative=None, control_net_wrapper=None, noise_mask_feather=0, scheduler_func=None):
     if noise_mask is not None:
-        noise_mask = utils.tensor_gaussian_blur_mask(noise_mask, noise_mask_feather)
-        noise_mask = noise_mask.squeeze(3)
+        noise_mask = noise_mask_of(noise_mask, noise_mask_feather)
 
     if noise_mask_feather > 0 and 'denoise_mask_function' not in model.model_options:
         model = utils.apply_differential_diffusion(model)
@@ -489,40 +574,11 @@ def enhance_detail_for_animatediff(image_frames, model, clip, vae, guide_size, g
     h = image_frames.shape[1]
     w = image_frames.shape[2]
 
-    bbox_h = bbox[3] - bbox[1]
-    bbox_w = bbox[2] - bbox[0]
-
-    if guide_size_for_bbox:
-        upscale = guide_size / min(bbox_w, bbox_h)
-    else:
-        upscale = guide_size / min(w, h)
-
-    new_w = int(w * upscale)
-    new_h = int(h * upscale)
-
     if 'aitemplate_keep_loaded' in model.model_options:
         max_size = min(4096, max_size)
 
-    if new_w > max_size or new_h > max_size:
-        upscale *= max_size / max(new_w, new_h)
-        new_w = int(w * upscale)
-        new_h = int(h * upscale)
-
-    if upscale <= 1.0 or new_w == 0 or new_h == 0:
-        logging.info("Detailer: force inpaint")
-        upscale = 1.0
-        new_w = w
-        new_h = h
-
-    if detailer_hook is not None:
-        new_w, new_h = detailer_hook.touch_scaled_size(new_w, new_h)
-
-    # ComfyUI before 0.3.65 has no crop_input and always crops.
-    if getattr(vae, "crop_input", True):
-        ratio = vae.spacial_compression_encode()
-        new_w, new_h = max(ratio, new_w // ratio * ratio), max(ratio, new_h // ratio * ratio)
-
-    logging.info(f"Detailer: segment upscale for ({bbox_w, bbox_h}) | crop region {w, h} x {upscale} -> {new_w, new_h}")
+    new_w, new_h = scaled_size_of_detail(w, h, bbox, guide_size, guide_size_for_bbox, max_size, True, vae,
+                                         None if detailer_hook is None else detailer_hook.touch_scaled_size)
 
     upscaled_mask = F.interpolate(noise_mask.unsqueeze(1), size=(new_h, new_w),
                                   mode='bilinear', align_corners=False).squeeze(1)
@@ -1257,7 +1313,7 @@ def segs_bitwise_and_mask(segs, mask):
         new_mask = np.bitwise_and(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+        item = with_mask(seg, new_mask)
         items.append(item)
 
     return segs[0], items
@@ -1283,7 +1339,7 @@ def segs_bitwise_subtract_mask(segs, mask):
         new_mask = cv2.subtract(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+        item = with_mask(seg, new_mask)
         items.append(item)
 
     return segs[0], items
@@ -1308,7 +1364,7 @@ def apply_mask_to_each_seg(segs, masks):
         new_mask = np.bitwise_and(cropped_mask.astype(np.uint8), cropped_mask2)
         new_mask = new_mask.astype(np.float32) / 255.0
 
-        item = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+        item = with_mask(seg, new_mask)
         items.append(item)
 
     return segs[0], items
@@ -1321,7 +1377,7 @@ def dilate_segs(segs, factor):
     new_segs = []
     for seg in segs[1]:
         new_mask = utils.dilate_mask(seg.cropped_mask, factor)
-        new_seg = SEG(seg.cropped_image, new_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+        new_seg = with_mask(seg, new_mask)
         new_segs.append(new_seg)
 
     return (segs[0], new_segs)
@@ -2083,9 +2139,6 @@ class IPAdapterWrapper:
         self.control_image = None
         self.combine_embeds = combine_embeds
 
-    def reads_the_picture(self):
-        return self.prev_control_net is not None and self.prev_control_net.reads_the_picture()
-
     def doit_ipadapter(self, model):
         cnet_image_list = [self.image]
         prev_cnet_images = []
@@ -2121,6 +2174,14 @@ class IPAdapterWrapper:
         else:
             return positive, negative, []
 
+    def for_crop_region(self, crop_region, size):
+        wrapper = copy.copy(self)
+        wrapper.prev_control_net = control_net_for_crop_region(self.prev_control_net, crop_region, size)
+        return wrapper
+
+    def reads_the_picture(self):
+        return control_net_reads_the_picture(self.prev_control_net)
+
 
 class ControlNetWrapper:
     def __init__(self, control_net, strength, preprocessor, prev_control_net=None, original_size=None, crop_region=None, control_image=None):
@@ -2128,15 +2189,13 @@ class ControlNetWrapper:
         self.strength = strength
         self.preprocessor = preprocessor
         self.prev_control_net = prev_control_net
+        self.whole_control_image = control_image
 
         if original_size is not None and crop_region is not None and control_image is not None:
             self.control_image = utils.tensor_resize(control_image, original_size[1], original_size[0])
             self.control_image = torch.tensor(utils.tensor_crop(self.control_image, crop_region))
         else:
             self.control_image = None
-
-    def reads_the_picture(self):
-        return self.control_image is None or (self.prev_control_net is not None and self.prev_control_net.reads_the_picture())
 
     def apply(self, positive, negative, image, mask=None, use_acn=False):
         cnet_image_list = []
@@ -2176,6 +2235,13 @@ class ControlNetWrapper:
         else:
             return model, []
 
+    def for_crop_region(self, crop_region, size):
+        before = control_net_for_crop_region(self.prev_control_net, crop_region, size)
+        return ControlNetWrapper(self.control_net, self.strength, self.preprocessor, before, size, crop_region, self.whole_control_image)
+
+    def reads_the_picture(self):
+        return self.control_image is None or control_net_reads_the_picture(self.prev_control_net)
+
 
 def keep_control_inside_mask(control, crop_mask):
     get_control, control_merge = control.get_control, control.control_merge
@@ -2213,6 +2279,8 @@ class ControlNetAdvancedWrapper:
         self.start_percent = start_percent
         self.end_percent = end_percent
         self.vae = vae
+        self.whole_control_image = control_image
+        self.whole_attn_mask = attn_mask
 
         if attn_mask is None:
             self.attn_mask = None
@@ -2227,14 +2295,19 @@ class ControlNetAdvancedWrapper:
         else:
             self.control_image = None
 
-    def reads_the_picture(self):
-        return self.control_image is None or (self.prev_control_net is not None and self.prev_control_net.reads_the_picture())
-
     def doit_ipadapter(self, model):
         if self.prev_control_net is not None:
             return self.prev_control_net.doit_ipadapter(model)
         else:
             return model, []
+
+    def for_crop_region(self, crop_region, size):
+        before = control_net_for_crop_region(self.prev_control_net, crop_region, size)
+        return ControlNetAdvancedWrapper(self.control_net, self.strength, self.start_percent, self.end_percent, self.preprocessor, before,
+                                         size, crop_region, self.whole_control_image, self.vae, self.whole_attn_mask)
+
+    def reads_the_picture(self):
+        return self.control_image is None or control_net_reads_the_picture(self.prev_control_net)
 
     def apply(self, positive, negative, image, mask=None, use_acn=False):
         cnet_image_list = []

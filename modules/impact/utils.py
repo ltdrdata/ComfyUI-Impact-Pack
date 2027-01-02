@@ -1,3 +1,4 @@
+import re
 import torch
 import torchvision
 import cv2
@@ -592,8 +593,29 @@ def grow_side_to_ratio(limit, side, other_limit, other, other_bbox, ratio):
     return side, other
 
 
+def resolutions_of(text, node):
+    sizes = []
+    for entry in text.replace(",", " ").split():
+        match = re.fullmatch(r"(\d+)[xX](\d+)", entry)
+        if match is None or int(match[1]) == 0 or int(match[2]) == 0:
+            raise ValueError(f"[Impact Pack] {node}: '{entry}' is not a resolution as WIDTHxHEIGHT.")
+        sizes.append((int(match[1]), int(match[2])))
+    return sizes
+
+
+def resolution_of_nearest_ratio(resolutions, w, h):
+    def stretch(size):
+        return max(size[0] * h, size[1] * w) / min(size[0] * h, size[1] * w)
+
+    return min(resolutions, key=stretch)
+
+
 def crop_region_to_ratio(w, h, bbox, crop_region, ratio):
     x1, y1, x2, y2 = crop_region
+    has_the_ratio_within_rounding = round((y2 - y1) * ratio) == x2 - x1 or round((x2 - x1) / ratio) == y2 - y1
+    if has_the_ratio_within_rounding:
+        return [x1, y1, x2, y2]
+
     bbox_x = math.floor(bbox[0]), math.ceil(bbox[2])
     bbox_y = math.floor(bbox[1]), math.ceil(bbox[3])
 
@@ -694,6 +716,14 @@ def make_4d_mask(mask):
         return mask.unsqueeze(0).unsqueeze(0)
 
     return mask
+
+
+def mask_of_size(mask, height, width):
+    if tuple(mask.shape[-2:]) == (height, width):
+        return mask
+
+    resized = resize_mask(torch.as_tensor(mask), (height, width)).reshape(*mask.shape[:-2], height, width)
+    return resized.numpy() if isinstance(mask, np.ndarray) else resized
 
 
 def is_same_device(a, b):

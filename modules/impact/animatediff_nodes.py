@@ -72,7 +72,7 @@ class SEGSDetailerForAnimateDiff:
 
         for seg in segs[1]:
             if seg.cropped_image is not None and len(seg.cropped_image) == len(image_frames):
-                cropped_image_frames = utils.to_tensor(seg.cropped_image)
+                cropped_image_frames = core.picture_of_area(seg, image_frames.shape[1:3])
             else:
                 cropped_image_frames = utils.crop_tensor4(image_frames, seg.crop_region)
 

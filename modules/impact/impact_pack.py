@@ -1132,13 +1132,7 @@ class SamplingSizeDetailerHookProvider(ImpactNode):
 
     @classmethod
     def execute(cls, resolutions):
-        sizes = []
-        for entry in resolutions.replace(",", " ").split():
-            match = re.fullmatch(r"(\d+)[xX](\d+)", entry)
-            if match is None or int(match[1]) == 0 or int(match[2]) == 0:
-                raise ValueError(f"[Impact Pack] SamplingSizeDetailerHookProvider: '{entry}' is not a resolution as WIDTHxHEIGHT.")
-            sizes.append((int(match[1]), int(match[2])))
-
+        sizes = utils.resolutions_of(resolutions, "SamplingSizeDetailerHookProvider")
         if not sizes:
             raise ValueError("[Impact Pack] SamplingSizeDetailerHookProvider: no resolution is given.")
 

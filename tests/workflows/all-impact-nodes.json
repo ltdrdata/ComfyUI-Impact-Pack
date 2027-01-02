@@ -1,5 +1,5 @@
 {
-  "id": "0b933f3b-88de-46f5-890a-5b61091ad362",
+  "id": "eac9cf7b-0acb-4ba7-94b4-7b42b46d5b4a",
   "revision": 0,
   "last_node_id": 218,
   "last_link_id": 0,
@@ -5402,7 +5402,7 @@
       ],
       "size": [
         201.298828125,
-        166
+        186
       ],
       "flags": {},
       "order": 89,
@@ -5457,6 +5457,11 @@
           "name": "label",
           "type": "STRING",
           "links": null
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": null
         }
       ]
     },
@@ -5469,7 +5474,7 @@
       ],
       "size": [
         235.40625,
-        166
+        186
       ],
       "flags": {},
       "order": 90,
@@ -5523,6 +5528,12 @@
           "name": "label_opt",
           "shape": 7,
           "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "latent_opt",
+          "shape": 7,
+          "type": "LATENT",
           "link": null
         }
       ],
@@ -11057,68 +11068,85 @@
     },
     {
       "id": 217,
-      "type": "ImpactSetImagesOfSEGS",
+      "type": "ImpactPrepareSEGSForSampling",
       "pos": [
-        7865.248001437718,
+        7751.178470187719,
         8965.555555555555
       ],
       "size": [
-        171.8609375,
-        46
+        400,
+        272
       ],
       "flags": {},
       "order": 215,
       "mode": 0,
       "properties": {
-        "Node name for S&R": "ImpactSetImagesOfSEGS"
+        "Node name for S&R": "ImpactPrepareSEGSForSampling"
       },
       "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
         {
           "name": "segs",
           "type": "SEGS",
           "link": null
         },
         {
-          "name": "images",
-          "type": "IMAGE",
+          "name": "vae",
+          "type": "VAE",
           "link": null
         }
       ],
       "outputs": [
         {
-          "name": "SEGS",
-          "shape": 6,
+          "name": "segs",
           "type": "SEGS",
           "links": null
         }
-      ]
+      ],
+      "widgets_values": [
+        512,
+        true,
+        768,
+        true,
+        true,
+        20,
+        ""
+      ],
+      "widgets_values_named": {
+        "guide_size": 512,
+        "guide_size_for": true,
+        "max_size": 768,
+        "force_inpaint": true,
+        "noise_mask": true,
+        "noise_mask_feather": 20,
+        "resolutions": ""
+      }
     },
     {
       "id": 218,
-      "type": "SEGSDetailerAdvanced",
+      "type": "ImpactKSamplerAdvancedSEGS",
       "pos": [
         6995.001712375219,
         8965.555555555555
       ],
       "size": [
         312.353515625,
-        398
+        378
       ],
       "flags": {},
       "order": 216,
       "mode": 0,
       "properties": {
-        "Node name for S&R": "SEGSDetailerAdvanced"
+        "Node name for S&R": "ImpactKSamplerAdvancedSEGS"
       },
       "inputs": [
         {
           "name": "segs",
           "type": "SEGS",
-          "link": null
-        },
-        {
-          "name": "latent",
-          "type": "LATENT",
           "link": null
         },
         {
@@ -11147,9 +11175,8 @@
       ],
       "outputs": [
         {
-          "name": "latent",
-          "shape": 6,
-          "type": "LATENT",
+          "name": "segs",
+          "type": "SEGS",
           "links": null
         }
       ],
@@ -11164,7 +11191,7 @@
         0,
         10000,
         false,
-        true
+        false
       ],
       "widgets_values_named": {
         "add_noise": true,
@@ -11177,7 +11204,7 @@
         "start_at_step": 0,
         "end_at_step": 10000,
         "return_with_leftover_noise": false,
-        "noise_mask": true
+        "inpaint_model": false
       }
     }
   ],

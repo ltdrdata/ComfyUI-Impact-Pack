@@ -4229,12 +4229,41 @@
     },
     {
       "id": "217",
-      "type": "ImpactSetImagesOfSEGS",
-      "widgets": []
+      "type": "ImpactPrepareSEGSForSampling",
+      "widgets": [
+        {
+          "name": "guide_size",
+          "value": 512
+        },
+        {
+          "name": "guide_size_for",
+          "value": true
+        },
+        {
+          "name": "max_size",
+          "value": 768
+        },
+        {
+          "name": "force_inpaint",
+          "value": true
+        },
+        {
+          "name": "noise_mask",
+          "value": true
+        },
+        {
+          "name": "noise_mask_feather",
+          "value": 20
+        },
+        {
+          "name": "resolutions",
+          "value": ""
+        }
+      ]
     },
     {
       "id": "218",
-      "type": "SEGSDetailerAdvanced",
+      "type": "ImpactKSamplerAdvancedSEGS",
       "widgets": [
         {
           "name": "add_noise",
@@ -4277,8 +4306,8 @@
           "value": false
         },
         {
-          "name": "noise_mask",
-          "value": true
+          "name": "inpaint_model",
+          "value": false
         }
       ]
     }

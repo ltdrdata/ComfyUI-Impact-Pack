@@ -1832,6 +1832,9 @@
             },
             "7": {
                 "name": "레이블"
+            },
+            "8": {
+                "name": "latent"
             }
         }
     },
@@ -2256,7 +2259,7 @@
         "outputs": {}
     },
     "ImpactSEGSApplyCropRegionHook": {
-        "description": "디테일러 후크가 만드는 crop 영역을 각 SEG에 줍니다. 그 후크를 받은 디텍터와 같습니다.\nMake Tile SEGS나 MASK to SEGS처럼 디테일러 후크를 받지 않는 노드의 SEGS에 사용합니다.\nControl Net Apply (SEGS)보다 앞에 두세요. 그 노드는 그때 SEG가 가진 crop 영역으로 control 이미지를 자릅니다.",
+        "description": "디테일러 후크가 만드는 crop 영역을 각 SEG에 줍니다. 그 후크를 받은 디텍터와 같습니다.\nMake Tile SEGS나 MASK to SEGS처럼 디테일러 후크를 받지 않는 노드의 SEGS에 사용합니다.\nControl Net Apply (SEGS)가 앞에서 SEG에 준 control 이미지는 새 crop 영역에 맞춰 다시 자릅니다.",
         "display_name": "crop 영역 후크 적용 (SEGS)",
         "inputs": {
             "segs": {
@@ -2279,25 +2282,67 @@
         },
         "outputs": {}
     },
-    "SEGSDetailerAdvanced": {
-        "description": "KSampler (Advanced)가 그림의 스텝 일부를 샘플링하듯, 각 SEG의 디테일 작업 가운데 스텝 일부를 샘플링합니다. 이 노드는 샘플링만 합니다. 'SEGSToImageList'의 fallback_image_opt에 그림을 연결해 영역을 잘라내고, 확대하고 인코딩한 뒤, SEGS의 순서대로 SEG마다 하나씩 latent를 연결하세요.\n남은 노이즈와 함께 반환한 latent는 다른 SEGSDetailer (Advanced)에서 다른 모델로 이어서 샘플링할 수 있습니다. 이어받는 노드는 노이즈 마스크 밖 영역을 샘플링을 시작한 노드가 받은 그대로 유지합니다. 가장자리가 흐린 마스크를 쓸 때는 SEGS의 마스크를 흐리게 하고 모든 노드의 모델에 Differential Diffusion을 적용하세요.\n반환된 latent를 디코딩해 'Set Images of SEGS'로 SEGS에 담고 'SEGSPaste'로 붙이세요.",
-        "display_name": "SEGS 디테일러 (고급)",
+    "ImpactPrepareSEGSForSampling": {
+        "description": "'KSampler (Advanced/SEGS)'가 샘플링하는 디테일 작업의 시작 단계입니다. 각 SEG가 가진 그림을, 그림이 없으면 이미지에서 그 영역을 잘라, SEGSDetailer와 같은 규칙으로 확대하고 인코딩합니다. 여기서부터 각 SEG는 확대한 그림과 latent를 함께 가집니다.\n'KSampler (Advanced/SEGS)' 하나 또는 여럿을 이어 SEGS를 샘플링하고 'SEGSPaste'로 붙이세요. 'SEGSPaste'가 각 그림을 영역의 크기로 되돌립니다.\n서로 다른 설정으로 준비한 SEGS는 'SEGS Concat'으로 합쳐 함께 샘플링할 수 있습니다.\nSEGS를 거르거나 고르거나 합치는 노드와 SEG의 마스크, bbox, ControlNet을 바꾸는 노드는 준비한 내용을 유지합니다. 마스크가 바뀌면 노이즈 마스크도 그 마스크를 따릅니다. SEG에 다른 그림이나 다른 crop 영역을 주는 노드는 그 내용을 버리므로, 그런 노드 뒤에서는 다시 준비하세요.",
+        "display_name": "샘플링용 SEGS 준비",
+        "inputs": {
+            "image": {
+                "name": "이미지"
+            },
+            "segs": {
+                "name": "segs"
+            },
+            "vae": {
+                "name": "vae",
+                "tooltip": "각 SEG의 확대한 그림을 인코딩합니다. SEGS를 샘플링하는 basic_pipe의 VAE를 쓰세요."
+            },
+            "guide_size": {
+                "name": "가이드 크기"
+            },
+            "guide_size_for": {
+                "name": "가이드 크기 대상"
+            },
+            "max_size": {
+                "name": "최대 크기"
+            },
+            "force_inpaint": {
+                "name": "인페인트 강제 적용",
+                "tooltip": "enabled: 모든 SEG를 준비합니다. 충분히 큰 SEG는 제 크기 그대로 준비합니다.\ndisabled: 충분히 큰 SEG는 샘플링하지 않고 그대로 둡니다."
+            },
+            "noise_mask": {
+                "name": "노이즈 마스크 사용",
+                "tooltip": "enabled: 각 SEG의 latent에 SEG의 마스크를 붙여, 마스크 안만 샘플링되게 합니다.\ndisabled: 영역 전체를 샘플링합니다."
+            },
+            "noise_mask_feather": {
+                "name": "노이즈 마스크 가장자리 흐림",
+                "tooltip": "노이즈 마스크의 가장자리를 이 픽셀 수만큼 흐립니다. 0보다 크면 'KSampler (Advanced/SEGS)'가 이 SEGS를 샘플링할 때 디테일러처럼 모델에 Differential Diffusion을 적용합니다."
+            },
+            "resolutions": {
+                "name": "해상도",
+                "tooltip": "비워 두면 guide_size와 max_size가 크기를 정합니다.\nWIDTHxHEIGHT 형식의 해상도를 줄바꿈, 공백, 쉼표로 구분해 적으면, SamplingSizeDetailerHookProvider처럼 각 crop 영역을 가장 가까운 해상도의 비율로 넓히고 그 해상도로 맞춥니다. force_inpaint가 꺼져 있으면 어느 SEG를 샘플링하지 않을지는 여전히 guide_size와 max_size가 정합니다."
+            }
+        },
+        "outputs": {
+            "0": {
+                "name": "segs"
+            }
+        }
+    },
+    "ImpactKSamplerAdvancedSEGS": {
+        "description": "KSampler (Advanced)가 latent의 스텝 일부를 샘플링하듯, 각 SEG가 'Prepare SEGS for Sampling'에서 받은 latent의 스텝 일부를 샘플링합니다. 크기는 바꾸지 않습니다.\n남은 노이즈와 함께 반환한 SEGS는 다른 KSampler (Advanced/SEGS)에서 다른 모델로 이어서 샘플링할 수 있습니다. 이어받는 노드는 노이즈 마스크 밖 영역을 샘플링을 시작한 노드가 받은 그대로 유지합니다.\n남은 노이즈 없이 반환하는 노드는 각 latent를 디코딩해 SEG의 그림에 담습니다. 'SEGSPaste'로 붙이세요.\n스텝 20에 denoise 0.5인 SEGSDetailer는 이 노드의 스텝 40, start_at_step 20, 그리고 SEGSDetailer의 seed에 1을 더한 seed와 같습니다.",
+        "display_name": "KSampler (고급/SEGS)",
         "inputs": {
             "segs": {
                 "name": "segs",
-                "tooltip": "latent들의 영역입니다. 조건의 마스크와 ControlNet은 각 SEG의 영역에 맞춰 잘리고, SEG에 담긴 ControlNet이나 IPAdapter가 적용됩니다."
-            },
-            "latent": {
-                "name": "latent",
-                "tooltip": "SEGS의 순서대로 SEG마다 하나씩입니다. 인코딩한 영역이거나, 다른 SEGSDetailer (Advanced)가 남은 노이즈와 함께 반환한 것입니다.\n각 영역은 VAE가 나머지 없이 인코딩하는 크기로 맞추세요. 대부분의 모델에서 8 또는 16의 배수입니다. VAE는 나머지를 잘라내므로, 맞추지 않으면 디테일이 밀려서 붙습니다."
+                "tooltip": "'Prepare SEGS for Sampling' 또는 다른 KSampler (Advanced/SEGS)의 SEGS입니다. 샘플링하지 않기로 한 SEG는 그대로 통과합니다."
             },
             "basic_pipe": {
                 "name": "basic_pipe",
-                "tooltip": "이 노드의 스텝에 쓰는 모델과 조건입니다."
+                "tooltip": "이 노드의 스텝에 쓰는 모델과 조건입니다. 남은 노이즈 없이 반환할 때 이 파이프의 VAE로 latent를 디코딩합니다."
             },
             "add_noise": {
                 "name": "노이즈 추가",
-                "tooltip": "enable: noise_seed의 노이즈로 여기서 샘플링을 시작합니다.\ndisable: 노이즈를 더하지 않고, 다른 SEGSDetailer (Advanced)가 반환한 latent의 샘플링을 이어 갑니다."
+                "tooltip": "enable: noise_seed의 노이즈로 여기서 샘플링을 시작합니다.\ndisable: 노이즈를 더하지 않고, 다른 KSampler (Advanced/SEGS)가 반환한 샘플링을 이어 갑니다."
             },
             "noise_seed": {
                 "name": "노이즈 시드",
@@ -2326,11 +2371,11 @@
             },
             "return_with_leftover_noise": {
                 "name": "남은 노이즈와 함께 반환",
-                "tooltip": "enable: 다른 SEGSDetailer (Advanced)가 이어 갈 수 있게 남은 노이즈를 그대로 둔 latent를 반환합니다.\ndisable: 노이즈가 남지 않은 latent를 반환합니다."
+                "tooltip": "enable: 다른 KSampler (Advanced/SEGS)가 이어 갈 수 있게 남은 노이즈를 그대로 둔 latent를 반환합니다. SEGS의 그림은 그대로 둡니다.\ndisable: 노이즈가 남지 않은 latent를 반환하고, 디코딩해 SEGS의 그림에 담습니다."
             },
-            "noise_mask": {
-                "name": "노이즈 마스크 사용",
-                "tooltip": "enabled: 노이즈 마스크가 없는 latent에 해당 SEG의 마스크를 붙여서, 마스크 영역만 바뀌게 합니다.\ndisabled: latent를 받은 그대로 샘플링합니다."
+            "inpaint_model": {
+                "name": "인페인트 모델 모드",
+                "tooltip": "enabled: 디테일러처럼 각 SEG의 그림과 노이즈 마스크로 인페인트 모델의 조건을 만듭니다."
             },
             "scheduler_func_opt": {
                 "name": "scheduler_func_opt"
@@ -2342,24 +2387,6 @@
             "noise_opt": {
                 "name": "noise_opt",
                 "tooltip": "add_noise가 더하는 노이즈를 noise_seed의 노이즈 대신 이것으로 씁니다. 이때 샘플러가 스텝에서 뽑는 노이즈도 이 노이즈의 시드로 뽑습니다.\nadd_noise가 꺼져 있으면 읽지 않습니다."
-            }
-        },
-        "outputs": {
-            "0": {
-                "name": "latent"
-            }
-        }
-    },
-    "ImpactSetImagesOfSEGS": {
-        "description": "그림 목록에서 SEGS의 순서대로 SEG마다 하나씩 그림을 받아, SEG의 영역 크기에 맞춰 SEG에 담습니다.\n'SEGSPaste'가 이 그림들을 이미지에 붙입니다. 'SEGSDetailer (Advanced)'처럼 디테일러 밖에서 디테일 작업을 한 영역에 사용하세요.\n디테일 작업을 하는 그림과 다른 크기의 그림에서 만든 SEGS는 여기서 해상도를 잃습니다. 먼저 'Set Default Image for SEGS'로 SEGS를 그 그림에 맞추세요.",
-        "display_name": "SEGS에 이미지 목록 설정",
-        "inputs": {
-            "segs": {
-                "name": "segs"
-            },
-            "images": {
-                "name": "이미지",
-                "tooltip": "'SEGSToImageList'가 내는 것처럼 SEGS의 순서대로 SEG마다 하나씩입니다."
             }
         },
         "outputs": {

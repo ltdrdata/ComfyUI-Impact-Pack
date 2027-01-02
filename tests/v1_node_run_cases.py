@@ -180,13 +180,17 @@ def without_models(core, util_nodes):
         yield
 
 
+def absent_from_the_v1_records(field, value):
+    return field == "latent" and value is None
+
+
 def summary(value):
     if isinstance(value, (torch.Tensor, np.ndarray)):
         data = np.asarray(value.detach().cpu() if isinstance(value, torch.Tensor) else value, dtype=np.float64).reshape(-1)
         weights = 1.0 + (np.arange(len(data), dtype=np.int64) * 2654435761 % 4096) / 4096.0
         return {type(value).__name__: [list(value.shape), str(value.dtype), float(data.sum()), float((data * weights).sum())]}
     if isinstance(value, tuple) and hasattr(value, "_fields"):
-        return {type(value).__name__: {k: summary(v) for k, v in value._asdict().items()}}
+        return {type(value).__name__: {k: summary(v) for k, v in value._asdict().items() if not absent_from_the_v1_records(k, v)}}
     if isinstance(value, (list, tuple)):
         return {type(value).__name__: [summary(v) for v in value]}
     if isinstance(value, dict):

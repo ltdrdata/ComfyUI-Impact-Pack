@@ -78,6 +78,7 @@ from .modules.impact.segs_nodes import (
     From_SEG_ELT_bbox, From_SEG_ELT_crop_region, Count_Elts_in_SEGS, SegsToCombinedMask, SEGSUpscaler, SEGSUpscalerPipe, SEGSDetailer, SEGSPreview,
     SEGSPreviewCNet, SEGSToImageList, SEGSToMaskList, SEGSToMaskBatch, SEGSToBoundingBoxes, BoundingBoxesToSEGS, SEGSConcat, SEGSPicker, MakeTileSEGS,
     SEGSMerge, SEGSLabelAssign, SEGSLabelFilter, SEGSRangeFilter, SEGSOrderedFilter, SEGSIntersectionFilter, SEGSNMSFilter,
+    PrepareSEGSForSampling, KSamplerAdvancedSEGS,
 )
 from .modules.impact.special_samplers import (
     KSamplerProvider, TwoSamplersForMask, TiledKSamplerProvider, KSamplerAdvancedProvider, TwoAdvancedSamplersForMask,
@@ -200,7 +201,6 @@ NODE_CLASS_MAPPINGS = {
     "MaskListToMaskBatch": MaskListToMaskBatch,
     "ImageListToImageBatch": ImageListToImageBatch,
     "SetDefaultImageForSEGS": DefaultImageForSEGS,
-    # "ImpactSetImagesOfSEGS": SetImagesOfSEGS,  # disabled for now: the node is being reworked
     "RemoveImageFromSEGS": RemoveImageFromSEGS,
     "ImpactSEGSApplyCropRegionHook": SEGSApplyCropRegionHook,
 
@@ -267,7 +267,8 @@ NODE_CLASS_MAPPINGS = {
     "SEGSUpscaler": SEGSUpscaler,
     "SEGSUpscalerPipe": SEGSUpscalerPipe,
     "SEGSDetailer": SEGSDetailer,
-    # "SEGSDetailerAdvanced": SEGSDetailerAdvanced,  # disabled for now: the node is being reworked
+    "ImpactPrepareSEGSForSampling": PrepareSEGSForSampling,
+    "ImpactKSamplerAdvancedSEGS": KSamplerAdvancedSEGS,
     "SEGSPaste": SEGSPaste,
     "SEGSPreview": SEGSPreview,
     "SEGSPreviewCNet": SEGSPreviewCNet,
@@ -395,7 +396,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "DetailerForEachPipe": "Detailer (SEGS/pipe)",
     "DetailerForEachDebug": "DetailerDebug (SEGS)",
     "DetailerForEachDebugPipe": "DetailerDebug (SEGS/pipe)",
-    # "SEGSDetailerAdvanced": "SEGSDetailer (Advanced)",  # disabled for now: the node is being reworked
+    "ImpactPrepareSEGSForSampling": "Prepare SEGS for Sampling",
+    "ImpactKSamplerAdvancedSEGS": "KSampler (Advanced/SEGS)",
     "SEGSDetailerForAnimateDiff": "SEGSDetailer For Video (SEGS/pipe)",
     "DetailerForEachPipeForAnimateDiff": "Detailer For Video (SEGS/pipe)",
     "SEGSUpscaler": "Upscaler (SEGS)",
@@ -488,7 +490,6 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ImpactIsNotEmptySEGS": "SEGS isn't Empty",
     "ImpactIsNotEmptyMask": "MASK isn't Empty",
     "SetDefaultImageForSEGS": "Set Default Image for SEGS",
-    # "ImpactSetImagesOfSEGS": "Set Images of SEGS",  # disabled for now: the node is being reworked
     "RemoveImageFromSEGS": "Remove Image from SEGS",
     "ImpactSEGSApplyCropRegionHook": "Apply Crop Region Hook (SEGS)",
 

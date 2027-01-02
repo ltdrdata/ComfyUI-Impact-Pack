@@ -170,40 +170,79 @@ only.
 ## Details sampled in parts
 
 ```bash
-IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_segs_detailer_advanced.py -v
+IMPACT_COMFY_ROOT=/path/to/ComfyUI python -m pytest tests/test_segs_ksampler_advanced.py -v
 ```
 
-The model is a small function on the CPU. One `SEGSDetailer (Advanced)` must sample the steps that `KSampler (Advanced)` of
-ComfyUI samples with `euler`, `dpmpp_2m` and `euler_ancestral`, whatever its scheduler, steps and cfg are. Nodes in a row with one
-model and `euler` must sample, under a hard noise mask and under a feathered one with Differential Diffusion, what one node samples,
-wherever the row is cut, and leave the area outside a hard mask as it was; the frames of a batch likewise. Two models in a row with
-one seed and one schedule must sample what a Detailer samples with a refiner, with `euler` and with the dpmpp SDE samplers, and
-`dpmpp_sde` must draw in nodes with one seed the noise that it draws in one node. With `noise_mask` a latent without a noise mask must get the mask of its SEG, frame
-by frame, and a latent with a mask must keep it. A node that goes on must add no noise whatever step it starts at, must draw the
-noise of its steps from its own seed as `KSampler (Advanced)` does, must keep what the noise mask of its own latent keeps, and its
-mask function must be told the sigma that the sampling began at, whatever its own schedule is: nodes that have parts of the sigmas
-as their own schedules, the first sigmas as well as the rest, must sample under a feathered mask what one node samples, and a node
-with the first sigmas alone must tell its mask function that the sampling goes on to the end when it leaves noise, and ends with
-its own sigmas when it leaves none. A latent with leftover noise must go on the
-same way each time and must not be changed by the node that goes on with it. A latent of another sampler, and one that was resized
-in between, must go on as in `KSampler (Advanced)`; `add_noise` must begin a new sampling on any latent, and give an empty latent
-the channels of the model; a node without a step to sample must return the latent as it got it, with the mask of its SEG on it when
-`noise_mask` gives one. A sampler without a sampler function must go on from what the part before it returned under the mask of each
-frame of a video latent, in a row of nodes and in the refiner of a Detailer. `noise_opt`, `sampler_opt` and `scheduler_func_opt`
-must take the place of the widgets, the noise of `noise_opt` and not its seed alone, `noise_opt` must not be read by a node that adds
-no noise, and the node must say that `steps` is ignored when sigmas are given. Each latent must be sampled with the values of its
-place in the lists, a list that is shorter giving its last value to the rest, with the conditioning cropped to the area of its SEG,
-also of a picture that is not square, ControlNets shared by positive and negative, and the IPAdapter of its SEG. A mask of the
-conditioning in another shape than the picture must be cropped by the ratio of each side, in `Detailer (SEGS)` and `SEGSDetailer` as
-well. A
-placeholder for the negative must be passed on, also by `SEGSDetailer` and `Upscaler (SEGS)`, and a ControlNet of
-`ControlNetApply (SEGS)` must then be applied to the positive alone, in `Detailer (SEGS)` and `SEGSDetailer` as well. SEGS without
-a SEG stand for one latent, which is returned as it is, and another number of latents than of SEGs is refused. A ControlNet of a SEG
-must read the picture of the SEG in the size of its latent, with the mask of each frame, must need no picture when it has one of its
-own, and SEGS without pictures must be told what they need, also when the ControlNet that reads the picture stands behind one with a
-picture of its own. `Set Images of SEGS` must give each SEG its picture in the size of its
-area, also in a list of SEGS and with several frames, so that `SEGSPaste` pastes it. Both nodes must take their inputs as lists and
-return a list.
+The model is a small function on the CPU. `Prepare SEGS for Sampling`, one `KSampler (Advanced/SEGS)` and `SEGSPaste` must detail what
+`SEGSDetailer` and `SEGSPaste` detail, under a hard mask and under a feathered one: bit for bit where the area is scaled, for the bbox, for
+the crop region and stopped by `max_size`, and within the 8 bits that `SEGSDetailer` cuts its picture to where the area keeps its size. A
+SEG that is prepared must carry its scaled picture, the latent of that picture and, with `noise_mask`, the mask of the SEG, feathered by
+`noise_mask_feather`, with that feather beside it; a SEG with an empty mask, and one that is large enough without `force_inpaint`, must
+carry a latent without samples and pass the sampler as it is. `resolutions` must give each SEG the crop region and the size that the
+Sampling Size hook gives, and must be the one advanced input of the node. The node must take SEGS that were made for a picture of another
+size, must cut a crop region that reaches outside the image to the image, whatever the size of its picture, and the picture that a SEG has
+in the place of its area of the image. A SEG that is left out of the sampling must stay as it came, also with `resolutions`; with them the
+picture of a SEG must stay in its place in the grown crop region, with the image of each of its frames around it and the channels that both
+have, the mask of each frame of a SEG must stay in its place, SEGS that were sampled must be prepared again with their sampled pictures, and
+a ControlNet that a SEG got before must be cut out again for the new crop region, its control image and its attention mask: a ControlNet of
+`ControlNetApply (SEGS)` and of the deprecated node, alone, behind another ControlNet and behind an IPAdapter, of SEGS that were made for a
+picture of another size as well, and in `Apply Crop Region Hook (SEGS)` too. Such a ControlNet must keep its strength, its steps, its
+preprocessor and its VAE, the wrapper that the SEGS came with must stay as it was, and a wrapper of another pack must stay with its SEG as
+it is and be taken to read the picture. The sampler must say that SEGS are not prepared, SEGS of this pack and of the seven fields of
+another pack, before it samples any.
+
+One `KSampler (Advanced/SEGS)` must sample the steps that `KSampler (Advanced)` of ComfyUI samples with `euler`, `dpmpp_2m` and
+`euler_ancestral`, whatever its scheduler, steps and cfg are. Nodes in a row with one model and `euler` must sample, under a hard noise
+mask and under a feathered one with Differential Diffusion, what one node samples, wherever the row is cut, and leave the area outside a
+hard mask as it was; the frames of a batch likewise. A feathered mask of `Prepare SEGS for Sampling` must be sampled with Differential
+Diffusion in every node of a row. Two models in a row with one seed and one schedule must sample what a Detailer samples with a refiner,
+with `euler` and with the dpmpp SDE samplers, and `dpmpp_sde` must draw in nodes with one seed the noise that it draws in one node. A
+node that goes on must add no noise whatever step it starts at, must draw the noise of its steps from its own seed as
+`KSampler (Advanced)` does, must keep what the noise mask of its own latent keeps, and its mask function must be told the sigma that the
+sampling began at, whatever its own schedule is: nodes that have parts of the sigmas as their own schedules, the first sigmas as well as
+the rest, must sample under a feathered mask what one node samples, and a node with the first sigmas alone must tell its mask function
+that the sampling goes on to the end when it leaves noise, and ends with its own sigmas when it leaves none. A latent with leftover
+noise must go on the same way each time and must not be changed by the node that goes on with it. A latent of another sampler, and one
+that was resized in between, must go on as in `KSampler (Advanced)`; `add_noise` must begin a new sampling on any latent, and give an
+empty latent the channels of the model; a node without a step to sample must return the latent as it got it. A sampler without a sampler
+function must go on from what the part before it returned under the mask of each frame of a video latent, in a row of nodes and in the
+refiner of a Detailer. `noise_opt`, `sampler_opt` and `scheduler_func_opt` must take the place of the widgets, the noise of `noise_opt`
+and not its seed alone, `noise_opt` must not be read by a node that adds no noise, and the node must say that `steps` is ignored when
+sigmas are given.
+
+A node that ends must decode the latents into the pictures of the SEGS, and one that leaves noise must keep the pictures. The
+conditioning must be cropped to the area of each SEG, also of a picture that is not square, with ControlNets shared by positive and
+negative, and the IPAdapter of a SEG must be applied to the model of its latent. A mask of the conditioning in another shape than the
+picture must be cropped by the ratio of each side, in `Detailer (SEGS)` and `SEGSDetailer` as well. A placeholder for the negative must
+be passed on, also by `SEGSDetailer` and `Upscaler (SEGS)`, and a ControlNet of `ControlNetApply (SEGS)` must then be applied to the
+positive alone, in `Detailer (SEGS)` and `SEGSDetailer` as well. A ControlNet of a SEG must read the scaled picture and the noise mask
+of the SEG, with the mask of each frame, and must need no picture when it has one of its own.
+
+SEGS that are prepared with other settings must be joined by `SEGS Concat` and sampled as each alone, and `SEGS Filter (label)` must pass
+the SEGs that it was given. `From SEG_ELT` must return the latent of a SEG that is to be sampled and none of another, and `Edit SEG_ELT`
+must give a SEG another latent, keep the latent of a SEG that it changes otherwise, drop it with another picture or crop region unless it is
+given one, keep it with the picture and the crop region that the SEG has, make the noise mask again of another mask, also of a latent that
+it is given, and take a SEG that has a picture. A latent without a noise mask that it is given must keep the noise mask that the latent of
+the SEG has, one of `Prepare SEGS for Sampling` or one of `Set Latent Noise Mask`, a noise mask that `Set Latent Noise Mask` gave a latent,
+the prepared latent as well, must stay, take no feather and get no Differential Diffusion, and a mask that comes back as `From SEG_ELT` gave
+it, also one with a dimension of one frame as `SEGS Merge` makes it, must leave a noise mask that another node gave the given latent, and a
+mask that is linked must make the prepared noise mask of the given latent again of it, of the latent of another SEG as well. A SEG without a
+picture that got its latent there must be sampled, and a ControlNet that reads its picture, also behind an IPAdapter, and `inpaint_model`,
+must say that it has none before any SEG is sampled. A node that changes the mask, the bbox or the ControlNet of a SEG must keep its latent,
+also between two samplers, and the noise mask must follow the mask: a mask that is changed after the SEGS are prepared must be sampled as
+one that is changed before, and one that is changed between two samplers must be what the second keeps. A node that gives a SEG another
+picture or crop region must drop the latent, `SEGSDetailer` among them, and `Set Default Image for SEGS` without `override` must pass a SEG
+that has a picture as it is. `SEGSPreview` and `Picker (SEGS)` must take SEGS whose pictures are scaled, of an area that is not square as
+well, and `Picker (SEGS)` a mask with a dimension of one frame, and a SEG without a picture when it has no fallback image. A second detail
+of sampled SEGS must be scaled from their areas: `Prepare SEGS for Sampling` must give the size that it gave before, and `SEGSDetailer` and
+`SEGSDetailer For Video (SEGS/pipe)` must detail the scaled picture as they detail it at the size of its area. `inpaint_model` must give the
+cropped conditioning of each SEG, with its ControlNet, the scaled picture, grey under the noise mask, and that mask. The IPAdapter of a SEG
+with a feathered mask must get the model with Differential Diffusion, and a VAE that decodes to five dimensions, the frames of a video or a
+dimension of one frame for each picture, must give the SEG the pictures that a VAE of four dimensions gives it. `SEGSPaste` must paste the
+picture of a crop region that reaches outside the image in its place, one that was cut at the edge of the image and one of the whole crop
+region, and must leave the frames that a SEG has no picture for and say so, and say nothing of a SEG with more frames. `SEGSPaste` must
+bring a picture back to the size of its area, frame by frame, and paste a picture of that size as it is. `Decompose (SEGS list)` must take a
+SEG of the seven fields of another pack and keep the latent of a prepared one.
 
 ## Image list batching
 
