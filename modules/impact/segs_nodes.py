@@ -2,6 +2,7 @@ import os
 import sys
 
 import impact.impact_server
+import nodes
 from nodes import MAX_RESOLUTION
 
 from . import core
@@ -94,9 +95,8 @@ class SEGSDetailer:
         for i in range(batch_size):
             seed += 1
             for seg in segs[1]:
-                cropped_image = seg.cropped_image if seg.cropped_image is not None \
-                                                  else utils.crop_ndarray4(image.numpy(), seg.crop_region)
-                cropped_image = utils.to_tensor(cropped_image)
+                cropped_image = core.picture_of_area(seg, image.shape[1:3]) if seg.cropped_image is not None \
+                                                          else utils.to_tensor(utils.crop_ndarray4(image.numpy(), seg.crop_region))
 
                 is_mask_all_zeros = (seg.cropped_mask == 0).all().item()
                 if is_mask_all_zeros:
@@ -157,39 +157,134 @@ class SEGSDetailer:
 
 
 
-def places_in_the_lists_of(segs):
-    """SEGSToImageList and SEGSToMaskList make one item of each SEG, and one of SEGS without a SEG. Returns the size of the picture and the SEG of each item
-    in that order, and None for an item of SEGS without a SEG."""
-    return [place for size, items in segs for place in ([(size, seg) for seg in items] or [None])]
+def copy_overlap(target, crop_region, source, crop_region_of_source):
+    """Copies what two crop regions share from `source` into `target`. Height and width are the last two dimensions of both."""
+    x1, y1, x2, y2 = crop_region
+    ox1, oy1, ox2, oy2 = crop_region_of_source
+    ix1, iy1 = max(x1, ox1), max(y1, oy1)
+    ix2, iy2 = max(ix1, min(x2, ox2)), max(iy1, min(y2, oy2))
+    target[..., iy1 - y1:iy2 - y1, ix1 - x1:ix2 - x1] = source[..., iy1 - oy1:iy2 - oy1, ix1 - ox1:ix2 - ox1]
 
 
-def at(values, index):
-    """The value of an input that came as a list for one item: the last one again past its end, as ComfyUI gives it to a node that it runs for each item."""
-    return None if values is None else values[min(index, len(values) - 1)]
+def recropped_without_picture(seg, crop_region, size):
+    """The SEG with another crop region of a picture of `size`, its height and width."""
+    if list(crop_region) == list(seg.crop_region):
+        return seg
+
+    x1, y1, x2, y2 = crop_region
+    old_mask = seg.cropped_mask
+    shape = (*old_mask.shape[:-2], y2 - y1, x2 - x1)
+    mask = old_mask.new_zeros(shape) if isinstance(old_mask, torch.Tensor) else np.zeros(shape, dtype=old_mask.dtype)
+    copy_overlap(mask, crop_region, old_mask, seg.crop_region)
+    return SEG(None, mask, seg.confidence, crop_region, seg.bbox, seg.label, core.control_net_for_crop_region(seg.control_net_wrapper, crop_region, size))
 
 
-class SEGSDetailerAdvanced(ImpactNode):
+def picture_for_crop_region(image, seg, crop_region):
+    """The picture that the SEG has; for another crop region than its own, the cut of the image with that picture in its place; the cut alone when it has none."""
+    cut = utils.crop_image(image, crop_region)
+    if seg.cropped_image is None:
+        return cut
+    if list(crop_region) == list(seg.crop_region):
+        return utils.to_tensor(seg.cropped_image)
+
+    own = core.picture_of_area(seg, image.shape[1:3])
+    channels = min(cut.shape[-1], own.shape[-1])
+    of_each_frame = torch.arange(len(own)).clamp(max=len(cut) - 1)
+    cut = cut[of_each_frame][..., :channels]
+    copy_overlap(cut.movedim(-1, 1), crop_region, own[..., :channels].movedim(-1, 1), seg.crop_region)
+    return cut
+
+
+class PrepareSEGSForSampling(ImpactNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
-            node_id="SEGSDetailerAdvanced",
-            display_name="SEGSDetailer (Advanced)",
+            node_id="ImpactPrepareSEGSForSampling",
+            display_name="Prepare SEGS for Sampling",
             category="ImpactPack/Detailer",
-            description="Samples steps of the detail of each SEG, as KSampler (Advanced) samples steps of a picture. It only samples: "
-                        "cut the areas out with 'SEGSToImageList', with the picture as its fallback_image_opt, scale and encode them, "
-                        "and connect the latents, one for each SEG in the order of the SEGS.\n"
-                        "A latent that it returns with leftover noise can go on in another SEGSDetailer (Advanced), which may have another model: "
-                        "that node keeps the area outside the noise mask as the node that began the sampling got it. "
-                        "For a feathered mask, blur the masks of the SEGS and give the model of every node Differential Diffusion.\n"
-                        "Decode the latents, give the pictures to the SEGS with 'Set Images of SEGS', and paste them with 'SEGSPaste'.",
-            is_input_list=True,
+            description="The start of a detail that 'KSampler (Advanced/SEGS)' samples. It takes the picture of each SEG, or cuts its area out of the image when the SEG has none, "
+                        "scales it as SEGSDetailer does, and encodes it: each SEG carries its scaled picture and its latent from here.\n"
+                        "Sample the SEGS with 'KSampler (Advanced/SEGS)', one or several in a row, and paste them with 'SEGSPaste', which brings each picture back to the size of its area.\n"
+                        "SEGS that are prepared with other settings can be joined with 'SEGS Concat' and sampled together.\n"
+                        "Nodes that filter, pick or join SEGS, and nodes that change the mask, the bbox or the ControlNet of a SEG, keep what is prepared: "
+                        "the noise mask follows a mask that is changed. "
+                        "A node that gives a SEG another picture or crop region drops it, so prepare again after such a node.",
             inputs=[
-                io.Custom("SEGS").Input("segs", tooltip="The areas of the latents. The masks and the ControlNets of the conditioning are cropped to the area of each SEG, and a ControlNet or IPAdapter that a SEG carries is applied."),
-                io.Latent.Input("latent", tooltip="One latent for each SEG, in the order of the SEGS: the encoded area, or what another SEGSDetailer (Advanced) returned with leftover noise.\n"
-                                                  "Scale each area to sides that the VAE encodes without a rest, multiples of 8 or 16 with most models: the VAE cuts the rest off, and the detail comes back shifted."),
-                io.Custom("BASIC_PIPE").Input("basic_pipe", tooltip="The model and the conditioning of the steps of this node."),
+                io.Image.Input("image"),
+                io.Custom("SEGS").Input("segs"),
+                io.Vae.Input("vae", tooltip="Encodes the scaled picture of each SEG. Use the VAE of the basic_pipe that samples the SEGS."),
+                io.Float.Input("guide_size", default=512, min=64, max=MAX_RESOLUTION, step=8),
+                io.Boolean.Input("guide_size_for", default=True, label_on="bbox", label_off="crop_region"),
+                io.Float.Input("max_size", default=768, min=64, max=MAX_RESOLUTION, step=8),
+                io.Boolean.Input("force_inpaint", default=True, label_on="enabled", label_off="disabled",
+                                 tooltip="enabled: every SEG is prepared, one that is large enough in its own size.\ndisabled: a SEG that is large enough is not sampled and stays as it is."),
+                io.Boolean.Input("noise_mask", default=True, label_on="enabled", label_off="disabled",
+                                 tooltip="enabled: the latent of each SEG gets the mask of the SEG, so that only the masked part is sampled.\ndisabled: the whole area is sampled."),
+                io.Int.Input("noise_mask_feather", default=20, min=0, max=1024, step=1,
+                             tooltip="Feathers the noise mask by this many pixels. Above 0, 'KSampler (Advanced/SEGS)' gives its model Differential Diffusion for these SEGS, as the Detailers do."),
+                # ComfyUI before 0.10.0 has no `advanced` parameter.
+                io.String.Input("resolutions", multiline=True, default="", extra_dict={"advanced": True},
+                                tooltip="Empty: guide_size and max_size set the size.\n"
+                                        "Resolutions as WIDTHxHEIGHT, separated by new lines, spaces or commas: each crop region grows to the ratio of the nearest resolution and is scaled to it, "
+                                        "as with SamplingSizeDetailerHookProvider. Without force_inpaint, guide_size and max_size still decide which SEGs are not sampled."),
+            ],
+            outputs=[io.Custom("SEGS").Output(display_name="segs")],
+        )
+
+    @classmethod
+    def execute(cls, image, segs, vae, guide_size, guide_size_for, max_size, force_inpaint, noise_mask, noise_mask_feather, resolutions):
+        segs = core.segs_scale_match(segs, image.shape)
+        height, width = image.shape[1:3]
+        sizes = utils.resolutions_of(resolutions, "Prepare SEGS for Sampling")
+
+        prepared = []
+        for given in segs[1]:
+            x1, y1, x2, y2 = given.crop_region
+            crop_region = x1, y1, min(x2, width), min(y2, height)
+            if sizes:
+                nearest = utils.resolution_of_nearest_ratio(sizes, crop_region[2] - x1, crop_region[3] - y1)
+                crop_region = utils.crop_region_to_ratio(width, height, given.bbox, crop_region, nearest[0] / nearest[1])
+            seg = recropped_without_picture(given, crop_region, (height, width))
+
+            size = None
+            if (seg.cropped_mask == 0).all():
+                logging.info("Detailer: segment skip [empty mask]")
+            else:
+                area_height, area_width = core.size_of_area(seg, image.shape[1:3])
+                size = core.scaled_size_of_detail(area_width, area_height, seg.bbox, guide_size, guide_size_for, max_size, force_inpaint, vae,
+                                                  (lambda w, h: utils.resolution_of_nearest_ratio(sizes, w, h)) if sizes else None)
+
+            if size is None:
+                prepared.append(SEG(given.cropped_image, given.cropped_mask, given.confidence, given.crop_region, given.bbox, given.label, given.control_net_wrapper, core.LEFT_OUT_OF_SAMPLING))
+                continue
+
+            picture = utils.tensor_resize(picture_for_crop_region(image, given, seg.crop_region), *size)
+            latent = utils.to_latent_image(picture, vae)
+            if noise_mask:
+                latent = core.with_prepared_noise_mask(latent, seg.cropped_mask, noise_mask_feather)
+
+            prepared.append(SEG(utils.to_numpy(picture), seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper, latent))
+
+        return io.NodeOutput((segs[0], prepared))
+
+
+class KSamplerAdvancedSEGS(ImpactNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="ImpactKSamplerAdvancedSEGS",
+            display_name="KSampler (Advanced/SEGS)",
+            category="ImpactPack/Detailer",
+            description="Samples steps of the latent that each SEG carries from 'Prepare SEGS for Sampling', as KSampler (Advanced) samples steps of a latent. It does not scale.\n"
+                        "SEGS that it returns with leftover noise go on in another KSampler (Advanced/SEGS), which may have another model: "
+                        "that node keeps the area outside the noise mask as the node that began the sampling got it.\n"
+                        "A node that returns without leftover noise decodes each latent into the picture of its SEG. Paste the SEGS with 'SEGSPaste'.\n"
+                        "SEGSDetailer with 20 steps and a denoise of 0.5 is this node with 40 steps, start_at_step 20 and the seed of SEGSDetailer plus one.",
+            inputs=[
+                io.Custom("SEGS").Input("segs", tooltip="SEGS of 'Prepare SEGS for Sampling', or of another KSampler (Advanced/SEGS). A SEG that was not to be sampled passes as it is."),
+                io.Custom("BASIC_PIPE").Input("basic_pipe", tooltip="The model and the conditioning of the steps of this node. Its VAE decodes the latents when the node returns without leftover noise."),
                 io.Boolean.Input("add_noise", default=True, label_on="enable", label_off="disable",
-                                 tooltip="enable: a sampling begins here, with the noise of noise_seed.\ndisable: the node adds no noise, and goes on with the sampling of a latent that another SEGSDetailer (Advanced) returned."),
+                                 tooltip="enable: a sampling begins here, with the noise of noise_seed.\ndisable: the node adds no noise, and goes on with the sampling that another KSampler (Advanced/SEGS) returned."),
                 io.Int.Input("noise_seed", default=0, min=0, max=0xffffffffffffffff, control_after_generate=True,
                              tooltip="The seed of the noise that add_noise adds, and of the noise that the sampler draws in the steps of this node.\n"
                                      "Give each node of a row another seed: with the seed of the node before, a sampler that draws noise in each step draws the same noise again.\n"
@@ -201,72 +296,74 @@ class SEGSDetailerAdvanced(ImpactNode):
                 io.Int.Input("start_at_step", default=0, min=0, max=10000, tooltip="The step of the schedule that this node starts at. A later start keeps more of the picture, as a lower denoise does."),
                 io.Int.Input("end_at_step", default=10000, min=0, max=10000, tooltip="The step of the schedule that this node stops at."),
                 io.Boolean.Input("return_with_leftover_noise", default=False, label_on="enable", label_off="disable",
-                                 tooltip="enable: the latent keeps the noise that is left, for another SEGSDetailer (Advanced) to go on with.\ndisable: the latent has no noise left."),
-                io.Boolean.Input("noise_mask", default=True, label_on="enabled", label_off="disabled",
-                                 tooltip="enabled: a latent without a noise mask gets the mask of its SEG, so that only the masked part changes.\ndisabled: the latent is sampled as it comes."),
+                                 tooltip="enable: the latents keep the noise that is left, for another KSampler (Advanced/SEGS) to go on with. The pictures of the SEGS stay as they are.\n"
+                                         "disable: the latents have no noise left, and are decoded into the pictures of the SEGS."),
+                io.Boolean.Input("inpaint_model", default=False, label_on="enabled", label_off="disabled", optional=True,
+                                 tooltip="enabled: the conditioning of an inpaint model is made of the picture and the noise mask of each SEG, as the Detailers make it."),
                 io.Custom("SCHEDULER_FUNC").Input("scheduler_func_opt", optional=True),
                 io.Sampler.Input("sampler_opt", optional=True, tooltip="Samples in the place of sampler_name."),
                 io.Noise.Input("noise_opt", optional=True, tooltip="The noise that add_noise adds, in the place of the noise of noise_seed. The sampler then draws the noise of its steps from the seed of this noise.\n"
                                                                    "Without add_noise it is not read."),
             ],
-            outputs=[
-                io.Latent.Output(display_name="latent", is_output_list=True),
-            ],
+            outputs=[io.Custom("SEGS").Output(display_name="segs")],
         )
 
     @classmethod
-    def execute(cls, segs, latent, basic_pipe, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, start_at_step, end_at_step, return_with_leftover_noise,
-                noise_mask, scheduler_func_opt=None, sampler_opt=None, noise_opt=None):
-        places = places_in_the_lists_of(segs)
-        if len(latent) != len(places):
-            raise ValueError(f"[Impact Pack] SEGSDetailer (Advanced): {len(latent)} latents for {len(places)} SEGs. Connect one latent for each SEG, in the order of the SEGS.")
+    def execute(cls, segs, basic_pipe, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, start_at_step, end_at_step, return_with_leftover_noise,
+                inpaint_model=False, scheduler_func_opt=None, sampler_opt=None, noise_opt=None):
+        model, _, vae, positive, negative = basic_pipe
+        for_feathered_masks = model if 'denoise_mask_function' in model.model_options else None
+
+        if any(core.latent_of(seg) is None for seg in segs[1]):
+            raise ValueError("[Impact Pack] KSampler (Advanced/SEGS): a SEG of these SEGS is not prepared. Connect SEGS of 'Prepare SEGS for Sampling'. "
+                             "A node between that node and this one that gives a SEG another picture or crop region drops what was prepared.")
+
+        def reads_the_picture(seg):
+            latent = core.latent_to_sample(seg)
+            return latent is not None and (inpaint_model and "noise_mask" in latent or core.control_net_reads_the_picture(seg.control_net_wrapper))
+
+        if any(seg.cropped_image is None and reads_the_picture(seg) for seg in segs[1]):
+            raise ValueError("[Impact Pack] KSampler (Advanced/SEGS): a SEG of these SEGS has a latent but no picture, which inpaint_model and a ControlNet of the SEG read. "
+                             "Give the SEG its picture with cropped_image_opt of 'Edit SEG_ELT', in the node that gives it latent_opt.")
 
         sampled = []
-        for index, (place, latent_image) in enumerate(zip(places, latent)):
-            if place is None:
-                sampled.append(latent_image)
+        for seg in segs[1]:
+            latent = core.latent_to_sample(seg)
+            if latent is None:
+                sampled.append(seg)
                 continue
 
-            size, seg = place
-            model, _, vae, positive, negative = at(basic_pipe, index)
-            if at(noise_mask, index) and "noise_mask" not in latent_image:
-                mask = utils.to_tensor(seg.cropped_mask)
-                latent_image = {**latent_image, "noise_mask": mask.reshape(-1, 1, *mask.shape[-2:])}
+            of_the_seg = model
+            if core.feather_of(latent):
+                if for_feathered_masks is None:
+                    for_feathered_masks = utils.apply_differential_diffusion(model)
+                of_the_seg = for_feathered_masks
 
             cropped_controls = {}
-            positive = core.crop_conditioning(positive, size, seg.crop_region, cropped_controls)
-            negative = core.crop_conditioning(negative, size, seg.crop_region, cropped_controls)
+            of_the_positive = core.crop_conditioning(positive, segs[0], seg.crop_region, cropped_controls)
+            of_the_negative = core.crop_conditioning(negative, segs[0], seg.crop_region, cropped_controls)
+
+            picture = None if seg.cropped_image is None else utils.to_tensor(seg.cropped_image)
+            mask = latent.get("noise_mask")
+            if mask is not None:
+                mask = mask.reshape(-1, *mask.shape[-2:])
 
             if seg.control_net_wrapper is not None:
-                positive, negative, _ = seg.control_net_wrapper.apply(positive, negative, cls.picture_as_sampled(seg, latent_image, vae), cls.mask_of(latent_image))
-                model, _ = seg.control_net_wrapper.doit_ipadapter(model)
+                of_the_positive, of_the_negative, _ = seg.control_net_wrapper.apply(of_the_positive, of_the_negative, picture, mask)
+                of_the_seg, _ = seg.control_net_wrapper.doit_ipadapter(of_the_seg)
 
-            sampled.append(impact_sampling.sample_a_part(
-                model, at(add_noise, index), at(noise_seed, index), at(steps, index), at(cfg, index), at(sampler_name, index), at(scheduler, index), positive, negative,
-                latent_image, at(start_at_step, index), at(end_at_step, index), at(return_with_leftover_noise, index),
-                sampler_opt=at(sampler_opt, index), noise_opt=at(noise_opt, index), scheduler_func=at(scheduler_func_opt, index)))
+            if inpaint_model and mask is not None:
+                of_the_positive, of_the_negative, _ = nodes.InpaintModelConditioning().encode(of_the_positive, of_the_negative, picture, vae, mask=mask, noise_mask=True)
 
-        return io.NodeOutput(sampled)
+            latent = impact_sampling.sample_a_part(of_the_seg, add_noise, noise_seed, steps, cfg, sampler_name, scheduler, of_the_positive, of_the_negative, latent,
+                                                   start_at_step, end_at_step, return_with_leftover_noise,
+                                                   sampler_opt=sampler_opt, noise_opt=noise_opt, scheduler_func=scheduler_func_opt)
+            if return_with_leftover_noise:
+                sampled.append(seg._replace(latent=latent))
+            else:
+                sampled.append(seg._replace(cropped_image=utils.to_numpy(core.decode_detail(vae, latent)), latent=latent))
 
-    @staticmethod
-    def picture_as_sampled(seg, latent_image, vae):
-        """The picture of the SEG in the size of its latent, for a ControlNet of the SEG that reads it."""
-        if not seg.control_net_wrapper.reads_the_picture():
-            return None
-        if seg.cropped_image is None:
-            raise ValueError("[Impact Pack] SEGSDetailer (Advanced): a ControlNet of the SEGS reads the picture of each SEG, and these SEGS have no pictures. Give them their pictures with 'Set Default Image for SEGS'.")
-
-        ratio = vae.spacial_compression_decode()
-        h, w = latent_image["samples"].shape[-2:]
-        return utils.tensor_resize(utils.to_tensor(seg.cropped_image), w * ratio, h * ratio)
-
-    @staticmethod
-    def mask_of(latent_image):
-        """The noise mask of the latent, one for each frame as the Detailers give it to the preprocessor of a ControlNet."""
-        if "noise_mask" not in latent_image:
-            return None
-        mask = latent_image["noise_mask"]
-        return mask.reshape(-1, *mask.shape[-2:])
+        return io.NodeOutput((segs[0], sampled))
 
 
 class SEGSPaste(ImpactNode):
@@ -294,23 +391,21 @@ class SEGSPaste(ImpactNode):
         batch_size, _, _, _ = image.shape
         result = torch.empty_like(image)
 
+        pictures = [None if ref_image_opt is not None or seg.cropped_image is None else core.picture_of_area(seg, image.shape[1:3]) for seg in segs[1]]
+        if any(picture is not None and len(picture) < batch_size for picture in pictures):
+            logging.warning("[Impact Pack] SEGSPaste: a SEG has a picture for fewer frames than the image has. The other frames stay as they are.")
+
         with torch.no_grad():
             for i in range(batch_size):
                 image_i = image[i].unsqueeze(0).clone()
 
-                for seg in segs[1]:
-                    ref_image = None
-
-                    if ref_image_opt is None and seg.cropped_image is not None:
-                        cropped_image = seg.cropped_image
-                        if isinstance(cropped_image, np.ndarray):
-                            cropped_image = torch.from_numpy(cropped_image)
-                        ref_image = cropped_image[i].unsqueeze(0)
-                    elif ref_image_opt is not None:
+                for seg, picture in zip(segs[1], pictures):
+                    if ref_image_opt is not None:
                         ref_tensor = ref_image_opt[i].unsqueeze(0)
                         ref_image = utils.crop_image(ref_tensor, seg.crop_region)
-
-                    if ref_image is None:
+                    elif picture is not None and i < len(picture):
+                        ref_image = picture[i].unsqueeze(0)
+                    else:
                         continue
 
                     cmask = seg.cropped_mask
@@ -501,7 +596,7 @@ class SEGSPreview:
 
                             mask_pil = Image.fromarray(mask_array, mode='L').resize(cropped_pil.size)
                             cropped_pil.putalpha(mask_pil)
-                            stack_image(cropped_image, cropped_mask)
+                            stack_image(cropped_image, utils.mask_of_size(cropped_mask, *cropped_image.shape[1:3]))
                         else:
                             stack_image(cropped_image)
 
@@ -1117,7 +1212,8 @@ class DecomposedSEG(SEG):
 
     @classmethod
     def of(cls, origin, seg):
-        elt = cls._make(seg)
+        # A SEG of the definition of another pack has no latent: _make takes no fewer values than the fields.
+        elt = cls(*seg)
         elt.origin = origin
         return elt
 
@@ -1212,13 +1308,15 @@ class From_SEG_ELT(ImpactNode):
                 io.Custom("SEG_ELT_control_net_wrapper").Output(display_name="control_net_wrapper"),
                 io.Float.Output(display_name="confidence"),
                 io.String.Output(display_name="label"),
+                io.Latent.Output(display_name="latent"),
             ],
         )
 
     @classmethod
     def execute(cls, seg_elt):
         cropped_image = utils.to_tensor(seg_elt.cropped_image) if seg_elt.cropped_image is not None else None
-        return io.NodeOutput(seg_elt, cropped_image, utils.to_tensor(seg_elt.cropped_mask), seg_elt.crop_region, seg_elt.bbox, seg_elt.control_net_wrapper, seg_elt.confidence, seg_elt.label)
+        return io.NodeOutput(seg_elt, cropped_image, utils.to_tensor(seg_elt.cropped_mask), seg_elt.crop_region, seg_elt.bbox, seg_elt.control_net_wrapper, seg_elt.confidence, seg_elt.label,
+                             core.latent_to_sample(seg_elt))
 
 
 class From_SEG_ELT_bbox(ImpactNode):
@@ -1289,6 +1387,7 @@ class Edit_SEG_ELT:
                      "control_net_wrapper_opt": ("SEG_ELT_control_net_wrapper", ),
                      "confidence_opt": ("FLOAT", {"min": 0, "max": 1.0, "step": 0.1, "forceInput": True}),
                      "label_opt": ("STRING", {"multiline": False, "forceInput": True}),
+                     "latent_opt": ("LATENT", ),
                     }
                 }
 
@@ -1299,7 +1398,7 @@ class Edit_SEG_ELT:
     CATEGORY = "ImpactPack/Util"
 
     def doit(self, seg_elt, cropped_image_opt=None, cropped_mask_opt=None, confidence_opt=None, crop_region_opt=None,
-             bbox_opt=None, label_opt=None, control_net_wrapper_opt=None):
+             bbox_opt=None, label_opt=None, control_net_wrapper_opt=None, latent_opt=None):
 
         cropped_image = seg_elt.cropped_image if cropped_image_opt is None else cropped_image_opt
         cropped_mask = seg_elt.cropped_mask if cropped_mask_opt is None else cropped_mask_opt
@@ -1308,8 +1407,16 @@ class Edit_SEG_ELT:
         bbox = seg_elt.bbox if bbox_opt is None else bbox_opt
         label = seg_elt.label if label_opt is None else label_opt
         control_net_wrapper = seg_elt.control_net_wrapper if control_net_wrapper_opt is None else control_net_wrapper_opt
+        another_picture = cropped_image_opt is not None and not (seg_elt.cropped_image is not None and np.array_equal(utils.to_numpy(cropped_image_opt), utils.to_numpy(seg_elt.cropped_image)))
+        another_crop_region = crop_region_opt is not None and list(crop_region_opt) != list(seg_elt.crop_region)
+        if latent_opt is not None:
+            latent = core.with_the_noise_mask_of(latent_opt, core.latent_of(seg_elt))
+        elif another_picture or another_crop_region:
+            latent = None
+        else:
+            latent = core.latent_of(seg_elt)
 
-        cropped_image = cropped_image.numpy() if cropped_image is not None else None
+        cropped_image = utils.to_numpy(cropped_image) if cropped_image is not None else None
 
         if isinstance(cropped_mask, torch.Tensor):
             if len(cropped_mask.shape) == 3:
@@ -1317,7 +1424,9 @@ class Edit_SEG_ELT:
 
             cropped_mask = cropped_mask.numpy()
 
-        seg = SEG(cropped_image, cropped_mask, confidence, crop_region, bbox, label, control_net_wrapper)
+        seg = SEG(cropped_image, cropped_mask, confidence, crop_region, bbox, label, control_net_wrapper, latent)
+        if cropped_mask_opt is not None:
+            seg = core.with_mask(seg, cropped_mask)
 
         return (DecomposedSEG.like(seg_elt, seg),)
 
@@ -1390,8 +1499,7 @@ class DilateMaskInSEGS(ImpactNode):
     def execute(cls, segs, dilation):
         new_segs = []
         for seg in segs[1]:
-            mask = dilate_seg_mask(seg.cropped_mask, dilation)
-            seg = SEG(seg.cropped_image, mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+            seg = core.with_mask(seg, dilate_seg_mask(seg.cropped_mask, dilation))
             new_segs.append(seg)
 
         return io.NodeOutput((segs[0], new_segs))
@@ -1417,8 +1525,7 @@ class GaussianBlurMaskInSEGS(ImpactNode):
         new_segs = []
         for seg in segs[1]:
             mask = utils.tensor_gaussian_blur_mask(seg.cropped_mask, kernel_size, sigma)
-            mask = torch.squeeze(mask, dim=-1).squeeze(0).numpy()
-            seg = SEG(seg.cropped_image, mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
+            seg = core.with_mask(seg, torch.squeeze(mask, dim=-1).squeeze(0).numpy())
             new_segs.append(seg)
 
         return io.NodeOutput((segs[0], new_segs))
@@ -1440,9 +1547,7 @@ class Dilate_SEG_ELT(ImpactNode):
 
     @classmethod
     def execute(cls, seg_elt, dilation):
-        mask = dilate_seg_mask(seg_elt.cropped_mask, dilation)
-        seg = SEG(seg_elt.cropped_image, mask, seg_elt.confidence, seg_elt.crop_region, seg_elt.bbox, seg_elt.label, seg_elt.control_net_wrapper)
-        return io.NodeOutput(DecomposedSEG.like(seg_elt, seg))
+        return io.NodeOutput(DecomposedSEG.like(seg_elt, core.with_mask(seg_elt, dilate_seg_mask(seg_elt.cropped_mask, dilation))))
 
 
 class SEG_ELT_BBOX_ScaleBy(ImpactNode):
@@ -1490,7 +1595,7 @@ class SEG_ELT_BBOX_ScaleBy(ImpactNode):
         bbox = (x1-dw, y1-dh, x2+dw, y2+dh)
 
         cropped_mask = SEG_ELT_BBOX_ScaleBy.fill_zero_outside_bbox(seg.cropped_mask, seg.crop_region, bbox)
-        return io.NodeOutput(DecomposedSEG.like(seg, SEG(seg.cropped_image, cropped_mask, seg.confidence, seg.crop_region, bbox, seg.label, seg.control_net_wrapper)))
+        return io.NodeOutput(DecomposedSEG.like(seg, core.with_mask(seg, cropped_mask)._replace(bbox=bbox)))
 
 
 class EmptySEGS(ImpactNode):
@@ -1679,7 +1784,7 @@ class IPAdapterApplySEGS:
             cropped_image = utils.crop_image(reference_image, context_crop_region)
 
             control_net_wrapper = core.IPAdapterWrapper(ipadapter_pipe, weight, noise, weight_type, start_at, end_at, unfold_batch, weight_v2, cropped_image, neg_image=neg_image, prev_control_net=seg.control_net_wrapper, combine_embeds=combine_embeds)
-            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper)
+            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper, core.latent_of(seg))
             new_segs.append(new_seg)
 
         return ((segs[0], new_segs), )
@@ -1713,7 +1818,7 @@ class ControlNetApplySEGS:
         for seg in segs[1]:
             control_net_wrapper = core.ControlNetWrapper(control_net, strength, segs_preprocessor, seg.control_net_wrapper,
                                                          original_size=segs[0], crop_region=seg.crop_region, control_image=control_image)
-            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper)
+            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper, core.latent_of(seg))
             new_segs.append(new_seg)
 
         return ((segs[0], new_segs), )
@@ -1750,7 +1855,7 @@ class ControlNetApplyAdvancedSEGS:
             control_net_wrapper = core.ControlNetAdvancedWrapper(control_net, strength, start_percent, end_percent, segs_preprocessor,
                                                                  seg.control_net_wrapper, original_size=segs[0], crop_region=seg.crop_region,
                                                                  control_image=control_image, vae=vae, attn_mask=attn_mask)
-            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper)
+            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, control_net_wrapper, core.latent_of(seg))
             new_segs.append(new_seg)
 
         return ((segs[0], new_segs), )
@@ -1774,7 +1879,7 @@ class ControlNetClearSEGS(ImpactNode):
         new_segs = []
 
         for seg in segs[1]:
-            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None)
+            new_seg = SEG(seg.cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, None, core.latent_of(seg))
             new_segs.append(new_seg)
 
         return io.NodeOutput((segs[0], new_segs))
@@ -1842,9 +1947,9 @@ class SEGSPicker:
             else:
                 cropped_image = utils.empty_pil_tensor()
 
-            mask_array = seg.cropped_mask.copy()
+            mask_array = utils.to_numpy(utils.mask_of_size(seg.cropped_mask, *cropped_image.shape[1:3])).reshape(-1, *cropped_image.shape[1:3]).copy()
             mask_array[mask_array < 0.3] = 0.3
-            mask_array = mask_array[None, ..., None]
+            mask_array = mask_array[..., None]
             cropped_image = cropped_image * mask_array
 
             cands.append(cropped_image)
@@ -1897,17 +2002,18 @@ class DefaultImageForSEGS(ImpactNode):
 
             for seg in segs[1]:
                 if seg.cropped_image is not None and not override:
-                    cropped_image = seg.cropped_image
-                else:
-                    cropped_image = None
-                    for i in range(0, batch_count):
-                        ref_image = image[i].unsqueeze(0)
-                        cropped_image2 = utils.crop_image(ref_image, seg.crop_region)
+                    results.append(seg)
+                    continue
 
-                        if cropped_image is None:
-                            cropped_image = cropped_image2
-                        else:
-                            cropped_image = torch.cat((cropped_image, cropped_image2), dim=0)
+                cropped_image = None
+                for i in range(0, batch_count):
+                    ref_image = image[i].unsqueeze(0)
+                    cropped_image2 = utils.crop_image(ref_image, seg.crop_region)
+
+                    if cropped_image is None:
+                        cropped_image = cropped_image2
+                    else:
+                        cropped_image = torch.cat((cropped_image, cropped_image2), dim=0)
 
                 new_seg = SEG(cropped_image, seg.cropped_mask, seg.confidence, seg.crop_region, seg.bbox, seg.label, seg.control_net_wrapper)
                 results.append(new_seg)
@@ -1944,45 +2050,6 @@ class RemoveImageFromSEGS(ImpactNode):
             return io.NodeOutput(segs)
 
 
-class SetImagesOfSEGS(ImpactNode):
-    @classmethod
-    def define_schema(cls):
-        return io.Schema(
-            node_id="ImpactSetImagesOfSEGS",
-            display_name="Set Images of SEGS",
-            category="ImpactPack/Util",
-            description="Gives each SEG its picture from a list of pictures, one for each SEG in the order of the SEGS, resized to the area of the SEG.\n"
-                        "'SEGSPaste' pastes these pictures onto the image. Use it for areas that were detailed outside a Detailer, as with 'SEGSDetailer (Advanced)'.\n"
-                        "SEGS that were made for a picture of another size than the one that is detailed lose resolution here: match them to that picture first, with 'Set Default Image for SEGS'.",
-            is_input_list=True,
-            inputs=[
-                io.Custom("SEGS").Input("segs"),
-                io.Image.Input("images", tooltip="One picture for each SEG, in the order of the SEGS, as 'SEGSToImageList' gives them."),
-            ],
-            outputs=[io.Custom("SEGS").Output(is_output_list=True)],
-        )
-
-    @classmethod
-    def execute(cls, segs, images):
-        places = places_in_the_lists_of(segs)
-        if len(images) != len(places):
-            raise ValueError(f"[Impact Pack] Set Images of SEGS: {len(images)} pictures for {len(places)} SEGs. Connect one picture for each SEG, in the order of the SEGS.")
-
-        pictures = iter(images)
-        results = []
-        for header, items in segs:
-            if not items:
-                next(pictures)
-            results.append((header, [SEG(cls.fitted(next(pictures), seg.crop_region), *seg[1:]) for seg in items]))
-
-        return io.NodeOutput(results)
-
-    @staticmethod
-    def fitted(picture, crop_region):
-        x1, y1, x2, y2 = crop_region
-        return utils.tensor_resize(picture, x2 - x1, y2 - y1).numpy()
-
-
 class SEGSApplyCropRegionHook(ImpactNode):
     @classmethod
     def define_schema(cls):
@@ -1992,7 +2059,7 @@ class SEGSApplyCropRegionHook(ImpactNode):
             category="ImpactPack/Util",
             description="Gives each SEG the crop region that the detailer hook makes of it, as a detector with that hook does.\n"
                         "Use it on SEGS from nodes that take no detailer hook, such as Make Tile SEGS or MASK to SEGS.\n"
-                        "Place it before Control Net Apply (SEGS), which crops its control image for the crop region the SEG has then.",
+                        "A control image that Control Net Apply (SEGS) gave a SEG before is cut out again for the new crop region.",
             inputs=[
                 io.Custom("SEGS").Input("segs"),
                 io.Custom("DETAILER_HOOK").Input("detailer_hook", tooltip="A hook that changes crop regions, such as CropRegionMultipleDetailerHookProvider. Its other effects are not applied here."),
@@ -2003,23 +2070,7 @@ class SEGSApplyCropRegionHook(ImpactNode):
     @classmethod
     def execute(cls, segs, detailer_hook):
         h, w = segs[0]
-        new_segs = []
-        for seg in segs[1]:
-            crop_region = detailer_hook.post_crop_region(w, h, seg.bbox, seg.crop_region)
-            if list(crop_region) != list(seg.crop_region):
-                x1, y1, x2, y2 = crop_region
-                ox1, oy1, ox2, oy2 = seg.crop_region
-                ix1, iy1 = max(x1, ox1), max(y1, oy1)
-                ix2, iy2 = max(ix1, min(x2, ox2)), max(iy1, min(y2, oy2))
-
-                old_mask = seg.cropped_mask
-                shape = (*old_mask.shape[:-2], y2 - y1, x2 - x1)
-                mask = old_mask.new_zeros(shape) if isinstance(old_mask, torch.Tensor) else np.zeros(shape, dtype=old_mask.dtype)
-                mask[..., iy1 - y1:iy2 - y1, ix1 - x1:ix2 - x1] = old_mask[..., iy1 - oy1:iy2 - oy1, ix1 - ox1:ix2 - ox1]
-                seg = seg._replace(cropped_image=None, cropped_mask=mask, crop_region=crop_region)
-            new_segs.append(seg)
-
-        return io.NodeOutput((segs[0], new_segs))
+        return io.NodeOutput((segs[0], [recropped_without_picture(seg, detailer_hook.post_crop_region(w, h, seg.bbox, seg.crop_region), (h, w)) for seg in segs[1]]))
 
 
 class MakeTileSEGS(ImpactNode):

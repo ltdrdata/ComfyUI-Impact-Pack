@@ -1010,9 +1010,11 @@
    "SEG_ELT_bbox",
    "SEG_ELT_control_net_wrapper",
    "FLOAT",
-   "STRING"
+   "STRING",
+   "LATENT"
   ],
   "output_is_list": [
+   false,
    false,
    false,
    false,
@@ -1030,7 +1032,8 @@
    "bbox",
    "control_net_wrapper",
    "confidence",
-   "label"
+   "label",
+   "latent"
   ],
   "name": "ImpactFrom_SEG_ELT",
   "display_name": "From SEG_ELT",

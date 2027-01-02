@@ -375,10 +375,7 @@ class SamplingSizeHook(DetailerHook):
         self.resolutions = resolutions
 
     def nearest_resolution(self, w, h):
-        def stretch(size):
-            return max(size[0] * h, size[1] * w) / min(size[0] * h, size[1] * w)
-
-        return min(self.resolutions, key=stretch)
+        return utils.resolution_of_nearest_ratio(self.resolutions, w, h)
 
     def post_crop_region(self, w, h, item_bbox, crop_region):
         width, height = self.nearest_resolution(crop_region[2] - crop_region[0], crop_region[3] - crop_region[1])

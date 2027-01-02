@@ -34,6 +34,20 @@ IMAGE = torch.rand((1, 300, 500, 3), generator=torch.Generator().manual_seed(1))
 BLOB = (200, 100, 260, 150)
 
 
+def test_a_crop_region_that_was_grown_to_a_ratio_stays_when_it_is_grown_to_it_again(runtime):
+    random = np.random.default_rng(7)
+    for _ in range(3000):
+        width, height = (int(side) for side in random.integers(64, 2048, 2))
+        bbox_width, bbox_height = int(random.integers(8, width // 2)), int(random.integers(8, height // 2))
+        left, top = int(random.integers(0, width - bbox_width)), int(random.integers(0, height - bbox_height))
+        bbox = (left, top, left + bbox_width, top + bbox_height)
+        wide, high = SDXL[int(random.integers(len(SDXL)))]
+
+        grown = runtime.fit(width, height, bbox, runtime.make_crop_region(width, height, bbox, 3.0), wide / high)
+
+        assert runtime.fit(width, height, bbox, grown, wide / high) == grown, (width, height, bbox, wide, high)
+
+
 @pytest.mark.parametrize("size, bbox, region, ratio, expected", [
     (*TALL, 1, [267, 842, 1270, 1845]),
     (*TALL, 512 / 768, [385, 769, 1151, 1918]),
